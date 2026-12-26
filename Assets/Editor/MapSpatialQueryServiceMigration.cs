@@ -13,6 +13,8 @@ public static class MapSpatialQueryServiceMigration
         Require(managerSource.Contains("MapSpatialQueryService.IsPositionInsideMap(map, pos);"), "MapManager containment facade no longer delegates to MapSpatialQueryService.");
         Require(managerSource.Contains("MapSpatialQueryService.GetMapIndex(mapList, map);"), "MapManager index facade no longer delegates to MapSpatialQueryService.");
         Require(managerSource.Contains("MapSpatialQueryService.GetNearestMap(mapList, pos);"), "MapManager nearest-map facade no longer delegates to MapSpatialQueryService.");
+        Require(managerSource.Contains("MapSpatialQueryService.GetMapHighestY(currMap);"), "MapManager map-height facade no longer delegates to MapSpatialQueryService.");
+        Require(managerSource.Contains("MapSpatialQueryService.GetMapPosition(currMap);"), "MapManager map-position facade no longer delegates to MapSpatialQueryService.");
 
         GameObject firstObject = new GameObject("MapSpatialQuery-First");
         GameObject secondObject = new GameObject("MapSpatialQuery-Second");
@@ -44,6 +46,12 @@ public static class MapSpatialQueryServiceMigration
                 MapSpatialQueryService.GetNearestMap(maps, Vector3.zero) == first &&
                 MapSpatialQueryService.GetNearestMap(null, Vector3.zero) == null,
                 "Nearest-map query changed squared-distance ordering or null handling.");
+            Require(Mathf.Approximately(MapSpatialQueryService.GetMapHighestY(first), 6.2f) &&
+                Mathf.Approximately(MapSpatialQueryService.GetMapHighestY(second), 6.2f) &&
+                MapSpatialQueryService.GetMapHighestY(null) == -1f &&
+                MapSpatialQueryService.GetMapPosition(second) == new Vector2(40f, 0f) &&
+                MapSpatialQueryService.GetMapPosition(null) == Vector2.zero,
+                "Map height/position queries changed their original values or null sentinels.");
         }
         finally
         {

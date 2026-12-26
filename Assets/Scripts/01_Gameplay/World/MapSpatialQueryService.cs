@@ -81,4 +81,17 @@ public static class MapSpatialQueryService
 
         return result;
     }
+
+    public static float GetMapHighestY(MapBase map)
+    {
+        if (map == null)
+            return -1f;
+
+        return map.transform.position.y + map.MapHalfLengthWidth.y;
+    }
+
+    public static Vector2 GetMapPosition(MapBase map)
+    {
+        return map != null ? (Vector2)map.transform.position : Vector2.zero;
+    }
 }

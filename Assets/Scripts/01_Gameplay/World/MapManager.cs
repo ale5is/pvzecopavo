@@ -800,21 +800,13 @@ public void CreatePortal(int num, int type)
 	public float GetMapYHighest(Vector2 pos)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return -1f;
-		}
-		return currMap.transform.position.y + currMap.MapHalfLengthWidth.y;
+		return MapSpatialQueryService.GetMapHighestY(currMap);
 	}
 
 	public Vector2 GetMapPos(Vector3 pos)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return new Vector2(0f, 0f);
-		}
-		return currMap.transform.position;
+		return MapSpatialQueryService.GetMapPosition(currMap);
 	}
 
 	public GraveStone GraveStoneUp(Grid grid)

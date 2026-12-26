@@ -2365,3 +2365,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `SCRIPT_MAP.csv` actualizado a 856 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Esta segunda extracción queda validada en batch y en pruebas automatizadas.
 - Las pruebas Play Mode visuales/funcionales siguen reservadas para la fase final; Unity GUI permanece cerrado hasta completar la refactorización completa.
+
+## Continuación de refactorización: geometría de mapas — 2026-12-26
+
+- `MapSpatialQueryService` también concentra `GetMapYHighest` y `GetMapPos`; `MapManager` mantiene ambas firmas y resuelve el mapa activo antes de delegar.
+- Se preservan el máximo vertical `map.transform.position.y + map.MapHalfLengthWidth.y`, la posición XY del transform y los sentinels históricos para mapa nulo (`-1f` y `Vector2.zero`).
+- `MapSpatialQueryServiceMigration` amplía los fixtures con mapas en distintas posiciones y verifica alturas, coordenadas y null handling.
+- Unity 2022.3.62f3 batch: Tundra build success (7.04 s; 1199 evaluados), migración `MapSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` terminó con exit 0; Unity GUI no se abrió.
+- Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS.
+- Esta extracción está validada; la prueba Play Mode visual queda reservada para la fase final, una vez completada toda la refactorización.

@@ -21,6 +21,8 @@ class MapSpatialQueryServiceTests(unittest.TestCase):
             "MapSpatialQueryService.IsPositionInsideMap(map, pos)",
             "MapSpatialQueryService.GetMapIndex(mapList, map)",
             "MapSpatialQueryService.GetNearestMap(mapList, pos)",
+            "MapSpatialQueryService.GetMapHighestY(currMap)",
+            "MapSpatialQueryService.GetMapPosition(currMap)",
         ):
             with self.subTest(call=call):
                 self.assertIn(call, self.manager)
@@ -31,10 +33,14 @@ class MapSpatialQueryServiceTests(unittest.TestCase):
         self.assertIn("if (maps == null)", self.service)
         self.assertIn("if (map == null)", self.service)
         self.assertIn("sqrMagnitude", self.service)
+        self.assertIn("map.transform.position.y + map.MapHalfLengthWidth.y", self.service)
+        self.assertIn("return map != null ? (Vector2)map.transform.position : Vector2.zero", self.service)
 
     def test_editor_migration_checks_runtime_spatial_fixtures(self):
         self.assertIn("new Vector3(14.3f, 0f, 0f)", self.migration)
         self.assertIn("GetMapIndex(maps, outside) == -1", self.migration)
+        self.assertIn("GetMapHighestY(null) == -1f", self.migration)
+        self.assertIn("GetMapPosition(null) == Vector2.zero", self.migration)
         self.assertIn("MapSpatialQueryServiceMigration.ValidateCurrentProject()", self.runner)
 
 

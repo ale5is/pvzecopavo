@@ -2956,3 +2956,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success (7.07 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 856 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Esta extracción queda validada en batch y automatizada; la prueba Play Mode se reserva para la fase final.
+
+## 115. Extracción de consultas geométricas del mapa (26-12-2026)
+
+- `MapSpatialQueryService` también calcula la altura superior del mapa y devuelve su posición XY. `MapManager.GetMapYHighest` y `GetMapPos` conservan las firmas públicas y delegan tras resolver el mapa activo.
+- Se preservan la fórmula `transform.position.y + MapHalfLengthWidth.y`, el cast XY del transform y los sentinels para mapa nulo (`-1f`, `Vector2.zero`).
+- `MapSpatialQueryServiceMigration` prueba ambos valores con mapas en distintas posiciones y el caso nulo.
+- Unity 2022.3.62f3 batch: Tundra build success (7.04 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda reservado para la fase final.
