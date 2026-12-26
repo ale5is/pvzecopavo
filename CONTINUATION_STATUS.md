@@ -2446,3 +2446,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (6.48 s; 1199 evaluados), migración `VaseBreakerPlacementServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Inventario: 866 scripts.
 - Play Mode sigue reservado para la fase final.
+
+## Continuación de refactorización: consultas de grillas de portales — 2026-12-26
+
+- Se añadió `PortalGridQueryService` para filtrar candidatos host y resolver posiciones de portales recibidas por cliente. `PortalController` conserva la creación de prefabs, `Portal.InitThis`, `HasPortals`, la sincronización de red y el reinicio de puertas.
+- Se preservan para host `Point.x >= 3 && !isWaterGrid`, el orden mapa/grilla y el muestreo aleatorio posterior. Para cliente se preservan el descarte de NaN/infinito, la resolución en el orden del paquete, el rechazo de agua y la unicidad por referencia de `Grid`.
+- La enumeración de cliente es lazy para que cada portal se cree entre resoluciones, como en el bucle original. `PortalGridQueryServiceMigration` valida filtros, orden, duplicados y número/orden de llamadas al resolver.
+- Unity 2022.3.62f3 batch: Tundra build success (5.16 s; 1199 evaluados), migración `PortalGridQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 868 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; única colisión de basename conocida `SwampStone.cs`.
+- Suite Python completa posterior: **1139/1139 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda para la fase final.

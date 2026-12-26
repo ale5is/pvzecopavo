@@ -154,6 +154,7 @@ public static class ProjectAuditRunner
             ObstacleRegistryServiceMigration.ValidateCurrentProject();
             IZombieMapSetupServiceMigration.ValidateCurrentProject();
             VaseBreakerPlacementServiceMigration.ValidateCurrentProject();
+            PortalGridQueryServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();

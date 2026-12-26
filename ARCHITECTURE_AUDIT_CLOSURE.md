@@ -3013,6 +3013,14 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
 
+## 124. Extracción de consultas de grillas para portales (26-12-2026)
+
+- `PortalGridQueryService` concentra el filtrado de grillas host y la resolución de posiciones remotas de cliente. `PortalController` conserva creación, inicialización, sincronización de red y ciclo de puertas.
+- Se preservan el filtro host `x >= 3` y no agua; para cliente, coordenadas finitas, resolución en orden, rechazo de agua y deduplicación por instancia de `Grid`.
+- La consulta de cliente es lazy para intercalar cada resolución con la creación del portal; `PortalGridQueryServiceMigration` verifica el orden y la cantidad de llamadas al resolver.
+- Unity 2022.3.62f3 batch: Tundra build success (5.16 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 868 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1139/1139 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
 ## 123. Extracción de selección de jarrones especiales en Vase Breaker (26-12-2026)
 
 - `VaseBreakerPlacementService` también enumera los jarrones seleccionados para tipo planta/zombi; `MapManager` conserva `SetVaseType` y la secuencia de side effects.
