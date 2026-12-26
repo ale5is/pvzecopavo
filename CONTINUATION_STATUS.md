@@ -2638,3 +2638,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se preservan el sentinel raw 1.000.000, el tope de consulta 10.000, el clamp de saldo normal, separaci?n red/azul, flag `SunInfinite` y l?mite de billetera 9.999.999. No se modificaron saves ni DTO/protocolo.
 - `PlayerResourceLedgerMigration` pas? fixtures de valores por defecto, clamp, independencia de pools por equipo, sentinel infinito, tope de consulta y l?mites de dinero. Unity 2022.3.62f3 batch: Tundra build success (13.80 s), `CompileScripts` 18.30 s, migraci?n PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas: ledger 3/3, PlayerManager/SeedBank resource presentation 4/4, Store 4/4, chat parser 4/4 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 916 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: pol?tica de da?o ambiental de plantas ? 2026-12-26
+
+- Se extrajo `PlantDamagePolicy` para la aritm?tica pura de da?o por sue?o, trampa de hielo, granizo en grilla sin cobertura y estado mareado. `PlantBase.Hurt` conserva la delegaci?n de protecci?n/plantas cargadas, invencibilidad, orden de HP/audio/muerte y callbacks; `HandleHurt` sigue siendo virtual y delega solo la f?rmula base.
+- Se preservaron los cuatro overrides especializados (`Pumpkin`, `SpikeRock`, `Tallnut`, `WallNut`), la suma aditiva de multiplicadores, operaciones float y cast entero hacia cero del mareo.
+- `PlantDamagePolicyMigration` pas? fixtures de modificadores aislados/combinados, truncamiento positivo/negativo y verificaci?n de overrides. Unity 2022.3.62f3 batch: Tundra build success (8.48 s), `CompileScripts` 11.17 s, migraci?n PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas: PlantDamagePolicy 3/3, PlantBehaviorPolicy 3/3, PlantFactory 3/3 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 918 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

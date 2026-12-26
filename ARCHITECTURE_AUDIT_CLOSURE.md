@@ -3205,3 +3205,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se preservan el sentinel raw 1.000.000, query cap 10.000, clamp 0?10.000 para balances normales, pools PvP independientes y l?mite monetario 9.999.999. Sin cambios a saves ni DTO/protocolo.
 - `PlayerResourceLedgerMigration` PASS. Unity 2022.3.62f3 batch exit 0, Tundra build success, `CompileScripts` 18.30 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas ledger/PlayerManager/SeedBank/Store/chat/mapa: 29/29 PASS. Inventario: 916 scripts, 0 GUID `.meta` ausentes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## 147. Extracci?n de PlantDamagePolicy (26-12-2026)
+
+- `PlantDamagePolicy` centraliza la aritm?tica ambiental de da?o y el multiplicador por mareo. `PlantBase` conserva routing entre plantas, invencibilidad, virtual `HandleHurt`, HP, audio, muerte y callbacks.
+- Se preservan los overrides de `Pumpkin`, `SpikeRock`, `Tallnut` y `WallNut`, el orden de los multiplicadores, float operations y cast entero hacia cero.
+- `PlantDamagePolicyMigration` PASS. Unity 2022.3.62f3 batch exit 0, Tundra build success, `CompileScripts` 11.17 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas PlantDamagePolicy/PlantBehaviorPolicy/PlantFactory/mapa: 23/23 PASS. Inventario: 918 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

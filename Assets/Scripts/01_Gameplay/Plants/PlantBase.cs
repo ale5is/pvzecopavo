@@ -1044,7 +1044,7 @@ public abstract class PlantBase : MonoBehaviour
 			hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 			if (isDizzy)
 			{
-				hurtValue = (int)(1.5f * hurtValue);
+					hurtValue = PlantDamagePolicy.ScaleDizzyDamage(hurtValue);
 			}
 			Hp -= hurtValue;
 			if (zombie != null)
@@ -1952,20 +1952,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected virtual float HandleHurt(float hurt, bool isFlat)
 	{
-		float num = 1f;
-		if (isSleeping)
-		{
-			num++;
-		}
-		if (isIcetrap)
-		{
-			num++;
-		}
+		bool hasUncoveredGrid = false;
+		int hailScale = 0;
 		if (currGrid != null && currGrid.CoverNum <= 0 && SkyManager.Instance != null)
 		{
-			num += 0.2f * (float)SkyManager.Instance.HailScale;
+			hasUncoveredGrid = true;
+			hailScale = SkyManager.Instance.HailScale;
 		}
-		return hurt * num;
+		return PlantDamagePolicy.ApplyEnvironmentalModifiers(
+			hurt, isSleeping, isIcetrap, hasUncoveredGrid, hailScale);
 	}
 
 	protected virtual void HurtAudio()

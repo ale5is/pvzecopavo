@@ -177,6 +177,7 @@ public static class ProjectAuditRunner
             LVManagerWavesPartialMigration.ValidateCurrentProject();
             PoolRegistryMigration.ValidateCurrentProject();
             PlayerResourceLedgerMigration.ValidateCurrentProject();
+            PlantDamagePolicyMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
