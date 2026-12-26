@@ -2947,3 +2947,12 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success (8.97 s; 1199 evaluados), `CompileScripts` 11.42 s, migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Python suite completa: **1118/1118 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. `SCRIPT_MAP.csv` actualizado a 854 scripts, 0 GUID `.meta` faltantes y 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
 - Pendiente: probar en Play Mode los efectos reales de plantas/jarrones y la aplicación/retiro repetida de luz/calor/cobertura durante una partida. La migración batch valida fixtures y compatibilidad de fachadas, no sustituye esa prueba funcional.
+
+## 114. Extracción de consultas ambientales de grilla (26-12-2026)
+
+- `GridEnvironmentQueryService` concentra la selección de grillas de agua, líneas sin agua, grillas con plantas y grillas afectadas por hielo/nieve. `MapManager` conserva sus cinco APIs públicas como fachadas y mantiene la resolución espacial del mapa.
+- Se preservan la prioridad del primer mapa con agua, el orden de los candidatos, `Random.Range`, deduplicación de líneas, sentinel `-1`, el `break` antes de añadir la primera fila de agua congelada cuando `moveOnIce` es true, el filtro de `CurrPlantBase` y la consulta de columna del grid más lejano para `IceRoadNum`, `SnowLvl` o `IsIce`.
+- `GridEnvironmentQueryServiceMigration` valida esos contratos con fixtures temporales, incluyendo mapas nulos/vacíos, prioridad de mapas, fila congelada, planta y columna de hielo.
+- Unity 2022.3.62f3 batch: Tundra build success (7.07 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 856 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Esta extracción queda validada en batch y automatizada; la prueba Play Mode se reserva para la fase final.

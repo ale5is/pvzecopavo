@@ -771,147 +771,30 @@ public void CreatePortal(int num, int type)
 	public Grid GetHaveIceFirstGrid(Vector3 pos)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return null;
-		}
-		Grid farestGrid = GetFarestGrid(pos, getLeft: false, 0);
-		if (farestGrid == null) return null;
-		List<Grid> list = new List<Grid>();
-		List<Grid> columnGrids = GetColumnGrids(currMap, farestGrid.Position.x);
-		for (int i = 0; i < columnGrids.Count; i++)
-		{
-			if (columnGrids[i].IceRoadNum > 0 || columnGrids[i].SnowLvl > 0 || columnGrids[i].IsIce)
-			{
-				list.Add(columnGrids[i]);
-			}
-		}
-		if (list.Count > 0)
-		{
-			return list[Random.Range(0, list.Count)];
-		}
-		return null;
+		return GridEnvironmentQueryService.GetRandomIceAffectedGrid(currMap, pos);
 	}
 
 	public Grid GetWaterGrid()
 	{
-		if (mapList == null)
-			return null;
-
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			if (mapList[i] == null || mapList[i].GridList == null) continue;
-			List<Grid> gridList = mapList[i].GridList;
-			List<Grid> list = new List<Grid>();
-			for (int j = 0; j < gridList.Count; j++)
-			{
-				if (gridList[j] != null && gridList[j].isWaterGrid)
-				{
-					list.Add(gridList[j]);
-				}
-			}
-			if (list.Count > 0)
-			{
-				int index = Random.Range(0, list.Count);
-				if (list.Count <= 0)
-				{
-					return null;
-				}
-				return list[index];
-			}
-		}
-		return null;
+		return GridEnvironmentQueryService.GetRandomWaterGrid(mapList);
 	}
 
 	public Grid GetWaterGrid(Vector3 pos)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return null;
-		}
-		if (currMap.GridList == null) return null;
-		List<Grid> gridList = currMap.GridList;
-		List<Grid> list = new List<Grid>();
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] != null && gridList[i].isWaterGrid)
-			{
-				list.Add(gridList[i]);
-			}
-		}
-		if (list.Count == 0) return null;
-		if (list.Count == 0)
-			return null;
-
-		int index = Random.Range(0, list.Count);
-		return list[index];
+		return GridEnvironmentQueryService.GetRandomWaterGrid(currMap);
 	}
 
 	public int GetNoWaterGrid(Vector3 pos, bool moveOnIce)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return -1;
-		}
-		if (currMap.GridList == null) return -1;
-		List<Grid> gridList = currMap.GridList;
-		List<int> list = new List<int>();
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].isWaterGrid)
-			{
-				if (moveOnIce && gridList[i].IsIce)
-				{
-					break;
-				}
-				if (!list.Contains(gridList[i].Point.y))
-				{
-					list.Add(gridList[i].Point.y);
-				}
-			}
-		}
-		int y = currMap.MapGridNum.y;
-		List<int> list2 = new List<int>();
-		for (int j = 0; j < y; j++)
-		{
-			if (!list.Contains(j))
-			{
-				list2.Add(j);
-			}
-		}
-		if (list2.Count == 0)
-			return -1;
-
-		int index = Random.Range(0, list2.Count);
-		return list2[index];
+		return GridEnvironmentQueryService.GetRandomNonWaterLine(currMap, moveOnIce);
 	}
 
 	public Grid GetHavePlantGrid(Vector3 pos)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return null;
-		}
-		if (currMap.GridList == null) return null;
-		List<Grid> gridList = currMap.GridList;
-		List<Grid> list = new List<Grid>();
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] != null && gridList[i].CurrPlantBase != null)
-			{
-				list.Add(gridList[i]);
-			}
-		}
-		int index = Random.Range(0, list.Count);
-		if (list.Count <= 0)
-		{
-			return null;
-		}
-		return list[index];
+		return GridEnvironmentQueryService.GetRandomGridWithPlant(currMap);
 	}
 
 	public float GetMapYHighest(Vector2 pos)

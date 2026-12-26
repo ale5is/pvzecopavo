@@ -2355,3 +2355,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (8.97 s; 1199 evaluados), `CompileScripts` 11.42 s, migración `GridAreaEffectServiceMigration` PASS y `ProjectAuditRunner` terminó con `Exiting batchmode successfully` / return code 0. No se abrió Unity GUI.
 - Suite Python completa: **1118/1118 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. `SCRIPT_MAP.csv`: 854 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; única colisión de basename conocida: `SwampStone.cs` en dos rutas distintas.
 - La extracción no modifica escenas, prefabs, DTO, saves ni protocolo. La prueba Play Mode visual/funcional de plantas, jarrones y efectos de área sigue pendiente; el batch verifica la lógica con fixtures, no una partida real.
+
+## Continuación de refactorización: consultas ambientales de grilla — 2026-12-26
+
+- Se añadió `GridEnvironmentQueryService` para seleccionar grillas de agua, líneas sin agua, grillas ocupadas por plantas y grillas afectadas por hielo/nieve. `MapManager` conserva `GetWaterGrid()` (ambas sobrecargas), `GetNoWaterGrid`, `GetHavePlantGrid` y `GetHaveIceFirstGrid` como fachadas.
+- Se preservan prioridad del primer mapa con agua, orden de candidatos, `Random.Range`, deduplicación de líneas, sentinel `-1`, salida temprana al encontrar agua congelada cuando `moveOnIce` es true, filtro `CurrPlantBase`, y búsqueda de columna del grid más lejano con `IceRoadNum > 0 || SnowLvl > 0 || IsIce`.
+- `GridEnvironmentQueryServiceMigration` prueba mapa prioritario, agua/no agua, stop-at-first-ice, selección con planta y columna con hielo; crea y destruye mapas y componentes temporales.
+- Unity 2022.3.62f3 batch: Tundra build success (7.07 s; 1199 evaluados), migración `GridEnvironmentQueryServiceMigration` PASS y `ProjectAuditRunner` terminó con `Exiting batchmode successfully` / return code 0. Unity GUI no se abrió.
+- `SCRIPT_MAP.csv` actualizado a 856 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Esta segunda extracción queda validada en batch y en pruebas automatizadas.
+- Las pruebas Play Mode visuales/funcionales siguen reservadas para la fase final; Unity GUI permanece cerrado hasta completar la refactorización completa.
