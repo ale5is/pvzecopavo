@@ -31,7 +31,10 @@ class PlantGridPlacementServiceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
         cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
-        cls.plant_base = source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
+        cls.plant_base = (
+            source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
+            + source("Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs")
+        )
 
     def test_grid_relationship_service_has_no_seedbank_or_ui_dependency(self):
         self.assertIn("public static class PlantPlacementService", self.service)

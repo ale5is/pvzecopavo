@@ -429,6 +429,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Editor/PlantBaseStatusEffectsPartialMigration.cs": "Editor/PlantBase status effects partial validation",
             "Assets/Scripts/01_Gameplay/Plants/PlantBase.Presentation.cs": "Gameplay/plants/presentation partial",
             "Assets/Editor/PlantBasePresentationPartialMigration.cs": "Editor/PlantBase presentation partial validation",
+            "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs": "Gameplay/plants/placement partial",
+            "Assets/Editor/PlantBasePlacementPartialMigration.cs": "Editor/PlantBase placement partial validation",
             "Assets/Scripts/01_Gameplay/Zombies/ZombieBase.StatusEffects.cs": "Gameplay/zombies/status effects partial",
             "Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs": "Editor/ZombieBase status effects partial validation",
             "Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs": "GameplayWorld/LVManager startup partial",

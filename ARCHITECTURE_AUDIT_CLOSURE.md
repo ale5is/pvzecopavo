@@ -3269,3 +3269,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `PlantBasePresentationPartialMigration` y `PlantBaseStatusEffectsPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa pendiente de cierre para este lote.
 - Suite Python completa final: **1223/1223 PASS** (`-W error`); `compileall Tools` PASS. El test de ownership pooled sigue verificando el uso de `GetRuntimeObj` en la nueva parte de presentaci?n.
+
+
+## 155. Extracci?n de inicializaci?n y colocaci?n de PlantBase (26-12-2026)
+
+- Se movieron 9 m?todos de inicializaci?n/placement a `PlantBase.Placement.cs`; se mantiene el mismo `MonoBehaviour` y no se movieron campos serializados. `Frozen` y `MoveToGrid` quedan en la clase principal.
+- Se ajust? el helper de validaci?n FrozenEvolution para leer la parte parcial de placement cuando comprueba `InitForPlace` e `InitForAll`.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `PlantBasePlacementPartialMigration`, `PlantBasePresentationPartialMigration` y `PlantBaseStatusEffectsPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1225/1225 PASS** (`-W error`); `compileall Tools` PASS.

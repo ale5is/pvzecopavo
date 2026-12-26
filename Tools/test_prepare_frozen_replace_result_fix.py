@@ -15,6 +15,7 @@ class FrozenReplaceResultTests(unittest.TestCase):
     def setUpClass(cls):
         root = MODULE_PATH.resolve().parents[1]
         cls.plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
+        cls.plant_placement = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs").read_text(encoding="utf-8")
         cls.seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
         cls.placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
 
@@ -25,7 +26,7 @@ class FrozenReplaceResultTests(unittest.TestCase):
         self.assertEqual(seed, self.seed_bank)
         self.assertEqual(service, self.placement_service)
         self.assertEqual(plant, self.plant_base)
-        TOOL.validate_contract(plant, seed, service)
+        TOOL.validate_contract(plant, seed, service, self.plant_placement)
 
         wrapper = TOOL.method_body(seed, "public void ReplacePlant(")
         self.assertIn("TryReplacePlant(plant, type);", wrapper)

@@ -2702,3 +2702,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (8.77 s), `CompileScripts` 12.46 s, `PlantBasePresentationPartialMigration` PASS y `PlantBaseStatusEffectsPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas de presentation, placement, frozen/evolution, behavior/damage policies, Cattail, Cornpult, Threepeater y mapa: todas PASS. `SCRIPT_MAP.csv`: 932 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
 - Cierre de validaci?n del lote: suite Python completa **1223/1223 PASS** (`-W error`, 88.58 s); `compileall Tools` PASS. Se actualiz? el test de ownership pooled para inspeccionar tambi?n la parte de presentaci?n que ahora posee `GetPooledPlantEffect`.
+
+
+## Continuaci?n de refactorizaci?n: PlantBase initialization/placement partial ? 2026-12-26
+
+- Se separaron 9 m?todos de inicializaci?n y colocaci?n a `PlantBase.Placement.cs`: InitForAll, SetPlantType, UpdateForCreate, InitForAlmanac, InitForCreate, resoluci?n mapa/grid, InitForPlace, SpCheckInitPlace y PlaceOn. `PlantBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas. `Frozen` y `MoveToGrid` permanecen en la clase principal para preservar los contratos de evoluci?n y movimiento.
+- Se actualiz? `prepare_frozen_replace_result_fix.py` para validar `InitForPlace`/`InitForAll` desde el nuevo partial, sin alterar el diff preparado del archivo principal.
+- Unity 2022.3.62f3 batch: Tundra build success (2.98 s), `CompileScripts` 3.62 s, `PlantBasePlacementPartialMigration` PASS y validadores de presentaci?n/estados PASS; exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1225/1225 PASS** (`-W error`, 78.86 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 934 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

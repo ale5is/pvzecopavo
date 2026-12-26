@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
+PLANT_BASE_PLACEMENT = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
 PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
 
@@ -308,7 +309,12 @@ def transform_plant_base(source: str) -> str:
     return source[:start] + updated + source[end:]
 
 
-def validate_contract(plant_base: str, seed_bank: str, placement_service: str) -> None:
+def validate_contract(
+    plant_base: str,
+    seed_bank: str,
+    placement_service: str,
+    plant_placement_source: str | None = None,
+) -> None:
     replace = method_body(seed_bank, "public void ReplacePlant(")
     if "TryReplacePlant(plant, type);" not in replace:
         raise ValueError("ReplacePlant compatibility wrapper is missing")
@@ -362,8 +368,9 @@ def validate_contract(plant_base: str, seed_bank: str, placement_service: str) -
     if stale_sync < 0 or guard < 0 or guard > stale_sync:
         raise ValueError("Old OnlineId FrozenLevel sync is not guarded by the replacement result")
 
-    init_for_place = method_body(plant_base, "public bool InitForPlace(")
-    init_for_all = method_body(plant_base, "protected void InitForAll(")
+    placement_source = plant_placement_source or plant_base
+    init_for_place = method_body(placement_source, "public bool InitForPlace(")
+    init_for_all = method_body(placement_source, "protected void InitForAll(")
     if "InitForAll();" not in init_for_place or "FrozenLevel = 0;" not in init_for_all:
         raise ValueError("The replacement plant's current FrozenLevel reset behavior changed")
 
@@ -374,12 +381,13 @@ def main() -> int:
     args = parser.parse_args()
     try:
         plant_base = PLANT_BASE.read_text(encoding="utf-8")
+        plant_placement = PLANT_BASE_PLACEMENT.read_text(encoding="utf-8")
         seed_bank = SEED_BANK.read_text(encoding="utf-8")
         placement_service = PLANT_PLACEMENT_SERVICE.read_text(encoding="utf-8")
         new_placement_service = transform_placement_service(placement_service)
         new_seed_bank = transform_seed_bank(seed_bank, new_placement_service)
         new_plant_base = transform_plant_base(plant_base)
-        validate_contract(new_plant_base, new_seed_bank, new_placement_service)
+        validate_contract(new_plant_base, new_seed_bank, new_placement_service, plant_placement)
     except (OSError, ValueError) as exc:
         print(f"FrozenEvolution replacement-result validation failed: {exc}", file=sys.stderr)
         return 1

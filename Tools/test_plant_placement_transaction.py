@@ -29,7 +29,10 @@ class PlantPlacementTransactionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
-        cls.plant_base = source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
+        cls.plant_base = (
+            source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
+            + source("Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs")
+        )
         cls.placement_service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
 
     def test_plant_confirm_rejects_unowned_grid_before_mutating_or_publishing(self):
