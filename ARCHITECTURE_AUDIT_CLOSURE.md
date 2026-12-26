@@ -3181,3 +3181,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `ZombieDamagePolicyMigration` cubre truncamiento, negativos, absorción parcial/total y umbrales. Unity 2022.3.62f3 batch exit 0; `ZombieMovementPolicyMigration` y `ZombieDamagePolicyMigration` PASS; no se abrió Unity GUI.
 - Suite Python **1196/1196 PASS** (`-W error`), `compileall Tools` y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 909 filas. `git diff --check` focalizado PASS.
 - Los cambios de `saves/` y metadatos `.ogg.meta` generados por Unity se mantienen locales y fuera del commit.
+
+
+## 144. Extracci?n de las rutinas de oleadas de LVManager a clase parcial (26-12-2026)
+
+- Se trasladaron 20 m?todos de oleadas/subniveles a `LVManager.Waves.cs`, conservando `LVManager` como ?nico `MonoBehaviour`; no se cre? un segundo componente ni se cambiaron los campos serializados o callsites.
+- Se compararon los cuerpos de los 20 m?todos contra el commit anterior: **20/20 id?nticos**. Se ajustaron los validadores de WaveTiming, WaveWeight, WaveDuration y BattleEntry para inspeccionar el tipo parcial completo.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts` 5.16 s, validadores de wave y BattleEntry PASS, `LVManagerWavesPartialMigration` PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python **1198/1198 PASS** (`-W error`), `compileall Tools`, mapa 14/14 y diff check focalizado PASS. Inventario: 911 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

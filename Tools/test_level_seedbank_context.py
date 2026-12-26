@@ -27,7 +27,10 @@ class LevelSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.context = read("Assets/Scripts/00_Core/ILevelSeedBankContext.cs")
-        cls.level = read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.level = (
+            read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs")
+        )
         cls.lv = read("Assets/Scripts/01_Gameplay/World/LV.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.registry = read("Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs")

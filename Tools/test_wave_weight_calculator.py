@@ -11,7 +11,10 @@ class WaveWeightCalculatorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.calculator = (ASSETS / "Scripts/01_Gameplay/World/WaveWeightCalculator.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.Waves.cs").read_text(encoding="utf-8")
+        )
         cls.editor = (ASSETS / "Editor/WaveWeightCalculatorMigration.cs").read_text(encoding="utf-8")
 
     def test_lv_manager_delegates_and_keeps_only_error_presentation(self):

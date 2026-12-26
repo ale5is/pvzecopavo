@@ -174,6 +174,7 @@ public static class ProjectAuditRunner
             ZombieMovementPolicyMigration.ValidateCurrentProject();
             ZombieDamagePolicyMigration.ValidateCurrentProject();
             LVLevelPartialMigration.ValidateCurrentProject();
+            LVManagerWavesPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();

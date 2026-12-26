@@ -71,7 +71,10 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn('manager.FindProperty("chatInput") != null', self.editor)
         self.assertNotIn('RequireReference(manager, "OpenChatButton"', self.editor)
         self.assertIn('GetPersistentMethodName(0) != "StartLastStand"', self.editor)
-        lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        lv_manager = (
+            (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs").read_text(encoding="utf-8")
+        )
         self.assertIn("!UIManager.Instance.HasLastStandButton", lv_manager)
         self.assertIn("UIManager.Instance.SetLastStandButtonActive(false)", lv_manager)
         self.assertIn("UIManager.Instance.SetLastStandButtonActive(true)", lv_manager)

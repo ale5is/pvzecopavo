@@ -8,7 +8,8 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
-            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
+            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs");
             string durationSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/WaveDurationCalculator.cs");
             if (!source.Contains("WaveTimingPolicy.CalculateAutoTime(waveWeights, LV.Instance.NextWaveLossTime)") ||
                 !durationSource.Contains("WaveTimingPolicy.CalculateAutoTime(waveWeights, nextWaveLossTime)") ||

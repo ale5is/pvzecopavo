@@ -11,7 +11,10 @@ class WaveTimingPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.policy = (ASSETS / "Scripts/01_Gameplay/World/WaveTimingPolicy.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.Waves.cs").read_text(encoding="utf-8")
+        )
         cls.editor = (ASSETS / "Editor/WaveTimingPolicyMigration.cs").read_text(encoding="utf-8")
 
     def test_lv_manager_delegates_without_changing_loss_time_input(self):

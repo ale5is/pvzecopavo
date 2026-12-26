@@ -9,7 +9,8 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
-            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
+            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs");
             if (!source.Contains("WaveWeightCalculator.Calculate(") ||
                 source.Contains("for (int i = 0; i < LV.Instance.Weights.Count; i++)"))
                 throw new InvalidOperationException("LVManager.SumWeight must delegate to WaveWeightCalculator.");

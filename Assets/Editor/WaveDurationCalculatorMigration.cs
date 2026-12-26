@@ -9,7 +9,8 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
-            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
+            string source = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs");
             if (!source.Contains("WaveDurationCalculator.Calculate(") ||
                 source.Contains("int waveCount = LV.Instance.Weights[0].Count"))
                 throw new InvalidOperationException("LVManager.AllTime must delegate total level duration to WaveDurationCalculator.");

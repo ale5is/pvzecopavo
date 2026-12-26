@@ -15,7 +15,10 @@ class BattleEntryPresentationPortTests(unittest.TestCase):
         cls.contract = (ASSETS / "Scripts/00_Core/IBattleEntryPresentation.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/BattleEntryPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
-        cls.lv_manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.lv_manager = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.Waves.cs").read_text(encoding="utf-8")
+        )
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         headers = list(re.finditer(r"(?m)^--- !u!(\d+) &(\d+)\s*$", cls.scene))
         cls.yaml_blocks = {}

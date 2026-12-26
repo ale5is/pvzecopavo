@@ -2614,3 +2614,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `ZombieDamagePolicyMigration` pasó fixtures de truncamiento, valores negativos, absorción parcial/total y umbrales. Unity 2022.3.62f3 batch terminó con código 0 y `Exiting batchmode successfully`; `ZombieMovementPolicyMigration` y `ZombieDamagePolicyMigration` PASS. No se abrió Unity GUI.
 - Validación Python completa: **1196/1196 PASS** (`-W error`, 104.669 s), `compileall Tools` PASS y `test_generate_script_map.py` 14/14 PASS. `Assets/SCRIPT_MAP.csv`: 909 filas; las dos clases nuevas están incluidas. `git diff --check` focalizado en código/tests/documentación PASS (solo avisos CRLF de Git).
 - Se preservan sin stagear los cambios locales de `saves/` y metadatos de audio `.ogg.meta` reserializados por Unity. No se incluyen capturas sueltas ni evidencia de otros trabajos.
+
+
+## Continuaci?n de refactorizaci?n: parciales de LVManager para oleadas ? 2026-12-26
+
+- Se movieron 20 m?todos de ciclo de oleadas/subniveles (`OnAllZombieDeadAction`, `StartLastStand`, `RunLv`, `NextWave`, `RestZombie`, temporizadores y transiciones) a `LVManager.Waves.cs`. `LVManager` sigue siendo un ?nico `MonoBehaviour` y conserva los campos privados, coroutines, APIs p?blicas y referencias serializadas.
+- Comparaci?n con el archivo anterior al cambio: los 20 cuerpos de m?todo son id?nticos; solo cambia su archivo parcial. Se actualizaron `WaveTimingPolicyMigration`, `WaveWeightCalculatorMigration`, `WaveDurationCalculatorMigration` y `BattleEntryPresentationMigration` para validar la clase parcial completa.
+- Unity 2022.3.62f3 batch: Tundra build success (4.29 s), `CompileScripts` 5.16 s, `WaveWeightCalculatorMigration`, `WaveDurationCalculatorMigration`, `LVManagerWavesPartialMigration` y `BattleEntryPresentationMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1198/1198 PASS** (`-W error`, 114.431 s), `compileall Tools` PASS, `test_generate_script_map.py` 14/14 PASS y diff check focalizado PASS. `SCRIPT_MAP.csv`: 911 scripts, 0 GUID `.meta` faltantes, 0 filas catalogadas faltantes/obsoletas; colisi?n conocida `SwampStone.cs` en dos rutas.
