@@ -8,12 +8,29 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
 
 
+def method_body(source: str, signature: str) -> str:
+    start = source.index(signature)
+    opening = source.index("{", start)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening:index + 1]
+    raise AssertionError(f"Unclosed method body: {signature}")
+
+
 class GameManagerBootSceneMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.boot = (ASSETS / "Scenes/Boot.unity").read_text(encoding="utf-8")
         cls.level0 = (ASSETS / "Scenes/level0.unity").read_text(encoding="utf-8")
-        cls.game_manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.bootstrap = (ASSETS / "Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.boot_loader = (ASSETS / "Scripts/00_Core/BootLoader/BootLoader.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/GameManagerBootSceneMigration.cs").read_text(encoding="utf-8")
@@ -52,7 +69,8 @@ class GameManagerBootSceneMigrationTests(unittest.TestCase):
         self.assertIn("SceneManager.LoadSceneAsync(firstScene)", self.boot_loader)
         self.assertIn("while (FrontendCatalogSceneBootstrap.IsRequired", self.game_manager)
         self.assertIn("if (FrontendCatalogSceneBootstrap.IsRequired &&", self.game_manager)
-        self.assertLess(self.game_manager.index("while (FrontendCatalogSceneBootstrap.IsRequired"), self.game_manager.index("LoadSetting()"))
+        startup = method_body(self.game_manager, "private IEnumerator InitializeStartup()")
+        self.assertLess(startup.index("while (FrontendCatalogSceneBootstrap.IsRequired"), startup.index("LoadSetting()"))
 
     def test_scene_owned_contexts_bind_after_boot_game_manager_is_available(self):
         choose_save = (ASSETS / "Scripts/00_Core/ChooseSave.cs").read_text(encoding="utf-8")

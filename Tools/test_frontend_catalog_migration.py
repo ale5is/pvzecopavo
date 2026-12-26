@@ -23,13 +23,31 @@ def meta_guid(path: Path) -> str:
     return match.group(1)
 
 
+def method_body(source: str, signature: str) -> str:
+    start = source.index(signature)
+    opening = source.index("{", start)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening:index + 1]
+    raise AssertionError(f"Unclosed method body: {signature}")
+
+
 class FrontendCatalogMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target_text = TARGET_SCENE.read_text(encoding="utf-8")
         cls.source_text = SOURCE_SCENE.read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
-        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
+        cls.game_manager_startup = (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
         cls.change_user = (ROOT / "Assets/Scripts/00_Core/ChangeUser.cs").read_text(encoding="utf-8")
         cls.start_scene_manager = (ROOT / "Assets/Scripts/00_Core/StartSceneManager.cs").read_text(encoding="utf-8")
         cls.start_scene_adapter = (ROOT / "Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs").read_text(encoding="utf-8")
@@ -67,8 +85,9 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
         self.assertIn("Assets/Scenes/Multiplayer.unity", build_settings)
         self.assertIn("Assets/Scenes/WorldLighting.unity", build_settings)
-        wait = self.game_manager.index("while (FrontendCatalogSceneBootstrap.IsRequired")
-        load_settings = self.game_manager.index("LoadSetting()")
+        startup = method_body(self.game_manager_startup, "private IEnumerator InitializeStartup()")
+        wait = startup.index("while (FrontendCatalogSceneBootstrap.IsRequired")
+        load_settings = startup.index("LoadSetting()")
         self.assertLess(wait, load_settings)
         self.assertIn('IsSceneLoaded("Boot")', self.bootstrap)
         self.assertIn('isRequired || IsSceneLoaded("Boot")', self.bootstrap)

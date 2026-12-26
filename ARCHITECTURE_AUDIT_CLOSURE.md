@@ -3213,3 +3213,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se preservan los overrides de `Pumpkin`, `SpikeRock`, `Tallnut` y `WallNut`, el orden de los multiplicadores, float operations y cast entero hacia cero.
 - `PlantDamagePolicyMigration` PASS. Unity 2022.3.62f3 batch exit 0, Tundra build success, `CompileScripts` 11.17 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas PlantDamagePolicy/PlantBehaviorPolicy/PlantFactory/mapa: 23/23 PASS. Inventario: 918 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## 148. Extracci?n del arranque de GameManager a clase parcial (26-12-2026)
+
+- Se trasladaron 10 m?todos de lifecycle/startup a `GameManager.Startup.cs`, conservando `GameManager` como el mismo `MonoBehaviour` y sin mover campos serializados.
+- Comparaci?n con el commit anterior: **10/10 cuerpos de m?todo id?nticos**. Se actualizaron verificadores que inspeccionan el barrier FrontendCatalog, ajustes, FPS, stats/achievements, progreso, multiplayer y Boot para combinar las dos partes del mismo tipo.
+- Unity 2022.3.62f3 batch: `GameManagerStartupPartialMigration` PASS, FpsDisplay y GameManagerBoot migrations PASS, `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas startup/FrontendCatalog/Boot/multiplayer/WorldLighting/gameplay-world/FPS/stats/progreso/save/mapa: 76/76 PASS. Inventario: 920 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

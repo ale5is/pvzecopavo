@@ -31,7 +31,10 @@ def method_body(source: str, signature: str) -> str:
 class WindowsSaveMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.game_manager = GAME_MANAGER.read_text(encoding="utf-8")
+        cls.game_manager = (
+            GAME_MANAGER.read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.profile_storage = PROFILE_STORAGE.read_text(encoding="utf-8")
         cls.migrator = MIGRATOR.read_text(encoding="utf-8")
         cls.runner = RUNNER.read_text(encoding="utf-8")

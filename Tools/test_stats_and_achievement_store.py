@@ -3,7 +3,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME_MANAGER = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+GAME_MANAGER = (
+    (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+    + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+)
 STORE = (ROOT / "Assets/Scripts/00_Core/StatsAndAchievementStore.cs").read_text(encoding="utf-8")
 EDITOR_TEST = (ROOT / "Assets/Editor/StatsAndAchievementStoreMigration.cs").read_text(encoding="utf-8")
 RUNNER = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

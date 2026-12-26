@@ -68,7 +68,8 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("FPS visibility must be independently controlled through the UIManager-resolved adapter contract.");
 
             string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
-            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/GameManager.Startup.cs");
             string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
             if (!uiManagerSource.Contains("ResolveFrameDisplayVisibility();") ||
                 !gameManagerSource.Contains("LoadSetting();") ||

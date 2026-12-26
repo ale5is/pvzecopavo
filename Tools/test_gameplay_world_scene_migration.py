@@ -64,7 +64,10 @@ class GameplayWorldSceneMigrationTests(unittest.TestCase):
         self.assertRegex(self.build_settings, r"(?s)path: Assets/Scenes/GameplayWorld\.unity\s+guid: [0-9a-f]{32}")
         self.assertRegex(self.build_settings, r"(?s)m_Scenes:\s*\n\s*- enabled: 1\s+path: Assets/Scenes/Boot\.unity")
         self.assertIn("EnsureBuildSettingsScene()", self.migration)
-        game_manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        game_manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         self.assertIn("while (FrontendCatalogSceneBootstrap.IsRequired", game_manager)
         self.assertIn("!FrontendCatalogSceneBootstrap.IsReady", game_manager)
 

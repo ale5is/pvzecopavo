@@ -37,7 +37,10 @@ class FrameDisplayVisibilityContractTests(unittest.TestCase):
         cls.set_panel = source("Assets/Scripts/05_UI/SetPanel.cs")
         cls.set_panel_view = source("Assets/Scripts/05_UI/ISetPanelView.cs")
         cls.set_panel_adapter = source("Assets/Scripts/05_UI/SetPanelViewAdapter.cs")
-        cls.game_manager = source("Assets/Scripts/00_Core/GameManager.cs")
+        cls.game_manager = (
+            source("Assets/Scripts/00_Core/GameManager.cs")
+            + source("Assets/Scripts/00_Core/GameManager.Startup.cs")
+        )
         cls.scene = source("Assets/Scenes/GameplayUI.unity")
         cls.editor_test = source("Assets/Editor/FpsDisplayViewMigration.cs")
 

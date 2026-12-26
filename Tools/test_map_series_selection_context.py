@@ -12,7 +12,10 @@ class MapSeriesSelectionContextTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs").read_text(encoding="utf-8")
         cls.select_map = (ROOT / "Assets/Scripts/02_StartScene/SelectMap.cs").read_text(encoding="utf-8")
-        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
         cls.booty = (ROOT / "Assets/Scripts/00_Core/Booty.cs").read_text(encoding="utf-8")
 

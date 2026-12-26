@@ -2646,3 +2646,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se preservaron los cuatro overrides especializados (`Pumpkin`, `SpikeRock`, `Tallnut`, `WallNut`), la suma aditiva de multiplicadores, operaciones float y cast entero hacia cero del mareo.
 - `PlantDamagePolicyMigration` pas? fixtures de modificadores aislados/combinados, truncamiento positivo/negativo y verificaci?n de overrides. Unity 2022.3.62f3 batch: Tundra build success (8.48 s), `CompileScripts` 11.17 s, migraci?n PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas: PlantDamagePolicy 3/3, PlantBehaviorPolicy 3/3, PlantFactory 3/3 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 918 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: parcial de arranque de GameManager ? 2026-12-26
+
+- Se movieron 10 m?todos de arranque/ciclo de vida (`Start`, `OnApplicationPause`, `OnApplicationQuit`, `InitializeStartup`, selecci?n/recuperaci?n de saves, estado vac?o, stats/achievements y series iniciales) a `GameManager.Startup.cs`. `GameManager` sigue siendo el mismo `MonoBehaviour`; no se movieron campos ni referencias serializadas.
+- Comparaci?n con el archivo anterior al cambio: los 10 cuerpos de m?todo son id?nticos. Se actualizaron las auditor?as/test que inspeccionan el barrier de `FrontendCatalogSceneBootstrap`, la carga de ajustes, FPS, stats, progreso, multiplayer, gameplay world y migraci?n de saves para inspeccionar la clase parcial completa.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts` completado, `GameManagerStartupPartialMigration` PASS, `FpsDisplayViewMigration` PASS, `GameManagerBootSceneMigration` PASS, `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas: startup partial 2/2, FrontendCatalog 7/7, Boot 5/5, multiplayer 5/5, WorldLighting 5/5, gameplay-world 6/6, FPS visibility 7/7, stats 6/6, progreso 5/5, Windows save migration 14/14 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 920 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

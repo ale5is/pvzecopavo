@@ -34,7 +34,8 @@ public static class StatsAndAchievementStoreMigration
     private static void ValidateFacadeSource()
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
-        string source = File.ReadAllText(sourcePath);
+        string startupPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.Startup.cs"));
+        string source = File.ReadAllText(sourcePath) + File.ReadAllText(startupPath);
         Require(source.Contains("StatsAndAchievementStore.Load(lastSavePath, SavePath, keyChars)"),
             "GameManager no longer delegates statistics loading to StatsAndAchievementStore.");
         Require(source.Contains("StatsAndAchievementStore.Save(lastSavePath, SavePath, StatsAcvSave, keyChars)"),

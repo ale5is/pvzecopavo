@@ -122,7 +122,8 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("GameplayWorld and GameplayEffects must load after WorldRuntime and before CameraPresentation/FrontendCatalog, and participate in the readiness/unload gate.");
             }
 
-            string gameManager = System.IO.File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string gameManager = System.IO.File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                System.IO.File.ReadAllText("Assets/Scripts/00_Core/GameManager.Startup.cs");
             if (!gameManager.Contains("while (FrontendCatalogSceneBootstrap.IsRequired") ||
                 !gameManager.Contains("!FrontendCatalogSceneBootstrap.IsReady"))
                 throw new InvalidOperationException("GameManager startup must wait for the expanded required-scene readiness barrier.");

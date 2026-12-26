@@ -15,7 +15,10 @@ class WorldLightingSceneMigrationTests(unittest.TestCase):
         cls.world_lighting = (ASSETS / "Scenes/WorldLighting.unity").read_text(encoding="utf-8")
         cls.level0 = (ASSETS / "Scenes/level0.unity").read_text(encoding="utf-8")
         cls.bootstrap = (ASSETS / "Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
-        cls.game_manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.map_base = (ASSETS / "Scripts/01_Gameplay/World/MapBase.cs").read_text(encoding="utf-8")
         cls.map_light_presenter = (ASSETS / "Scripts/01_Gameplay/World/MapLightPresenter.cs").read_text(encoding="utf-8")
         cls.global_light = (ASSETS / "Scripts/01_Gameplay/World/GobalLight.cs").read_text(encoding="utf-8")

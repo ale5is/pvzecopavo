@@ -423,6 +423,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Editor/PlayerResourceLedgerMigration.cs": "Editor/player resource ledger validation",
             "Assets/Scripts/01_Gameplay/Plants/PlantDamagePolicy.cs": "Gameplay/plants/environmental damage policy",
             "Assets/Editor/PlantDamagePolicyMigration.cs": "Editor/plant damage policy validation",
+            "Assets/Scripts/00_Core/GameManager.Startup.cs": "Core/GameManager startup lifecycle partial",
+            "Assets/Editor/GameManagerStartupPartialMigration.cs": "Editor/GameManager startup partial validation",
         }
         for script, area in expected.items():
             with self.subTest(script=script):

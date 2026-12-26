@@ -19,7 +19,10 @@ def component_block(scene_text, file_id):
 class GameManagerMapSeriesSelectionPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.select_map = (ROOT / "Assets/Scripts/02_StartScene/SelectMap.cs").read_text(encoding="utf-8")
         cls.booty = (ROOT / "Assets/Scripts/00_Core/Booty.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs").read_text(encoding="utf-8")

@@ -29,7 +29,10 @@ def game_object_block(scene_text, file_id):
 class ChooseSavePresentationPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.choose_save = (ROOT / "Assets/Scripts/00_Core/ChooseSave.cs").read_text(encoding="utf-8")
         cls.choose_save_adapter = (ROOT / "Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.add_user = (ROOT / "Assets/Scripts/00_Core/AddUser.cs").read_text(encoding="utf-8")

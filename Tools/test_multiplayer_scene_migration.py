@@ -62,7 +62,11 @@ class MultiplayerSceneMigrationTests(unittest.TestCase):
         self.assertIn("catalog.IsValid() && catalog.isLoaded", self.bootstrap)
         self.assertIn("multiplayer.IsValid() && multiplayer.isLoaded", self.bootstrap)
         self.assertIn("worldLighting.IsValid() && worldLighting.isLoaded", self.bootstrap)
-        self.assertIn("FrontendCatalogSceneBootstrap.IsReady", (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8"))
+        game_manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
+        self.assertIn("FrontendCatalogSceneBootstrap.IsReady", game_manager)
 
     def test_presentation_registry_preserves_the_runtime_consumers(self):
         for path in ("SomeItem/ShovelAnim", "SomeItem/Hammer", "SomeItem/Gridselector1"):

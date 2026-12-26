@@ -62,7 +62,8 @@ namespace Pavo.EditorAudit
             if (typeof(GameManager).GetMethod("OnDestroy", instanceFlags) == null ||
                 typeof(GameManager).GetMethod("ResetInstance", staticFlags) == null)
                 throw new InvalidOperationException("GameManager must clear its singleton by identity and reset it at SubsystemRegistration.");
-            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/GameManager.Startup.cs");
             if (!gameManagerSource.Contains("if (Instance != null)") ||
                 !gameManagerSource.Contains("Destroy(gameObject)") ||
                 !gameManagerSource.Contains("Instance = this;"))

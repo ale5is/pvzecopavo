@@ -16,7 +16,10 @@ class StatsRecorderServiceTests(unittest.TestCase):
         cls.service = (ROOT / "Assets/Scripts/00_Core/StatsRecorder.cs").read_text(encoding="utf-8")
         cls.presenter = (ROOT / "Assets/Scripts/00_Core/StatsManager.cs").read_text(encoding="utf-8")
         cls.sky = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
-        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.gameplay_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
         cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")

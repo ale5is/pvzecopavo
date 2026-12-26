@@ -178,6 +178,7 @@ public static class ProjectAuditRunner
             PoolRegistryMigration.ValidateCurrentProject();
             PlayerResourceLedgerMigration.ValidateCurrentProject();
             PlantDamagePolicyMigration.ValidateCurrentProject();
+            GameManagerStartupPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
@@ -1929,16 +1930,22 @@ public static class ProjectAuditRunner
 
             string bootstrapPath = "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs";
             string gameManagerPath = "Assets/Scripts/00_Core/GameManager.cs";
+            string gameManagerStartupPath = "Assets/Scripts/00_Core/GameManager.Startup.cs";
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             string bootstrapFullPath = Path.Combine(projectRoot, bootstrapPath.Replace('/', Path.DirectorySeparatorChar));
             string gameManagerFullPath = Path.Combine(projectRoot, gameManagerPath.Replace('/', Path.DirectorySeparatorChar));
-            bool bootstrapValid = File.Exists(bootstrapFullPath) && File.Exists(gameManagerFullPath);
+            string gameManagerStartupFullPath = Path.Combine(projectRoot, gameManagerStartupPath.Replace('/', Path.DirectorySeparatorChar));
+            bool bootstrapValid = File.Exists(bootstrapFullPath) && File.Exists(gameManagerFullPath) &&
+                File.Exists(gameManagerStartupFullPath);
             if (bootstrapValid)
             {
                 string bootstrap = File.ReadAllText(bootstrapFullPath);
-                string gameManager = File.ReadAllText(gameManagerFullPath);
+                string gameManager = File.ReadAllText(gameManagerFullPath) +
+                    File.ReadAllText(gameManagerStartupFullPath);
                 int waitIndex = gameManager.IndexOf("while (FrontendCatalogSceneBootstrap.IsRequired", StringComparison.Ordinal);
-                int settingsIndex = gameManager.IndexOf("LoadSetting()", StringComparison.Ordinal);
+                int settingsIndex = waitIndex >= 0
+                    ? gameManager.IndexOf("LoadSetting()", waitIndex, StringComparison.Ordinal)
+                    : -1;
                 bootstrapValid = bootstrap.Contains("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)") &&
                     bootstrap.Contains("SceneManager.sceneLoaded += OnSceneLoaded") &&
                     bootstrap.Contains("SceneManager.LoadSceneAsync(") &&
