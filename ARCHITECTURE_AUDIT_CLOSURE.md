@@ -3229,3 +3229,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Validador Editor verifica declaraci?n ?nica en la clase parcial y presencia de los 22 m?todos en el tipo compilado.
 - Unity 2022.3.62f3 batch: `Tundra build success`, `CompileScripts`, `PlantBaseStatusEffectsPartialMigration` PASS, `GameManagerStartupPartialMigration` PASS y exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas: 53 PASS; suite Python completa: 1213 PASS; `compileall Tools` PASS.
+
+
+## 150. Extracci?n de estados y efectos de ZombieBase (26-12-2026)
+
+- Se movieron 16 m?todos de estados/efectos a `ZombieBase.StatusEffects.cs`, manteniendo `ZombieBase` como el mismo `MonoBehaviour` abstracto y sin mover campos ni referencias serializadas.
+- Validador Editor comprueba declaraci?n ?nica y presencia de los 16 m?todos en el tipo compilado. Se actualizaron los contratos de Cornpult/Butter para leer la parte parcial, sin alterar los requisitos de 4 segundos.
+- Unity 2022.3.62f3 batch: `Tundra build success`, `CompileScripts`, validadores PlantBase/ZombieBase PASS y exit 0. No se abri? Unity GUI.
+- Pruebas espec?ficas: 53/53 combinadas entre la nueva extracci?n, Cornpult/Butter/Kernal, mapa y contratos de movimiento/da?o/spatial/registry/factory/network/placement.

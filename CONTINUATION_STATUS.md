@@ -2662,3 +2662,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - El batch de Unity 2022.3.62f3 complet? `Tundra build success`, `CompileScripts` y `PlantBaseStatusEffectsPartialMigration` PASS; tambi?n pas? `GameManagerStartupPartialMigration`. Resultado final batch: exit 0. Unity GUI no se abri?.
 - Pruebas focalizadas de plantas/placement/frozen/pool/mapa: 53 tests PASS. Suite Python completa: 1213 tests PASS; `compileall Tools` PASS.
 - Unity report? 922 MonoScripts (antes 920); el mapa est?tico se regener?. Los archivos de usuario bajo `saves/`, los cambios de metadatos de audio y evidencias preexistentes se dejan intactos y fuera del commit.
+
+
+## Continuaci?n de refactorizaci?n: ZombieBase status effects partial ? 2026-12-26
+
+- Se separaron 16 m?todos de estados/efectos de `ZombieBase` en `ZombieBase.StatusEffects.cs` (hypno/rat, congelaci?n/hielo, butter, yuck, dizzy y coroutines). `ZombieBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieBaseStatusEffectsPartialMigration` PASS y `PlantBaseStatusEffectsPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Pruebas espec?ficas: ZombieBase status 2/2, Cornpult/Butter/Kernal 10/10, mapa 14/14, y contratos de movimiento/da?o/spatial/registry/factory/network/placement: 24/24 PASS.
+- Inventario actualizado: 924 scripts C#, 0 GUID `.meta` faltantes, 0 filas de cat?logo faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

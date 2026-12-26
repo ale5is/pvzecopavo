@@ -73,7 +73,10 @@ class CornpultButterKernalContractTests(unittest.TestCase):
         cls.bullet_pult = source("Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs")
         cls.butter = source("Assets/Scripts/01_Gameplay/CombatEffects/Butter.cs")
         cls.kernal = source("Assets/Scripts/01_Gameplay/Plants/Kernal.cs")
-        cls.zombie_base = source("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs")
+        cls.zombie_base = (
+            source("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs")
+            + source("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.StatusEffects.cs")
+        )
         cls.smoke = source("Assets/Editor/GameplayPlacementCombatSmokeTest.cs")
 
     def test_cornpult_animation_event_reaches_the_production_butter_kernal_selector(self):
