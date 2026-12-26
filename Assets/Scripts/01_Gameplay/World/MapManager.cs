@@ -322,47 +322,20 @@ public class MapManager : MonoBehaviour
 			{
 				continue;
 			}
-			List<List<VaseType>> list3 = new List<List<VaseType>>(sourceVases);
-			list3.Shuffle();
-			for (int j = 0; j < list3.Count; j++)
+			foreach (VaseBreakerPlacementService.Placement placement in VaseBreakerPlacementService.BuildPlan(sourceVases))
 			{
-				if (list3[j] == null)
-				{
+				Grid thisGrid = GetThisGrid(map, placement.PlaceX, placement.RowIndex);
+				if (thisGrid == null)
 					continue;
-				}
-				List<int> list4 = new List<int>();
-				for (int k = 0; k < list3[j].Count; k++)
-				{
-					if (list3[j][k] != null)
-					{
-						list4.Add(list3[j][k].PlaceX);
-					}
-				}
-				list4.Shuffle();
-				for (int l = 0; l < list3[j].Count; l++)
-				{
-					if (list3[j][l] == null || l >= list4.Count)
-					{
-						continue;
-					}
-					Grid thisGrid = GetThisGrid(map, list4[l], j);
-					if (thisGrid != null)
-					{
-						Vase item = LvItemManager.Instance.CreateVase(thisGrid, list3[j][l]);
-						if (item == null)
-						{
-							continue;
-						}
-						if (list3[j][l].plantType != PlantType.Nope)
-						{
-							list.Add(item);
-						}
-						else if (list3[j][l].zombieType != ZombieType.Nope)
-						{
-							list2.Add(item);
-						}
-					}
-				}
+
+				Vase item = LvItemManager.Instance.CreateVase(thisGrid, placement.VaseType);
+				if (item == null)
+					continue;
+
+				if (placement.VaseType.plantType != PlantType.Nope)
+					list.Add(item);
+				else if (placement.VaseType.zombieType != ZombieType.Nope)
+					list2.Add(item);
 			}
 			if (LV.Instance.PlantVaseNum > 0)
 			{

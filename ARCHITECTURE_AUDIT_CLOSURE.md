@@ -2996,3 +2996,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `IZombieMapSetupServiceMigration` valida las flags a ambos lados del límite y los casos nulos/vacíos con una grilla temporal.
 - Unity 2022.3.62f3 batch: Tundra build success (6.06 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 864 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1133/1133 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 120. Extracción de la secuencia de colocación de Vase Breaker (26-12-2026)
+
+- `VaseBreakerPlacementService` produce la secuencia aleatoria de fila/columna. `MapManager` conserva la resolución de grilla, creación de jarrones, clasificación por tipo y asignación final de tipos especiales.
+- El plan se enumera de forma lazy para conservar el intercalado de `UnityEngine.Random` con `CreateVase`; mantiene los índices de fila posteriores al shuffle, huecos nulos y el mapeo original entre índice de elemento y columna barajada.
+- `VaseBreakerPlacementServiceMigration` compara la salida con el algoritmo legacy usando la misma semilla y referencias `VaseType` idénticas; restaura el estado global de `UnityEngine.Random` en `finally`.
+- Unity 2022.3.62f3 batch: Tundra build success (5.17 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

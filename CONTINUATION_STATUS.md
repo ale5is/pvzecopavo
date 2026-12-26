@@ -2410,3 +2410,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (6.06 s; 1199 evaluados), migración `IZombieMapSetupServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 864 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1133/1133 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode se mantiene para la fase final.
+
+## Continuación de refactorización: planificación de colocación de jarrones — 2026-12-26
+
+- Se añadió `VaseBreakerPlacementService` para producir la secuencia de fila/columna aleatoria de Vase Breaker. `MapManager` conserva `GetThisGrid`, la creación real de cada `Vase`, la clasificación planta/zombi y la distribución final de tipos.
+- La secuencia es `IEnumerable` lazy: cada `CreateVase` ocurre entre yields, preservando la intercalación del estado aleatorio de Unity con los barajados de filas/columnas. También se preservan los índices originales después de barajar filas, los huecos nulos y la correspondencia `columns[i]`/`row[i]`.
+- `VaseBreakerPlacementServiceMigration` compara con una implementación legacy bajo la misma semilla, verifica referencias/orden exactos y restaura `UnityEngine.Random.state` al terminar.
+- Unity 2022.3.62f3 batch: Tundra build success (5.17 s; 1199 evaluados), migración `VaseBreakerPlacementServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda para la fase final.
