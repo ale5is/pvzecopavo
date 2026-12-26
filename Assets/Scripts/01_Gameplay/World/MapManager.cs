@@ -328,27 +328,15 @@ public class MapManager : MonoBehaviour
 			}
 			if (LV.Instance.PlantVaseNum > 0)
 			{
-				list.Shuffle();
-				for (int m = 0; m < LV.Instance.PlantVaseNum; m++)
-				{
-					if (list.Count > m)
-					{
-						list[m].SetVaseType(1);
-					}
-				}
+				foreach (Vase vase in VaseBreakerPlacementService.GetRandomTypeTargets(list, LV.Instance.PlantVaseNum))
+					vase.SetVaseType(1);
 			}
 			if (LV.Instance.ZombieVaseNum <= 0)
 			{
 				continue;
 			}
-			list2.Shuffle();
-			for (int n = 0; n < LV.Instance.ZombieVaseNum; n++)
-			{
-				if (list2.Count > n)
-				{
-					list2[n].SetVaseType(2);
-				}
-			}
+			foreach (Vase vase in VaseBreakerPlacementService.GetRandomTypeTargets(list2, LV.Instance.ZombieVaseNum))
+				vase.SetVaseType(2);
 		}
 	}
 

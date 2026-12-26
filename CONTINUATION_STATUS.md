@@ -2437,3 +2437,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (7.24 s; 1199 evaluados), migración `GridSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Inventario sin cambios: 866 scripts.
 - Play Mode queda para la fase final, una vez terminadas las extracciones restantes.
+
+## Continuación de refactorización: selección de jarrones especiales — 2026-12-26
+
+- Se amplió `VaseBreakerPlacementService` para seleccionar los jarrones que reciben tipo especial (planta/zombi). `MapManager` conserva las llamadas `Vase.SetVaseType(1/2)` y el orden de procesamiento.
+- Se preserva el shuffle in-place de las listas, el límite `min(targetCount, count)`, no consumir aleatoriedad cuando el contador es cero/negativo y la enumeración lazy para mantener el intercalado de `SetVaseType` con `UnityEngine.Random`.
+- `VaseBreakerPlacementServiceMigration` compara el orden con el shuffle legacy usando una semilla fija, valida que la lista original quede barajada igual y comprueba que la ruta vacía no consuma estado aleatorio; restaura el estado global al terminar.
+- Unity 2022.3.62f3 batch: Tundra build success (6.48 s; 1199 evaluados), migración `VaseBreakerPlacementServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Inventario: 866 scripts.
+- Play Mode sigue reservado para la fase final.

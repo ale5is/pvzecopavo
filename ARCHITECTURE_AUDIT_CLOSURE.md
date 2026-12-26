@@ -3013,6 +3013,14 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
 
+## 123. Extracción de selección de jarrones especiales en Vase Breaker (26-12-2026)
+
+- `VaseBreakerPlacementService` también enumera los jarrones seleccionados para tipo planta/zombi; `MapManager` conserva `SetVaseType` y la secuencia de side effects.
+- Se preservan shuffle in-place, límite por contador, no consumir aleatoriedad si el contador no es positivo y enumeración lazy para intercalar `SetVaseType` con el flujo aleatorio original.
+- `VaseBreakerPlacementServiceMigration` verifica el orden seeded contra el algoritmo legacy, el estado de la lista y la ausencia de consumo aleatorio en la ruta vacía.
+- Unity 2022.3.62f3 batch: Tundra build success (6.48 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
 ## 122. Extracción de enumeración de grillas para IZombie Brain (26-12-2026)
 
 - `GridSpatialQueryService.GetGridsAtX` enumera de forma diferida las grillas de una columna entre mapas. `MapManager.CreateAllBrain` conserva las comprobaciones de autoridad, instanciación de zombies, inicialización y registro de brains.

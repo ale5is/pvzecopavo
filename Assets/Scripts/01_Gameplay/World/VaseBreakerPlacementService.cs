@@ -50,4 +50,14 @@ public static class VaseBreakerPlacementService
             }
         }
     }
+
+    public static IEnumerable<Vase> GetRandomTypeTargets(List<Vase> vases, int targetCount)
+    {
+        if (vases == null || targetCount <= 0)
+            yield break;
+
+        vases.Shuffle();
+        for (int i = 0; i < targetCount && i < vases.Count; i++)
+            yield return vases[i];
+    }
 }
