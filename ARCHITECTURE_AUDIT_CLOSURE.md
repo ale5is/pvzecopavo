@@ -3012,3 +3012,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `GridSpatialQueryServiceMigration` valida adyacencias, área, fila, orden de resultados y null handling con un mapa 2×2 temporal.
 - Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 122. Extracción de enumeración de grillas para IZombie Brain (26-12-2026)
+
+- `GridSpatialQueryService.GetGridsAtX` enumera de forma diferida las grillas de una columna entre mapas. `MapManager.CreateAllBrain` conserva las comprobaciones de autoridad, instanciación de zombies, inicialización y registro de brains.
+- Se preservan orden de mapas/grillas, filtros null y el comportamiento lazy para mantener las operaciones de spawn intercaladas con la enumeración original.
+- `GridSpatialQueryServiceMigration` verifica la columna x=0 en varios mapas y el orden de salida.
+- Unity 2022.3.62f3 batch: Tundra build success (7.24 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

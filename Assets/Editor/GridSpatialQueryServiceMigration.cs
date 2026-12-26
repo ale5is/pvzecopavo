@@ -18,6 +18,7 @@ public static class GridSpatialQueryServiceMigration
         Require(managerSource.Contains("GridSpatialQueryService.GetNextGrid(GetCurrMap(grid.Position), grid, isRight);"), "MapManager next-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.GetAroundGrid(GetCurrMap(grid.Position), grid, radius);"), "MapManager around-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.GetLineGrids(GetCurrMap(pos), lineNum);"), "MapManager line-grid facade no longer delegates to GridSpatialQueryService.");
+        Require(managerSource.Contains("GridSpatialQueryService.GetGridsAtX(mapList, 0)"), "MapManager IZombie brain spawn query no longer delegates to GridSpatialQueryService.");
 
         GameObject mapObject = new GameObject("GridSpatialQuery-Map");
         try
@@ -55,6 +56,11 @@ public static class GridSpatialQueryServiceMigration
             List<Grid> line = GridSpatialQueryService.GetLineGrids(map, 1);
             Require(line.Count == 2 && line[0] == third && line[1] == fourth,
                 "Line-grid query changed row filtering or ordering.");
+            List<Grid> zeroColumn = new List<Grid>(GridSpatialQueryService.GetGridsAtX(
+                new List<MapBase> { null, map }, 0));
+            Require(zeroColumn.Count == 2 && zeroColumn[0] == first && zeroColumn[1] == third &&
+                new List<Grid>(GridSpatialQueryService.GetGridsAtX(null, 0)).Count == 0,
+                "Cross-map column enumeration changed map/grid order or null handling.");
             Require(GridSpatialQueryService.FindNearestGrid(null, Vector2.zero) == null &&
                 GridSpatialQueryService.FindNearestGridOnLine(null, Vector2.zero, 0) == null &&
                 GridSpatialQueryService.FindGridByCoordinates(null, 0, 0) == null &&
@@ -63,7 +69,8 @@ public static class GridSpatialQueryServiceMigration
                 GridSpatialQueryService.GetUpperGrid(null, fourth) == null &&
                 GridSpatialQueryService.GetNextGrid(null, first, true) == null &&
                 GridSpatialQueryService.GetAroundGrid(null, first, 1).Count == 0 &&
-                GridSpatialQueryService.GetLineGrids(null, 0).Count == 0,
+                GridSpatialQueryService.GetLineGrids(null, 0).Count == 0 &&
+                new List<Grid>(GridSpatialQueryService.GetGridsAtX(null, 0)).Count == 0,
                 "Grid spatial queries no longer handle a missing map.");
         }
         finally

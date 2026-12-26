@@ -139,6 +139,27 @@ public static class GridSpatialQueryService
         return result;
     }
 
+    public static IEnumerable<Grid> GetGridsAtX(IList<MapBase> maps, int x)
+    {
+        if (maps == null)
+            yield break;
+
+        for (int mapIndex = 0; mapIndex < maps.Count; mapIndex++)
+        {
+            MapBase map = maps[mapIndex];
+            if (map == null || map.GridList == null)
+                continue;
+
+            List<Grid> grids = map.GridList;
+            for (int gridIndex = 0; gridIndex < grids.Count; gridIndex++)
+            {
+                Grid grid = grids[gridIndex];
+                if (grid != null && grid.Point.x == x)
+                    yield return grid;
+            }
+        }
+    }
+
     public static List<Grid> GetColumnGrids(MapBase map, float worldX)
     {
         List<Grid> column = new List<Grid>();

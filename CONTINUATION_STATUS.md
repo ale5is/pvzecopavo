@@ -2428,3 +2428,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración `GridSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. No se agregaron scripts, por lo que el inventario permanece en 866 scripts.
 - Play Mode visual/funcional se mantiene para la fase final, después de completar la refactorización.
+
+## Continuación de refactorización: selección de grillas para IZombie Brain — 2026-12-26
+
+- Se añadió `GridSpatialQueryService.GetGridsAtX` como enumeración lazy entre mapas. `MapManager.CreateAllBrain` conserva las validaciones de autoridad/cliente, la obtención del prefab, `UpdateZombie`, `RatThis` y `InitIZBrains`.
+- Se preservan orden de mapa/grilla, exclusión de mapas/listas/grillas nulos y ejecución diferida para que cada spawn ocurra entre yields, antes de continuar la enumeración.
+- `GridSpatialQueryServiceMigration` comprueba la columna x=0 en dos mapas, el orden de resultados y la lista nula.
+- Unity 2022.3.62f3 batch: Tundra build success (7.24 s; 1199 evaluados), migración `GridSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Inventario sin cambios: 866 scripts.
+- Play Mode queda para la fase final, una vez terminadas las extracciones restantes.

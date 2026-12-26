@@ -246,32 +246,21 @@ public class MapManager : MonoBehaviour
 		}
 
 		List<IZombieBrain> list = new List<IZombieBrain>();
-		for (int i = 0; i < mapList.Count; i++)
+		foreach (Grid grid in GridSpatialQueryService.GetGridsAtX(mapList, 0))
 		{
-			if (mapList[i] == null || mapList[i].GridList == null)
+			ZombieBase zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
+			IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
+			if (component == null)
 			{
+				if (zombieObject != null)
+					Object.Destroy(zombieObject.gameObject);
+
+				Debug.LogError("[MapManager] IZombieBrain prefab is missing its IZombieBrain component; spawned object was destroyed.");
 				continue;
 			}
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
-			{
-				Grid grid = mapList[i].GridList[j];
-				if (grid != null && grid.Point.x == 0)
-				{
-					ZombieBase zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
-					IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
-					if (component == null)
-					{
-						if (zombieObject != null)
-							Object.Destroy(zombieObject.gameObject);
-
-						Debug.LogError("[MapManager] IZombieBrain prefab is missing its IZombieBrain component; spawned object was destroyed.");
-						continue;
-					}
-					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, zombieObject, grid.Position - new Vector2(1f, 0f), grid.Point.y);
-					component.RatThis();
-					list.Add(component);
-				}
-			}
+			ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, zombieObject, grid.Position - new Vector2(1f, 0f), grid.Point.y);
+			component.RatThis();
+			list.Add(component);
 		}
 		LvItemManager.Instance.InitIZBrains(list);
 	}
