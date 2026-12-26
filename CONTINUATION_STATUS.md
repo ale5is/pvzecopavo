@@ -2630,3 +2630,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se preservan los callers existentes y los tests Editor que inspeccionan `poolDataDic`; no se cambi? el cat?logo de prefabs ni el comportamiento de instanciaci?n. `ClearPool` usa `Destroy` durante Play Mode y `DestroyImmediate` fuera de Play Mode para que las validaciones Editor limpien sus fixtures sin warnings ni objetos residuales.
 - `PoolRegistryMigration` ejecut? fixtures Unity de compatibilidad de fachada, identidad de prefab (incluidos nombres iguales), orden LIFO, doble retorno, entrada destruida, parentado y ClearPool. Unity 2022.3.62f3 batch: Tundra build success (4.11 s), `CompileScripts` 4.90 s, migraci?n PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas: `test_pool_registry` 4/4, `test_performance_mode_pooling` 3/3, `test_runtime_pool_scene_ownership` 5/5, `test_gameplay_managers_inspector_migration` 5/5 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 914 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: ledger de recursos del jugador ? 2026-12-26
+
+- Se extrajo `PlayerResourceLedger` como almacenamiento puro de sol/luna por equipo, bandera de recursos infinitos y saldo de dinero. `PlayerManager` conserva sus nombres privados de acceso como propiedades compatibles y mantiene todos los efectos laterales: guardas host/cliente, `GetSunUp`, presentaci?n SeedBank, notificaci?n de listeners, RPC de actualizaci?n y registro estad?stico de dinero.
+- Se preservan el sentinel raw 1.000.000, el tope de consulta 10.000, el clamp de saldo normal, separaci?n red/azul, flag `SunInfinite` y l?mite de billetera 9.999.999. No se modificaron saves ni DTO/protocolo.
+- `PlayerResourceLedgerMigration` pas? fixtures de valores por defecto, clamp, independencia de pools por equipo, sentinel infinito, tope de consulta y l?mites de dinero. Unity 2022.3.62f3 batch: Tundra build success (13.80 s), `CompileScripts` 18.30 s, migraci?n PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas: ledger 3/3, PlayerManager/SeedBank resource presentation 4/4, Store 4/4, chat parser 4/4 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 916 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

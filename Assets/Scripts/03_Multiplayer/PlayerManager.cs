@@ -9,6 +9,8 @@ public class PlayerManager : MonoBehaviour
 {
 	private UnityAction SunNumUpdateAction;
 
+    private readonly PlayerResourceLedger resourceLedger = new PlayerResourceLedger();
+
     [System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation;
     [System.NonSerialized] private ISeedBankCardInventoryContext seedBankCardInventoryContext;
 
@@ -18,17 +20,41 @@ public class PlayerManager : MonoBehaviour
 
 	public List<Allcoin> Coins = new List<Allcoin>();
 
-	private float sunNum;
+	private float sunNum
+    {
+        get => resourceLedger.GetRawResource(true, false);
+        set => resourceLedger.SetResource(true, false, value);
+    }
 
-	private float moonNum;
+	private float moonNum
+    {
+        get => resourceLedger.GetRawResource(false, false);
+        set => resourceLedger.SetResource(false, false, value);
+    }
 
-	private float sunNumTeam;
+	private float sunNumTeam
+    {
+        get => resourceLedger.GetRawResource(true, true);
+        set => resourceLedger.SetResource(true, true, value);
+    }
 
-	private float moonNumTeam;
+	private float moonNumTeam
+    {
+        get => resourceLedger.GetRawResource(false, true);
+        set => resourceLedger.SetResource(false, true, value);
+    }
 
-	private bool sunInfinite;
+	private bool sunInfinite
+    {
+        get => resourceLedger.SunInfinite;
+        set => resourceLedger.SunInfinite = value;
+    }
 
-	private int money;
+	private int money
+    {
+        get => resourceLedger.Money;
+        set => resourceLedger.SetMoney(value);
+    }
 
 	public bool GetSunUp;
 

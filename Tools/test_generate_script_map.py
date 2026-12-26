@@ -419,6 +419,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Scripts/01_Gameplay/World/PoolRegistry.cs": "GameplayWorld/prefab pool registry",
             "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs": "GameplayWorld/runtime scene parenting",
             "Assets/Editor/PoolRegistryMigration.cs": "Editor/pool registry validation",
+            "Assets/Scripts/00_Core/PlayerResourceLedger.cs": "Core/player resource ledger",
+            "Assets/Editor/PlayerResourceLedgerMigration.cs": "Editor/player resource ledger validation",
         }
         for script, area in expected.items():
             with self.subTest(script=script):

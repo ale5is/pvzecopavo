@@ -3197,3 +3197,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se mantiene el orden parentado ? activaci?n ? `PerformanceMode.ApplyTo`, y el comportamiento de prefab destruido/duplicado. `ClearPool` conserva Destroy en runtime y usa DestroyImmediate en Edit Mode para los fixtures del Editor.
 - `PoolRegistryMigration` PASS con fixtures de identidad, LIFO, duplicados, destroyed entries, parentado, compatibilidad de la fachada y clear. Unity 2022.3.62f3 batch exit 0; `CompileScripts` 4.90 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas pool/ownership/performance/Inspector y mapa: 31/31 PASS. Inventario: 914 scripts, 0 GUID `.meta` ausentes, 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## 146. Extracci?n de PlayerResourceLedger (26-12-2026)
+
+- `PlayerResourceLedger` posee el almacenamiento de saldos de sol/luna de ambos equipos, bandera `SunInfinite` y dinero. `PlayerManager` conserva los nombres privados usados por su l?gica como propiedades sobre el ledger; conserva host/client guards, boosts, HUD, listeners, RPC y estad?sticas.
+- Se preservan el sentinel raw 1.000.000, query cap 10.000, clamp 0?10.000 para balances normales, pools PvP independientes y l?mite monetario 9.999.999. Sin cambios a saves ni DTO/protocolo.
+- `PlayerResourceLedgerMigration` PASS. Unity 2022.3.62f3 batch exit 0, Tundra build success, `CompileScripts` 18.30 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas ledger/PlayerManager/SeedBank/Store/chat/mapa: 29/29 PASS. Inventario: 916 scripts, 0 GUID `.meta` ausentes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
