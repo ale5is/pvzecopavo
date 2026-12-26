@@ -3221,3 +3221,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Comparaci?n con el commit anterior: **10/10 cuerpos de m?todo id?nticos**. Se actualizaron verificadores que inspeccionan el barrier FrontendCatalog, ajustes, FPS, stats/achievements, progreso, multiplayer y Boot para combinar las dos partes del mismo tipo.
 - Unity 2022.3.62f3 batch: `GameManagerStartupPartialMigration` PASS, FpsDisplay y GameManagerBoot migrations PASS, `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas startup/FrontendCatalog/Boot/multiplayer/WorldLighting/gameplay-world/FPS/stats/progreso/save/mapa: 76/76 PASS. Inventario: 920 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## 149. Extracci?n de estados y efectos de PlantBase (26-12-2026)
+
+- Se movieron 22 m?todos de estados/efectos a `PlantBase.StatusEffects.cs`, manteniendo la identidad de `PlantBase` como el mismo `MonoBehaviour` abstracto. No se movieron campos ni referencias serializadas. `Frozen` permanece en el archivo principal porque implementa la evoluci?n/reemplazo de plantas y debe conservar su contrato transaccional.
+- Validador Editor verifica declaraci?n ?nica en la clase parcial y presencia de los 22 m?todos en el tipo compilado.
+- Unity 2022.3.62f3 batch: `Tundra build success`, `CompileScripts`, `PlantBaseStatusEffectsPartialMigration` PASS, `GameManagerStartupPartialMigration` PASS y exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas: 53 PASS; suite Python completa: 1213 PASS; `compileall Tools` PASS.

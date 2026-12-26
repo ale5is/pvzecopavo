@@ -2654,3 +2654,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Comparaci?n con el archivo anterior al cambio: los 10 cuerpos de m?todo son id?nticos. Se actualizaron las auditor?as/test que inspeccionan el barrier de `FrontendCatalogSceneBootstrap`, la carga de ajustes, FPS, stats, progreso, multiplayer, gameplay world y migraci?n de saves para inspeccionar la clase parcial completa.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts` completado, `GameManagerStartupPartialMigration` PASS, `FpsDisplayViewMigration` PASS, `GameManagerBootSceneMigration` PASS, `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas: startup partial 2/2, FrontendCatalog 7/7, Boot 5/5, multiplayer 5/5, WorldLighting 5/5, gameplay-world 6/6, FPS visibility 7/7, stats 6/6, progreso 5/5, Windows save migration 14/14 y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 920 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: PlantBase status effects partial ? 2026-12-26
+
+- Se separaron 22 m?todos de estados/efectos (`Hypno`, `RatThis`, hielo/congelaci?n, butter, dizzy, sue?o/despertar, hooks especiales y coroutines) en `PlantBase.StatusEffects.cs`. Se mantiene el mismo `PlantBase` abstracto y `MonoBehaviour`; no se movieron campos ni componentes serializados. `Frozen` (evoluci?n) queda en `PlantBase.cs` para conservar el contrato de reemplazo transaccional.
+- El batch de Unity 2022.3.62f3 complet? `Tundra build success`, `CompileScripts` y `PlantBaseStatusEffectsPartialMigration` PASS; tambi?n pas? `GameManagerStartupPartialMigration`. Resultado final batch: exit 0. Unity GUI no se abri?.
+- Pruebas focalizadas de plantas/placement/frozen/pool/mapa: 53 tests PASS. Suite Python completa: 1213 tests PASS; `compileall Tools` PASS.
+- Unity report? 922 MonoScripts (antes 920); el mapa est?tico se regener?. Los archivos de usuario bajo `saves/`, los cambios de metadatos de audio y evidencias preexistentes se dejan intactos y fuera del commit.
