@@ -2686,3 +2686,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualiz? el contrato de derrota natural para leer la parte parcial que contiene `Move`; las condiciones de l?mite izquierdo, mower/cleaner, PvP y estado hipnotizado siguen cubiertas.
 - Unity 2022.3.62f3 batch: Tundra build success (7.80 s), `CompileScripts` 8.54 s, `ZombieBaseMovementPartialMigration` PASS, `ZombieBaseStatusEffectsPartialMigration` PASS, `LVManagerStartupPartialMigration` PASS y exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas de movimiento, derrota natural, pol?ticas de movimiento/da?o, consultas, registry, factory, network, placement, estados y Cornpult: todas PASS. `SCRIPT_MAP.csv`: 928 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: ZombieBase combat/death partial ? 2026-12-26
+
+- Se separaron 24 m?todos de combate/muerte a `ZombieBase.Combat.cs`: ataques, da?o normal/?rea/martillo, absorci?n de armadura, hooks virtuales, muerte, drops, pooling y eventos. `ZombieBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas.
+- Se actualiz? `ZombieDamagePolicyMigration` para validar el tipo parcial completo; conserva los dos callsites de escalado por mareo, dos de absorci?n de armadura y dos de umbrales de martillo.
+- Unity 2022.3.62f3 batch: Tundra build success (5.86 s), `CompileScripts` 6.40 s, `ZombieDamagePolicyMigration` PASS, validadores ZombieBase de status/movement/combat PASS y exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas de combate/da?o, movimiento, estados, derrota natural, Cornpult, spatial, registry, factory, network, placement y mapa PASS. `SCRIPT_MAP.csv`: 930 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

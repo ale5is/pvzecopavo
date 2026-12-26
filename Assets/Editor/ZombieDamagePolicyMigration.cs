@@ -8,7 +8,8 @@ public static class ZombieDamagePolicyMigration
     public static void ValidateCurrentProject()
     {
         string zombiePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/Zombies/ZombieBase.cs"));
-        string zombieSource = File.ReadAllText(zombiePath);
+        string zombieCombatPath = Path.Combine(Path.GetDirectoryName(zombiePath), "ZombieBase.Combat.cs");
+        string zombieSource = File.ReadAllText(zombiePath) + File.ReadAllText(zombieCombatPath);
 
         Require(zombieSource.Contains("ZombieDamagePolicy.CalculateAttack(attackValue, customAttack)"),
             "ZombieBase.GetAttack must delegate to the pure damage policy.");

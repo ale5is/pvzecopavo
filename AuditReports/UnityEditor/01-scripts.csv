@@ -129,7 +129,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8446,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",116918,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",116990,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
@@ -176,10 +176,11 @@
 "Assets/Editor/WeatherPresentationPortMigration.cs",6867,2,8,0,9,0,0
 "Assets/Editor/WorldLightingSceneMigration.cs",15151,2,11,0,3,0,0
 "Assets/Editor/WorldRuntimeSceneMigration.cs",9556,1,9,0,6,0,0
+"Assets/Editor/ZombieBaseCombatPartialMigration.cs",2682,3,2,0,0,0,0
 "Assets/Editor/ZombieBaseMovementPartialMigration.cs",2523,3,2,0,0,0,0
 "Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs",2505,3,2,0,0,0,0
 "Assets/Editor/ZombieCatalogMigration.cs",7947,2,2,0,0,0,0
-"Assets/Editor/ZombieDamagePolicyMigration.cs",3471,1,3,0,0,0,0
+"Assets/Editor/ZombieDamagePolicyMigration.cs",3615,1,3,0,0,0,0
 "Assets/Editor/ZombieFactoryMigration.cs",3730,1,2,0,1,0,0
 "Assets/Editor/ZombieMovementPolicyMigration.cs",2693,1,3,0,0,0,0
 "Assets/Editor/ZombieNetworkAdapterMigration.cs",3196,1,2,0,1,0,0
@@ -625,7 +626,8 @@
 "Assets/Scripts/01_Gameplay/Zombies/Zamboni.cs",7448,1,13,0,0,1,0
 "Assets/Scripts/01_Gameplay/Zombies/Zombie.cs",16302,1,19,0,0,0,0
 "Assets/Scripts/01_Gameplay/Zombies/ZombieAnimEvent.cs",1322,1,15,1,0,0,0
-"Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs",47355,1,89,2,0,19,4
+"Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Combat.cs",12432,1,24,0,0,11,0
+"Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs",35161,1,65,2,0,8,4
 "Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Movement.cs",15984,1,13,0,0,5,0
 "Assets/Scripts/01_Gameplay/Zombies/ZombieBase.StatusEffects.cs",8555,1,16,0,0,11,0
 "Assets/Scripts/01_Gameplay/Zombies/ZombieDamagePolicy.cs",1167,1,4,0,0,0,0

@@ -3253,3 +3253,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se actualiz? el test de derrota natural para inspeccionar la clase parcial completa. No se cambi? el contenido de los cuerpos de los m?todos ni el comportamiento de las variantes.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieBaseMovementPartialMigration` PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas de movimiento, derrota natural, da?o, consultas, pooling, red, placement, estados y Cornpult PASS.
+
+
+## 153. Extracci?n de combate y muerte de ZombieBase (26-12-2026)
+
+- Se trasladaron 24 m?todos de ataque/da?o/muerte a `ZombieBase.Combat.cs`, manteniendo la clase base abstracta, los mismos m?todos virtuales/protected/public y el mismo `MonoBehaviour`. No se movieron campos ni referencias serializadas.
+- Se actualiz? `ZombieDamagePolicyMigration` para leer el partial; los fixtures de ataque, truncamiento, mareo, armadura y martillo siguen PASS.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieDamagePolicyMigration`, validadores ZombieBase status/movement/combat PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa pendiente de cierre para este lote.
