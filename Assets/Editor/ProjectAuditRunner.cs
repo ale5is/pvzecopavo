@@ -149,6 +149,7 @@ public static class ProjectAuditRunner
             ObstacleQueryServiceMigration.ValidateCurrentProject();
             GridAreaEffectServiceMigration.ValidateCurrentProject();
             GridEnvironmentQueryServiceMigration.ValidateCurrentProject();
+            PlantFlashTargetServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();

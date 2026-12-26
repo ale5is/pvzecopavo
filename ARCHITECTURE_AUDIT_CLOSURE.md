@@ -2964,3 +2964,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `MapSpatialQueryServiceMigration` prueba ambos valores con mapas en distintas posiciones y el caso nulo.
 - Unity 2022.3.62f3 batch: Tundra build success (7.04 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda reservado para la fase final.
+
+## 116. Extracción de selección de objetivos de destello de plantas (26-12-2026)
+
+- `PlantFlashTargetService` selecciona objetivos de `PlantFlash` y `PlantnoFlash` manteniendo el orden de mapas/grillas y la prioridad padre→planta transportada. `MapManager` conserva ambas APIs y aplica los efectos `StartFlash`/`StopFlash`.
+- Se preserva el filtro `isHypno` únicamente al iniciar, tanto para la planta principal como para `CarryPlant`; al detener se mantiene la búsqueda sin filtro de hipnosis. La rama `else if` evita aplicar la orden a padre y transportada en una misma grilla.
+- `PlantFlashTargetServiceMigration` prueba el orden, el caso de padre hipnotizado con planta transportada, el padre hipnotizado al detener y el tratamiento de mapas/grillas nulos.
+- Unity 2022.3.62f3 batch: Tundra build success (5.56 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 858 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1124/1124 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

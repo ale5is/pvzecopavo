@@ -2374,3 +2374,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (7.04 s; 1199 evaluados), migración `MapSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` terminó con exit 0; Unity GUI no se abrió.
 - Suite Python completa posterior: **1121/1121 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS.
 - Esta extracción está validada; la prueba Play Mode visual queda reservada para la fase final, una vez completada toda la refactorización.
+
+## Continuación de refactorización: selección de objetivos de destello de plantas — 2026-12-26
+
+- Se añadió `PlantFlashTargetService`, que determina en orden de mapa/grilla qué planta principal o transportada recibe las órdenes de destello. `MapManager.PlantFlash` y `PlantnoFlash` conservan sus firmas y ejecutan `StartFlash`/`StopFlash` sobre los objetivos devueltos.
+- Se preserva la prioridad del padre frente a `CarryPlant` mediante `else if`, el orden original, el filtro hipnotizado solo al iniciar (tanto padre como planta transportada), y la ausencia de ese filtro al detener.
+- `PlantFlashTargetServiceMigration` valida padres, plantas transportadas, orden, hipótesis de hipnosis, mapas nulos y grillas nulas con componentes temporales.
+- Unity 2022.3.62f3 batch: Tundra build success (5.56 s; 1199 evaluados), migración `PlantFlashTargetServiceMigration` PASS y `ProjectAuditRunner` terminó con exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 858 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1124/1124 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode visual sigue reservado para la fase final.

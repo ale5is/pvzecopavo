@@ -868,59 +868,16 @@ public void CreatePortal(int num, int type)
 
 	public void PlantFlash(PlantType plantType)
 	{
-		if (mapList == null)
-			return;
-
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			MapBase map = mapList[i];
-			if (map == null || map.GridList == null)
-				continue;
-
-			List<Grid> gridList = map.GridList;
-			for (int j = 0; j < gridList.Count; j++)
-			{
-				Grid grid = gridList[j];
-				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
-				if (plant == null)
-					continue;
-
-				if (!plant.isHypno && plant.GetPlantType() == plantType)
-					plant.StartFlash();
-				else if (plant.CarryPlant != null &&
-					!plant.CarryPlant.isHypno &&
-					plant.CarryPlant.GetPlantType() == plantType)
-					plant.CarryPlant.StartFlash();
-			}
-		}
+		List<PlantBase> targets = PlantFlashTargetService.GetTargets(mapList, plantType, startingFlash: true);
+		for (int i = 0; i < targets.Count; i++)
+			targets[i].StartFlash();
 	}
 
 	public void PlantnoFlash(PlantType plantType)
 	{
-		if (mapList == null)
-			return;
-
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			MapBase map = mapList[i];
-			if (map == null || map.GridList == null)
-				continue;
-
-			List<Grid> gridList = map.GridList;
-			for (int j = 0; j < gridList.Count; j++)
-			{
-				Grid grid = gridList[j];
-				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
-				if (plant == null)
-					continue;
-
-				if (plant.GetPlantType() == plantType)
-					plant.StopFlash();
-				else if (plant.CarryPlant != null &&
-					plant.CarryPlant.GetPlantType() == plantType)
-					plant.CarryPlant.StopFlash();
-			}
-		}
+		List<PlantBase> targets = PlantFlashTargetService.GetTargets(mapList, plantType, startingFlash: false);
+		for (int i = 0; i < targets.Count; i++)
+			targets[i].StopFlash();
 	}
 
 	public void AllGraveOutZombie()
