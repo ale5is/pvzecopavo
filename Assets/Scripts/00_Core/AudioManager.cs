@@ -26,7 +26,8 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
 
     public float SoundVolume = 1f;
 
-    private Coroutine BgmFadeCoroutine;
+    [System.NonSerialized]
+    private AudioService audioService;
 
     private Coroutine WindCoroutine;
 
@@ -54,6 +55,7 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
         }
 
         audioSource = GetComponent<AudioSource>();
+        audioService = new AudioService(this, audioSource);
 
         currWindAudio = windAudio != null ? windAudio : windAudio2;
         currWeatherAudio = weatherAudio != null ? weatherAudio : weatherAudio2;
@@ -76,6 +78,9 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
 
     private void OnDestroy()
     {
+        audioService?.Dispose();
+        audioService = null;
+
         if (Instance == this)
             Instance = null;
     }
@@ -94,26 +99,19 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
 
     public void SetVolume(float sound, float bgm)
     {
-        SoundVolume = Mathf.Clamp01(sound);
-        BgmVolume = Mathf.Clamp01(bgm);
-
-        if (currWindAudio != null)
-            currWindAudio.volume = SoundVolume;
-
-        if (currWeatherAudio != null)
-            currWeatherAudio.volume = SoundVolume;
-
-        if (audioSource != null)
-            audioSource.volume = BgmVolume;
+        AudioSettingsAdapter.Normalize(sound, bgm, out SoundVolume, out BgmVolume);
+        AudioSettingsAdapter.ApplyVolumes(
+            audioSource,
+            currWindAudio,
+            currWeatherAudio,
+            SoundVolume,
+            BgmVolume
+        );
     }
 
     public void SetBgmSpeed(float speed)
     {
-        if (audioSource == null)
-            return;
-
-        audioSource.pitch =
-            Mathf.Clamp(speed, 0.1f, 3f);
+        audioService?.SetBgmSpeed(speed);
     }
 
     public void SetRainVolume(bool isStart, bool needFade, int rainScale)
@@ -663,94 +661,23 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
             GameManager.Instance.AudioConf == null)
             return;
 
-        AudioClip music = GetMusic(type);
-
-        if (music == null)
-        {
-            audioSource.UnPause();
-            return;
-        }
-
-        audioSource.Stop();
-        audioSource.clip = music;
-        audioSource.Play();
+        audioService?.PlayBgAudio(GetMusic(type));
     }
 
     public void ResumeBgAudio()
     {
-        if (audioSource == null)
-            return;
-
-        audioSource.UnPause();
+        audioService?.ResumeBgAudio();
     }
 
     public void FadeBgAndPlayNew(
         BgmType type,
         bool faster = false)
     {
-        if (audioSource == null)
-            return;
-
-        AudioClip music = GetMusic(type);
-
-        if (audioSource.clip != music)
-        {
-            if (BgmFadeCoroutine != null)
-                StopCoroutine(BgmFadeCoroutine);
-
-            BgmFadeCoroutine =
-                StartCoroutine(
-                    FadeBg(
-                        music,
-                        faster
-                    )
-                );
-        }
-    }
-
-    private IEnumerator FadeBg(
-        AudioClip clip,
-        bool faster)
-    {
-        if (audioSource == null)
-            yield break;
-
-        while (audioSource.volume > 0f)
-        {
-            yield return new WaitForSeconds(0.2f);
-
-            audioSource.volume = Mathf.MoveTowards(
-                audioSource.volume,
-                0f,
-                faster ? 0.06f : 0.02f
-            );
-        }
-
-        audioSource.volume = BgmVolume;
-
-        audioSource.Stop();
-
-        if (clip != null)
-        {
-            audioSource.clip = clip;
-            audioSource.Play();
-        }
-
-        BgmFadeCoroutine = null;
+        audioService?.FadeBgAndPlayNew(GetMusic(type), faster, BgmVolume);
     }
 
     public void StopBgAudio()
     {
-        if (audioSource == null)
-            return;
-
-        if (BgmFadeCoroutine != null)
-        {
-            StopCoroutine(BgmFadeCoroutine);
-            BgmFadeCoroutine = null;
-            audioSource.volume = BgmVolume;
-        }
-
-        audioSource.Pause();
+        audioService?.StopBgAudio(BgmVolume);
     }
 }

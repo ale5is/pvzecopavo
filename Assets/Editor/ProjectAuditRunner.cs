@@ -106,6 +106,7 @@ public static class ProjectAuditRunner
             PlantCardInitializationPartialMigration.ValidateCurrentProject();
             PlantCardPresentationPartialMigration.ValidateCurrentProject();
             PlantCardNetworkPartialMigration.ValidateCurrentProject();
+            AudioServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCardSelectionServiceMigration.ValidateCurrentProject();
             SeedBankSelectionPartialMigration.ValidateCurrentProject();
             SeedBankPlacementPartialMigration.ValidateCurrentProject();

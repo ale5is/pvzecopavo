@@ -291,7 +291,7 @@ Assets/Scripts/00_Core/AudioManager.cs,weatherAudio,AudioSource,public,,public-f
 Assets/Scripts/00_Core/AudioManager.cs,weatherAudio2,AudioSource,public,,public-field-candidate,18,
 Assets/Scripts/00_Core/AudioManager.cs,BgmVolume,float,public,,public-field-candidate,25,
 Assets/Scripts/00_Core/AudioManager.cs,SoundVolume,float,public,,public-field-candidate,27,
-Assets/Scripts/00_Core/AudioManager.cs,currWeatherAudio,AudioSource,public,,public-field-candidate,41,
+Assets/Scripts/00_Core/AudioManager.cs,currWeatherAudio,AudioSource,public,,public-field-candidate,42,
 Assets/Scripts/00_Core/Booty.cs,MoneyREderer,SpriteRenderer,public,,public-field-candidate,9,
 Assets/Scripts/00_Core/Booty.cs,CardREderer,SpriteRenderer,public,,public-field-candidate,11,
 Assets/Scripts/00_Core/Booty.cs,SunNumText,TextMesh,public,,public-field-candidate,13,

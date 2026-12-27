@@ -3,6 +3,7 @@ Assets/Editor/AcvmentManagerPresentationMigration.cs,12477,3,4,0,15,0,0,0,0,0,0,
 Assets/Editor/AddUserPresentationMigration.cs,11674,1,7,2,10,0,0,0,0,0,0,0,0
 Assets/Editor/AndroidX86Gles2TextureFallbackBuild.cs,692,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/AudioClipCatalogMigration.cs,4368,1,2,0,0,0,0,0,0,0,0,0,0
+Assets/Editor/AudioServiceMigration.cs,5843,3,2,0,9,1,0,0,0,0,0,0,0
 Assets/Editor/BattleEntryPresentationMigration.cs,34009,1,10,0,29,2,0,0,0,0,1,2,1
 Assets/Editor/BattleEntryPresentationMigrationTests.cs,331,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,11322,1,9,0,9,1,0,0,0,0,1,2,0
@@ -127,7 +128,7 @@ Assets/Editor/PlantCardCooldownPartialMigration.cs,3876,4,2,0,2,2,0,0,0,0,0,0,0
 Assets/Editor/PlantCardInitializationPartialMigration.cs,4239,3,2,0,0,3,0,0,0,0,0,0,0
 Assets/Editor/PlantCardNetworkPartialMigration.cs,4800,5,2,0,4,0,0,0,0,0,0,0,0
 Assets/Editor/PlantCardPlacementContextMigration.cs,2593,2,13,0,1,0,0,0,0,0,0,0,0
-Assets/Editor/PlantCardPlacementPartialMigration.cs,5156,3,2,0,3,0,0,0,0,0,0,0,0
+Assets/Editor/PlantCardPlacementPartialMigration.cs,5257,3,2,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/PlantCardPresentationPartialMigration.cs,3907,3,2,0,3,3,0,0,0,0,0,0,0
 Assets/Editor/PlantCardSelectionPartialMigration.cs,4274,3,2,0,5,0,0,0,0,0,0,0,0
 Assets/Editor/PlantCatalogMigration.cs,4895,2,2,0,0,0,0,0,0,0,0,0,0
@@ -144,7 +145,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,116631,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,116691,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
@@ -156,7 +157,7 @@ Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,8633,2,7,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,1819,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCooldownServiceMigration.cs,3404,2,1,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/SeedBankDropCardsPartialMigration.cs,6384,5,4,0,10,1,0,0,0,0,0,0,0
+Assets/Editor/SeedBankDropCardsPartialMigration.cs,6496,5,4,0,10,1,0,0,0,0,0,0,0
 Assets/Editor/SeedBankPlacementPartialMigration.cs,3012,4,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankPresentationPartialMigration.cs,5621,4,3,0,3,3,0,0,0,0,0,0,0
 Assets/Editor/SeedBankResourceRulesMigration.cs,2277,1,1,0,0,0,0,0,0,0,0,0,0
@@ -218,7 +219,9 @@ Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,534,1,0,0,0,0,0,0,0,0,0,0,2
 Assets/Scripts/00_Core/Allcoin.cs,7181,1,12,1,0,7,0,0,1,1,0,2,0
 Assets/Scripts/00_Core/AudioClipCatalog.cs,1953,1,4,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/AudioConf.cs,5575,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/AudioManager.cs,19568,1,22,2,0,11,2,0,1,2,0,3,0
+Assets/Scripts/00_Core/AudioManager.cs,18103,1,21,2,0,8,2,0,1,0,0,3,0
+Assets/Scripts/00_Core/AudioService.cs,2799,1,7,0,0,4,0,0,0,2,0,0,0
+Assets/Scripts/00_Core/AudioSettingsAdapter.cs,922,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/Booty.cs,6538,1,12,1,0,1,0,0,1,2,3,2,0
 Assets/Scripts/00_Core/CameraControl.cs,6277,1,16,3,0,8,0,0,5,0,0,0,0
 Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0

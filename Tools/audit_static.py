@@ -595,6 +595,10 @@ def _responsibility_area(_path):
         return ("UI/PlantCard spawn presentation partial", "Keep sky descent, drop-card expiry/fade and jump coroutines on the original PlantCard component; preserve initialization handoffs and timing.")
     if _p == "05_UI/PlantCard.Network.cs":
         return ("UI/PlantCard network and drop lifecycle partial", "Keep drop-card synchronization, network preview messages and destruction callbacks on the original PlantCard component; preserve SynItem codes, authority checks and LAN/Relay callsites.")
+    if _p == "00_Core/AudioService.cs":
+        return ("Core audio playback service", "Own BGM source playback, fade coroutine and pause/resume transitions behind AudioManager's existing public facade; do not change serialized AudioManager fields or audio clip lookup.")
+    if _p == "00_Core/AudioSettingsAdapter.cs":
+        return ("Core audio settings adapter", "Normalize persisted sound/BGM values and apply them to the currently active BGM, wind and weather sources while leaving serialized volume ownership on AudioManager.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -735,6 +739,10 @@ for _r in script_rows:
         _tags.extend(["plant-card-presentation", "spawn-coroutines", "drop-card-expiry", "jump-animation", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/05_UI/PlantCard.Network.cs":
         _tags.extend(["plant-card-network", "synitem-protocol", "drop-card-lifecycle", "preview-messages", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/00_Core/AudioService.cs":
+        _tags.extend(["audio-playback", "bgm-fade", "audio-source", "service", "public-api-compatibility"])
+    if _path == "Assets/Scripts/00_Core/AudioSettingsAdapter.cs":
+        _tags.extend(["audio-settings", "volume-normalization", "active-source-routing", "adapter", "serialized-field-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

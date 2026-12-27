@@ -1,0 +1,91 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+
+public static class AudioServiceMigration
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+    public static void ValidateCurrentProject()
+    {
+        string corePath = Path.Combine(Application.dataPath, "Scripts/00_Core");
+        string managerSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.cs"));
+        string serviceSource = File.ReadAllText(Path.Combine(corePath, "AudioService.cs"));
+        string settingsSource = File.ReadAllText(Path.Combine(corePath, "AudioSettingsAdapter.cs"));
+        string catalogSource = File.ReadAllText(Path.Combine(corePath, "AudioClipCatalog.cs"));
+
+        Require(managerSource.Contains("public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
+            managerSource.Contains("public AudioSource windAudio") &&
+            managerSource.Contains("public AudioSource windAudio2") &&
+            managerSource.Contains("public AudioSource weatherAudio") &&
+            managerSource.Contains("public AudioSource weatherAudio2") &&
+            managerSource.Contains("public float BgmVolume = 1f") &&
+            managerSource.Contains("public float SoundVolume = 1f") &&
+            managerSource.Contains("public AudioSource currWeatherAudio"),
+            "AudioManager serialized/public fields and weather command interface must remain compatible.");
+
+        Require(managerSource.Contains("audioService = new AudioService(this, audioSource)") &&
+            managerSource.Contains("audioService?.Dispose()") &&
+            managerSource.Contains("AudioSettingsAdapter.Normalize(sound, bgm, out SoundVolume, out BgmVolume)") &&
+            managerSource.Contains("AudioSettingsAdapter.ApplyVolumes(") &&
+            managerSource.Contains("audioService?.SetBgmSpeed(speed)") &&
+            managerSource.Contains("audioService?.PlayBgAudio(GetMusic(type))") &&
+            managerSource.Contains("audioService?.ResumeBgAudio()") &&
+            managerSource.Contains("audioService?.FadeBgAndPlayNew(GetMusic(type), faster, BgmVolume)") &&
+            managerSource.Contains("audioService?.StopBgAudio(BgmVolume)"),
+            "AudioManager must remain a compatible facade over the playback and settings services.");
+
+        Require(managerSource.Contains("GameManager.Instance.AudioConf == null") &&
+            managerSource.Contains("return AudioClipCatalog.GetMusic(config, type)") &&
+            !managerSource.Contains("BgmFadeCoroutine") &&
+            !managerSource.Contains("private IEnumerator FadeBg("),
+            "AudioManager must preserve the music configuration guard and delegate fade ownership.");
+
+        Require(!typeof(AudioService).IsSubclassOf(typeof(MonoBehaviour)) &&
+            typeof(AudioService).GetMethod("SetBgmSpeed", Flags, null, new[] { typeof(float) }, null) != null &&
+            typeof(AudioService).GetMethod("PlayBgAudio", Flags, null, new[] { typeof(AudioClip) }, null) != null &&
+            typeof(AudioService).GetMethod("ResumeBgAudio", Flags, null, Type.EmptyTypes, null) != null &&
+            typeof(AudioService).GetMethod("FadeBgAndPlayNew", Flags, null,
+                new[] { typeof(AudioClip), typeof(bool), typeof(float) }, null) != null &&
+            typeof(AudioService).GetMethod("StopBgAudio", Flags, null, new[] { typeof(float) }, null) != null &&
+            typeof(AudioService).GetMethod("Dispose", Flags, null, Type.EmptyTypes, null) != null,
+            "AudioService public playback API or non-MonoBehaviour ownership changed.");
+
+        Require(typeof(AudioService).GetMethod("FadeBg", Flags, null,
+            new[] { typeof(AudioClip), typeof(bool), typeof(float) }, null)?.ReturnType == typeof(IEnumerator),
+            "AudioService fade coroutine signature changed.");
+
+        Require(serviceSource.Contains("yield return new WaitForSeconds(0.2f)") &&
+            serviceSource.Contains("faster ? 0.06f : 0.02f") &&
+            serviceSource.Contains("bgmSource.volume = targetVolume") &&
+            serviceSource.Contains("bgmSource.UnPause()") &&
+            serviceSource.Contains("bgmSource.Pause()") &&
+            serviceSource.Contains("bgmSource.Stop()") &&
+            serviceSource.Contains("bgmSource.clip = clip") &&
+            serviceSource.Contains("coroutineHost.StopCoroutine(fadeCoroutine)"),
+            "AudioService must preserve BGM fade steps, source state transitions and coroutine cancellation.");
+
+        Require(typeof(AudioSettingsAdapter).IsAbstract && typeof(AudioSettingsAdapter).IsSealed &&
+            typeof(AudioSettingsAdapter).GetMethod("Normalize", BindingFlags.Public | BindingFlags.Static) != null &&
+            typeof(AudioSettingsAdapter).GetMethod("ApplyVolumes", BindingFlags.Public | BindingFlags.Static) != null &&
+            settingsSource.Contains("Mathf.Clamp01(sound)") &&
+            settingsSource.Contains("Mathf.Clamp01(bgm)") &&
+            settingsSource.Contains("windSource.volume = soundVolume") &&
+            settingsSource.Contains("weatherSource.volume = soundVolume") &&
+            settingsSource.Contains("bgmSource.volume = bgmVolume"),
+            "AudioSettingsAdapter must preserve clamping and active-source volume application.");
+
+        Require(catalogSource.Contains("public static AudioClip GetMusic(AudioConf config, BgmType type)"),
+            "AudioClipCatalog remains the single music lookup source.");
+
+        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
+}

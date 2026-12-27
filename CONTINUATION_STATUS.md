@@ -2888,3 +2888,15 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Lote publicado en GitHub: commit `7996f8da` (`refactor: split SeedBank and PlantCard responsibilities`), push confirmado de `3aae8c7e` a `7996f8da` en `refactor/architecture-audit`. Se dejaron fuera del commit los metadatos de audio, partidas/configuraciones, notas WindowsValidation, capturas y evidencias AndroidCrash locales; siguen preservados en el working tree.
 
 - Espacio libre al terminar la compilacion batch: **40 GB**. No hay procesos Unity abiertos; no se abrio el Editor GUI.
+
+
+## Continuacion de refactorizacion: AudioService y AudioSettingsAdapter - 27-12-2026
+
+- `AudioManager` conserva el mismo `MonoBehaviour`, `ISkyWeatherAudioCommands`, campos publicos/serializados y API de BGM. La reproduccion, pausa/reanudacion, pitch y coroutine de fundido se delegan ahora en `AudioService` (servicio no-MonoBehaviour con host de coroutines y AudioSource inyectados).
+- `AudioSettingsAdapter` centraliza Clamp01 y aplicacion a las fuentes BGM, viento y clima activas. `BgmVolume` y `SoundVolume` siguen siendo propiedad serializada de `AudioManager`; no se movieron referencias del Inspector.
+- Se preservaron el guard de configuracion de `PlayBgAudio`, la busqueda en `AudioClipCatalog`, los pasos de fundido de 0.2 s y 0.06/0.02, y la restauracion del volumen actual al cancelar/detener. No se modificaron clips ni sus `.meta` locales.
+- Se agrego `AudioServiceMigration` al `ProjectAuditRunner`. Suite completa: **1280/1280 PASS**; tests de audio 8/8; `compileall Tools` correcto.
+- Auditoria estatica actual: **983 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; colision conocida `SwampStone.cs`.
+- Unity 2022.3.62f3 batch: **exit 0**, compilacion C# correcta, `[AudioServiceMigration] PASS`, y las migraciones de SeedBank/PlantCard tambien PASS. Log local: `AuditReports/UnityEditor/2026-12-27-audio-service-batch.log`.
+- No se abrio Unity GUI, no se modificaron escenas/prefabs y no se inicio Play Mode. La revision visual y Play Mode siguen pendientes del cierre integral.
+- Este bloque de audio esta validado y pendiente de commit/push. Mantener fuera del commit los `.meta` de audio locales, partidas/configuraciones y evidencias de otros proyectos.
