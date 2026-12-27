@@ -69,10 +69,13 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         self.assertEqual({"saveOptionPrefab", "content", "addUser", "editUser", "showCanvas"}, {row["property_path"] for row in choose_save})
 
     def test_nine_manager_scripts_keep_their_code_dependency_edges(self):
-        scripts = {Path(row["source_script"]).stem for row in self.dependencies}
+        scripts = {TOOL.manager_type_for_source(row["source_script"]) for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(484, len(self.dependencies))
+        self.assertEqual(439, len(self.dependencies))
+        partial_sources = {Path(row["source_script"]).stem for row in self.dependencies}
+        self.assertTrue({"LVManager.Startup", "LVManager.Waves", "SkyManager.Suns"}.issubset(partial_sources))
+        self.assertFalse(any(stem.startswith("LVLevels_") for stem in partial_sources))
         self.assertFalse(any("BattlePlayerRosterPresentationRegistry" in row["source_script"] or
                              "BattlePlayerRosterPresentationRegistry" in row["target_script"]
                              for row in self.dependencies))

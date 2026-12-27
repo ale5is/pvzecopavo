@@ -3330,3 +3330,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 
 - El run GitHub Actions `52024797009` fallo porque `centralize_stats_recording.py` buscaba `StatsRecorder.EnsureStatsCapacity()` solo en `GameManager.cs`, aunque la llamada fue trasladada sin cambios a `GameManager.Startup.cs`. La migracion productiva estaba intacta; el verificador no habia seguido el partial.
 - El validador ahora combina todas las fuentes `GameManager*.cs`; pruebas nuevas comprueban la presencia en un partial y el rechazo si falta en todos. Local: 7/7 pruebas PASS y 22 callsites de gameplay confirmados.
+
+## 163. Correccion del grafo de dependencias de Managers tras la extraccion parcial (26-12-2026)
+
+- El run estatico `52027858780` llego al inventario de dependencias y fallo porque el generador filtraba solo los nombres de archivo iguales al tipo; excluia `LVManager.Startup.cs`, `LVManager.Waves.cs` y `SkyManager.Suns.cs`.
+- El generador ahora incluye esas partes de Manager y excluye `LVLevels_*`, que contienen definiciones de niveles. El grafo actual registra **439 edges** (315 de archivos principales y 124 de las tres partes). Pruebas del reporte 4/4 PASS.
+- `audit_static.py` tambien preserva las clasificaciones semanticas existentes de `28-script-migration-catalog.csv` (`area`, `risk_tags`, `refactor_direction`) al regenerar metricas y adjuntos. Se valido el ciclo completo scan -> reportes de escena -> script map: 14/14 y 4/4 PASS.
+- Suite Python completa despues de las correcciones: **1239/1239 PASS** (`-W error`); `compileall Tools` y validador StatsRecorder PASS.
+- La auditoria Unity remota `52027858833` no compilo: el job fue omitido al no existir el secreto `UNITY_LICENSE`. La validacion C# sigue pendiente; no se abrio Unity GUI.

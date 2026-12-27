@@ -2765,3 +2765,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - El run GitHub Actions `52024797009` fallo en `centralize_stats_recording.py`: el validador solo inspeccionaba `GameManager.cs`, pero `StatsRecorder.EnsureStatsCapacity()` vive correctamente en `GameManager.Startup.cs` tras la extraccion de lifecycle. No era un fallo de runtime ni de la migracion de StatsRecorder.
 - Se actualizo el validador para inspeccionar conjuntamente todos los archivos parciales `GameManager*.cs`; se agregaron pruebas que detectan tanto el inicializador presente en un partial como su ausencia en todos ellos.
 - Verificacion local: 7/7 pruebas del validador PASS; `centralize_stats_recording.py` confirma 22 callsites de gameplay y cero dependencias del facade legacy.
+
+## Correccion del inventario de dependencias de Managers tras las clases parciales — 2026-12-26
+
+- El run estatico `52027858780` supero el scan completo y los reportes de escena, pero fallo el test de dependencias de los nueve Managers: esperaba el conteo previo 484 y el generador solo incluia archivos cuyo nombre coincide exactamente con la clase. Las nuevas partes `LVManager.Startup`, `LVManager.Waves` y `SkyManager.Suns` se estaban omitiendo.
+- El generador ahora incluye las partes nombradas de `LVManager` y `SkyManager`, pero excluye las partes `LVLevels_*` que son contenido de niveles, no archivos de Manager. Se regenero el grafo local: 439 edges (315 archivos principales + 124 edges de las tres partes). Pruebas del reporte 4/4 PASS.
+- El scan tambien estaba reemplazando las clasificaciones semanticas de `28-script-migration-catalog.csv` por categorias de ruta. `audit_static.py` ahora conserva `area`, `risk_tags` y `refactor_direction` ya curados, mientras refresca metricas y adjuntos. Se restauro el catalogo versionado y se probo el ciclo completo scan -> scene reports -> script map: mapa 14/14 y dependencias 4/4 PASS.
+- Suite Python completa tras ambas correcciones del pipeline: **1239/1239 PASS** (`-W error`, 153.65 s); `compileall Tools` y validador StatsRecorder PASS.
+- El job Unity remoto de `52027858833` fue omitido correctamente por falta del secreto `UNITY_LICENSE`; no equivale a compilacion. Se mantiene pendiente la validacion C# compilada, sin abrir Unity GUI ni bajar del umbral de espacio.

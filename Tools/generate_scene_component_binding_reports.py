@@ -16,6 +16,9 @@ MANAGER_SCRIPTS = {
     "PlayerManager", "PlantManager", "ZombieManager", "LVManager", "LV",
     "SkyManager", "NormalSprite", "LvItemManager", "GlobalEffectStateService",
 }
+# These manager types were split into named partial files. Include their
+# method-level dependencies while excluding the LV content-definition files.
+MANAGER_PARTIAL_TYPES = {"LVManager", "SkyManager"}
 FIELDS = [
     "source_scene", "source_root", "source_gameobject_path", "source_gameobject_file_id",
     "source_component_type", "source_component_file_id", "source_component_local_file_id",
@@ -154,10 +157,20 @@ def build_scene_bindings(graph_rows, scene_text=None):
 
 
 def build_code_edges(rows):
-    result = [row for row in rows if Path(row["source_script"]).stem in MANAGER_SCRIPTS]
+    result = [row for row in rows if manager_type_for_source(row["source_script"])]
     return sorted(result, key=lambda row: (
         row["source_script"], row["target_script"], row["relationship"], row["symbol"], row["source_lines"]
     ))
+
+
+def manager_type_for_source(source_script):
+    stem = Path(source_script).stem
+    if stem in MANAGER_SCRIPTS:
+        return stem
+    for manager_type in MANAGER_PARTIAL_TYPES:
+        if stem.startswith(manager_type + "."):
+            return manager_type
+    return ""
 
 
 def main():

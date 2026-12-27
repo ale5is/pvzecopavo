@@ -9,6 +9,22 @@ ASSETS = ROOT / "Assets"
 OUT = ROOT / "AuditReports"
 OUT.mkdir(exist_ok=True)
 
+
+def read_csv_rows(path):
+    if not path.is_file():
+        return []
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+# Preserve semantic classifications from the curated migration catalog while
+# refreshing its generated metrics and scene/prefab attachment counts.
+_previous_migration_catalog = {
+    row.get("script", ""): row
+    for row in read_csv_rows(OUT / "28-script-migration-catalog.csv")
+    if row.get("script")
+}
+
 def read(p):
     try: return p.read_text(encoding="utf-8", errors="replace")
     except Exception: return ""
@@ -880,15 +896,18 @@ for _responsibility in _responsibility_rows:
     _crossref = _crossref_by_script.get(_responsibility[0], [
         _responsibility[0], 0, 0, "", 0, 0, ""
     ])
+    _previous_catalog_row = _previous_migration_catalog.get(_responsibility[0], {})
     _migration_catalog_rows.append([
-        _responsibility[0], _responsibility[1], _responsibility[2],
+        _responsibility[0], _previous_catalog_row.get("area") or _responsibility[1], _responsibility[2],
         _responsibility[3], _responsibility[4], _responsibility[5],
         _responsibility[6], _responsibility[7], _responsibility[8],
         _responsibility[9], _responsibility[10], _responsibility[11],
         _responsibility[12], _responsibility[13], _responsibility[14],
         _responsibility[15], _responsibility[16], _responsibility[17],
         _responsibility[18], _responsibility[19], _responsibility[20],
-        _responsibility[21], _responsibility[22], _responsibility[23],
+        _responsibility[21],
+        _previous_catalog_row.get("risk_tags") or _responsibility[22],
+        _previous_catalog_row.get("refactor_direction") or _responsibility[23],
         _crossref[1], _crossref[2], _crossref[3],
         _crossref[4], _crossref[5], _crossref[6]
     ])

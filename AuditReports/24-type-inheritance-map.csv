@@ -35,6 +35,7 @@ Assets/Editor/CustomContentPanelsMigration.cs,FakePanels,ICustomContentPanels,17
 Assets/Editor/CustomContentStoreMigration.cs,CustomContentStoreMigration,,13
 Assets/Editor/CustomLevelPanelPresentationMigration.cs,CustomLevelPanelPresentationMigration,,13
 Assets/Editor/CustomMapPanelPresentationMigration.cs,CustomMapPanelPresentationMigration,,13
+Assets/Editor/CustomMapTileQueryServiceMigration.cs,CustomMapTileQueryServiceMigration,,6
 Assets/Editor/DropCardRegistryServiceMigration.cs,DropCardRegistryServiceMigration,,7
 Assets/Editor/DropCardRegistryServiceMigration.cs,TestCard,IDropCardLifecycleItem,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
@@ -49,10 +50,16 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,50
 Assets/Editor/GameManagerBootSceneMigration.cs,GameManagerBootSceneMigration,,12
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,GameManagerChooseSavePresentationMigration,,16
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,89
+Assets/Editor/GameManagerCustomContentPartialMigration.cs,GameManagerCustomContentPartialMigration,,7
+Assets/Editor/GameManagerCustomContentPartialMigration.cs,GameManager,"MonoBehaviour"") && contentSource.Contains(""public partial class GameManager""), ""GameManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < ContentMethods.Length; i++)",23
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,GameManagerMapSeriesSelectionMigration,,15
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,FakeContext,IMapSeriesSelectionContext,20
+Assets/Editor/GameManagerProgressPartialMigration.cs,GameManagerProgressPartialMigration,,7
+Assets/Editor/GameManagerProgressPartialMigration.cs,GameManager,"MonoBehaviour"") && progressSource.Contains(""public partial class GameManager""), ""GameManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < ProgressMethods.Length; i++)",20
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedBankPersistenceContextMigration,,8
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,TestPersistenceContext,ISeedBankPersistenceContext,10
+Assets/Editor/GameManagerStartupPartialMigration.cs,GameManagerStartupPartialMigration,,8
+Assets/Editor/GameManagerStartupPartialMigration.cs,GameManager,"MonoBehaviour""), ""GameManager must remain the single MonoBehaviour partial declaration.""); Require(startupSource.Contains(""public partial class GameManager""), ""Startup routines must belong to the existing GameManager type.""); for (int i = 0; i < StartupMethods.Length; i++)",23
 Assets/Editor/GameplayManagersInspectorMigration.cs,GameplayManagersInspectorMigration,,18
 Assets/Editor/GameplayManagersInspectorMigration.cs,ManagerEntry,,34
 Assets/Editor/GameplayPlacementCombatSmokeTest.cs,GameplayPlacementCombatSmokeTest,,21
@@ -68,9 +75,12 @@ Assets/Editor/GlovePresentationMigration.cs,GlovePresentationMigration,,18
 Assets/Editor/GlovePresentationMigration.cs,SpriteBinding,,21
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GoOtherMapPresentationMigration.cs,GoOtherMapPresentationMigration,,19
+Assets/Editor/GridAreaEffectServiceMigration.cs,GridAreaEffectServiceMigration,,6
+Assets/Editor/GridEnvironmentQueryServiceMigration.cs,GridEnvironmentQueryServiceMigration,,6
 Assets/Editor/GridSelectionServiceMigration.cs,GridSelectionServiceMigration,,5
 Assets/Editor/GridSpatialQueryServiceMigration.cs,GridSpatialQueryServiceMigration,,6
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
+Assets/Editor/IZombieMapSetupServiceMigration.cs,IZombieMapSetupServiceMigration,,6
 Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,LanNetworkSmokeArchitectureMigration,,7
 Assets/Editor/LanNetworkSmokeArchitectureMigrationTests.cs,LanNetworkSmokeArchitectureMigrationTests,,5
 Assets/Editor/LanNetworkSmokeOptionsTests.cs,LanNetworkSmokeOptionsTests,,6
@@ -82,17 +92,32 @@ Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,,11
 Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,,12
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,17
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,19
+Assets/Editor/LVLevelPartialMigration.cs,LVLevelPartialMigration,,7
+Assets/Editor/LVLevelPartialMigration.cs,LV,,33
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
+Assets/Editor/LVManagerStartupPartialMigration.cs,LVManagerStartupPartialMigration,,8
+Assets/Editor/LVManagerStartupPartialMigration.cs,LVManager,"MonoBehaviour"") && startupSource.Contains(""public partial class LVManager""), ""LVManager must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < StartupMethods.Length; i++)",23
+Assets/Editor/LVManagerWavesPartialMigration.cs,LVManagerWavesPartialMigration,,8
+Assets/Editor/LVManagerWavesPartialMigration.cs,LVManager,"MonoBehaviour""), ""LVManager must remain the single MonoBehaviour partial declaration.""); Require(partialSource.Contains(""public partial class LVManager""), ""Wave routines must belong to the same LVManager type.""); for (int i = 0; i < WaveMethods.Length; i++)",25
 Assets/Editor/LVStartEffectPresentationMigration.cs,LVStartEffectPresentationMigration,,16
 Assets/Editor/ManagersGameplayWorldMigration.cs,ManagersGameplayWorldMigration,,17
 Assets/Editor/ManagersServiceOwnershipSplitMigration.cs,ManagersServiceOwnershipSplitMigration,,19
 Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,MapBaseUnusedGameManagerFieldMigration,,16
 Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,PrefabComponent,,18
 Assets/Editor/MapCatalogMigration.cs,MapCatalogMigration,,6
+Assets/Editor/MapEnvironmentObjectFactoryMigration.cs,MapEnvironmentObjectFactoryMigration,,5
 Assets/Editor/MapFocusRegistryMigration.cs,MapFocusRegistryMigration,,12
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingPresentation,IMapFocusPresentation,14
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldState,33
+Assets/Editor/MapGridSelectorPresenterMigration.cs,MapGridSelectorPresenterMigration,,6
+Assets/Editor/MapLightPresenterMigration.cs,MapLightPresenterMigration,,6
+Assets/Editor/MapLightPresenterMigration.cs,TestGlobalLightContext,IGlobalLightContext,62
+Assets/Editor/MapSceneCleanupServiceMigration.cs,MapSceneCleanupServiceMigration,,7
 Assets/Editor/MapSpatialQueryServiceMigration.cs,MapSpatialQueryServiceMigration,,6
+Assets/Editor/MapSpawnLinePolicyMigration.cs,MapSpawnLinePolicyMigration,,6
+Assets/Editor/MapTemperaturePolicyMigration.cs,MapTemperaturePolicyMigration,,5
+Assets/Editor/MapZombiePreviewPositionPolicyMigration.cs,MapZombiePreviewPositionPolicyMigration,,6
+Assets/Editor/MapZombieSpawnQueryServiceMigration.cs,MapZombieSpawnQueryServiceMigration,,7
 Assets/Editor/MobileDisplayMigration.cs,MobileDisplayMigration,,4
 Assets/Editor/MobileDisplayPolicyTests.cs,MobileDisplayPolicyTests,,6
 Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration,,17
@@ -112,6 +137,7 @@ Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs,NetworkManagerSingle
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,14
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ObstacleQueryServiceMigration.cs,ObstacleQueryServiceMigration,,6
+Assets/Editor/ObstacleRegistryServiceMigration.cs,ObstacleRegistryServiceMigration,,6
 Assets/Editor/OnlineNetworkClientDuplicateDestroyTests.cs,OnlineNetworkClientDuplicateDestroyTests,,5
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,OnlineNetworkClientSeedBankContextMigration,,7
 Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,OnlineNetworkReconnectCredentialStoreTests,,10
@@ -124,16 +150,33 @@ Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,OutChatMessagePrese
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,OutChatMessagePresentationRegistryMigration,,13
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,OverPanelPresentationRegistryMigration,,15
+Assets/Editor/PlantBaseCombatPartialMigration.cs,PlantBaseCombatPartialMigration,,8
+Assets/Editor/PlantBaseCombatPartialMigration.cs,PlantBase,"MonoBehaviour"") && combatSource.Contains(""public abstract partial class PlantBase""), ""PlantBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < CombatMethods.Length; i++)",22
+Assets/Editor/PlantBaseNetworkPartialMigration.cs,PlantBaseNetworkPartialMigration,,7
+Assets/Editor/PlantBaseNetworkPartialMigration.cs,PlantBase,"MonoBehaviour"") && networkSource.Contains(""public abstract partial class PlantBase""), ""PlantBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < NetworkMethods.Length; i++)",20
+Assets/Editor/PlantBasePlacementPartialMigration.cs,PlantBasePlacementPartialMigration,,8
+Assets/Editor/PlantBasePlacementPartialMigration.cs,PlantBase,"MonoBehaviour"") && placementSource.Contains(""public abstract partial class PlantBase""), ""PlantBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < PlacementMethods.Length; i++)",22
+Assets/Editor/PlantBasePresentationPartialMigration.cs,PlantBasePresentationPartialMigration,,8
+Assets/Editor/PlantBasePresentationPartialMigration.cs,PlantBase,"MonoBehaviour"") && presentationSource.Contains(""public abstract partial class PlantBase""), ""PlantBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < PresentationMethods.Length; i++)",24
+Assets/Editor/PlantBaseStatusEffectsPartialMigration.cs,PlantBaseStatusEffectsPartialMigration,,8
+Assets/Editor/PlantBaseStatusEffectsPartialMigration.cs,PlantBase,"MonoBehaviour"") && statusSource.Contains(""public abstract partial class PlantBase""), ""PlantBase must remain one MonoBehaviour split across partial source files.""); Require(Regex.IsMatch(mainSource, @""(?m)^\s*public\s+void\s+Frozen\s*\("") && !Regex.IsMatch(statusSource, @""(?m)^\s*public\s+void\s+Frozen\s*\(""), ""Frozen evolution must remain in the main file for its result-aware placement contract.""); for (int i = 0; i < StatusMethods.Length; i++)",24
+Assets/Editor/PlantBehaviorPolicyMigration.cs,PlantBehaviorPolicyMigration,,5
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
 Assets/Editor/PlantCatalogMigration.cs,PlantCatalogMigration,,8
+Assets/Editor/PlantDamagePolicyMigration.cs,PlantDamagePolicyMigration,,5
+Assets/Editor/PlantFactoryMigration.cs,PlantFactoryMigration,,6
+Assets/Editor/PlantFlashTargetServiceMigration.cs,PlantFlashTargetServiceMigration,,6
 Assets/Editor/PlantManagerRollingNutRegistryTests.cs,PlantManagerRollingNutRegistryTests,,7
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContextMigration,,7
 Assets/Editor/PlantSpatialQueryServiceMigration.cs,PlantSpatialQueryServiceMigration,,5
 Assets/Editor/PlantUnlockServiceMigration.cs,PlantUnlockServiceMigration,,7
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
+Assets/Editor/PlayerResourceLedgerMigration.cs,PlayerResourceLedgerMigration,,5
 Assets/Editor/PlayerShowPresentationMigration.cs,PlayerShowPresentationMigration,,18
 Assets/Editor/PlayerShowPresentationMigration.cs,Binding,,22
+Assets/Editor/PoolRegistryMigration.cs,PoolRegistryMigration,,6
+Assets/Editor/PortalGridQueryServiceMigration.cs,PortalGridQueryServiceMigration,,6
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigration,,13
@@ -164,6 +207,9 @@ Assets/Editor/ShovelViewPresentationMigration.cs,ShovelViewPresentationMigration
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,13
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,SkyManagerPlantWeatherEffectsPortMigration,,17
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantWeatherEffects,24
+Assets/Editor/SkyManagerSunPartialMigration.cs,SkyManagerSunPartialMigration,,7
+Assets/Editor/SkyManagerSunPartialMigration.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState""), ""SkyManager must remain the single MonoBehaviour type across partial source files.""); Require(mainSource.Contains(""private readonly List<Sun> sunList = new List<Sun>();"") && mainSource.Contains(""private int onlineSunId;""), ""Sun collection and online ID state must remain owned by the primary SkyManager component.""); Require(!sunSource.Contains("": MonoBehaviour""), ""The sun partial must not introduce another Unity component type.""); RequireMethod(sunSource, ""public void RemoveSun(Sun sun)"", ""RemoveSun"", typeof(Sun)); RequireMethod(sunSource, ""public Sun GetARandomSun(\n MapBase map)"", ""GetARandomSun"", typeof(MapBase)); RequireMethod(sunSource, ""public void CollectAllSun()"", ""CollectAllSun""); RequireMethod(sunSource, ""public void OnlineCollectSun(\n ClickedSun sun,"", ""OnlineCollectSun"", typeof(ClickedSun), typeof(string)); RequireMethod(sunSource, ""public void ClientSpawnSun(\n SunSpawn spawn)"", ""ClientSpawnSun"", typeof(SunSpawn)); RequireMethod(sunSource, ""public void CreateSkySun(\n Vector2 SpawnPos,"", ""CreateSkySun"", typeof(Vector2), typeof(float), typeof(SunType)); RequireMethod(sunSource, ""public void CreatePlantSun(\n Vector2 pos,"", ""CreatePlantSun"", typeof(Vector2), typeof(float), typeof(SunType), typeof(string)); Debug.Log(""[SkyManagerSunPartialMigration] PASS: seven sun lifecycle APIs remain on the same SkyManager component and state owner.""); } private static void RequireMethod(string source, string signature, string methodName, params Type[] parameterTypes)",16
+Assets/Editor/SkyWeatherPolicyMigration.cs,SkyWeatherPolicyMigration,,5
 Assets/Editor/StartButtonPresentationMigration.cs,StartButtonPresentationMigration,,18
 Assets/Editor/StartButtonPresentationMigration.cs,Binding,,22
 Assets/Editor/StartSceneManagerPresentationMigration.cs,StartSceneManagerPresentationMigration,,12
@@ -184,6 +230,8 @@ Assets/Editor/UIPlantCardNCViewMigration.cs,UIPlantCardNCViewMigration,,14
 Assets/Editor/UIPlantCardNCViewMigration.cs,TestCardContext,ISeedBankCardChooserContext,413
 Assets/Editor/UIPlantCardPresentationMigration.cs,UIPlantCardPresentationMigration,,13
 Assets/Editor/UIPlantCardPresentationMigration.cs,SceneBinding,,19
+Assets/Editor/VaseBreakerPlacementServiceMigration.cs,VaseBreakerPlacementServiceMigration,,6
+Assets/Editor/VaseBreakerPlacementServiceMigration.cs,ExpectedPlacement,,8
 Assets/Editor/VaseSeedBankContextMigration.cs,VaseSeedBankContextMigration,,8
 Assets/Editor/WaveDurationCalculatorMigration.cs,WaveDurationCalculatorMigration,,8
 Assets/Editor/WaveTimingPolicyMigration.cs,WaveTimingPolicyMigration,,7
@@ -193,7 +241,23 @@ Assets/Editor/WeatherPresentationPortMigration.cs,FakeWeatherPresentation,IWeath
 Assets/Editor/WorldLightingSceneMigration.cs,WorldLightingSceneMigration,,18
 Assets/Editor/WorldLightingSceneMigration.cs,FakeWorldLightingPresentation,IWorldLightingPresentation,264
 Assets/Editor/WorldRuntimeSceneMigration.cs,WorldRuntimeSceneMigration,,12
+Assets/Editor/ZombieBaseCombatPartialMigration.cs,ZombieBaseCombatPartialMigration,,8
+Assets/Editor/ZombieBaseCombatPartialMigration.cs,ZombieBase,"MonoBehaviour"") && combatSource.Contains(""public abstract partial class ZombieBase""), ""ZombieBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < CombatMethods.Length; i++)",25
+Assets/Editor/ZombieBaseMovementPartialMigration.cs,ZombieBaseMovementPartialMigration,,8
+Assets/Editor/ZombieBaseMovementPartialMigration.cs,ZombieBase,"MonoBehaviour"") && movementSource.Contains(""public abstract partial class ZombieBase""), ""ZombieBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < MovementMethods.Length; i++)",23
+Assets/Editor/ZombieBaseNetworkPartialMigration.cs,ZombieBaseNetworkPartialMigration,,7
+Assets/Editor/ZombieBaseNetworkPartialMigration.cs,ZombieBase,"MonoBehaviour"") && networkSource.Contains(""public abstract partial class ZombieBase""), ""ZombieBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < NetworkMethods.Length; i++)",20
+Assets/Editor/ZombieBasePresentationPartialMigration.cs,ZombieBasePresentationPartialMigration,,7
+Assets/Editor/ZombieBasePresentationPartialMigration.cs,ZombieBase,"MonoBehaviour"") && presentationSource.Contains(""public abstract partial class ZombieBase""), ""ZombieBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < PresentationMethods.Length; i++)",25
+Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs,ZombieBaseStatusEffectsPartialMigration,,8
+Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs,ZombieBase,"MonoBehaviour"") && statusSource.Contains(""public abstract partial class ZombieBase""), ""ZombieBase must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < StatusMethods.Length; i++)",23
 Assets/Editor/ZombieCatalogMigration.cs,ZombieCatalogMigration,,8
+Assets/Editor/ZombieDamagePolicyMigration.cs,ZombieDamagePolicyMigration,,6
+Assets/Editor/ZombieFactoryMigration.cs,ZombieFactoryMigration,,6
+Assets/Editor/ZombieMovementPolicyMigration.cs,ZombieMovementPolicyMigration,,5
+Assets/Editor/ZombieNetworkAdapterMigration.cs,ZombieNetworkAdapterMigration,,6
+Assets/Editor/ZombieRegistryServiceMigration.cs,ZombieRegistryServiceMigration,,6
+Assets/Editor/ZombieSpatialQueryServiceMigration.cs,ZombieSpatialQueryServiceMigration,,7
 Assets/Scripts/00_Core/AchievementCatalog.cs,AchievementCatalog,,5
 Assets/Scripts/00_Core/AchievementProgressService.cs,AchievementProgressService,,8
 Assets/Scripts/00_Core/AchievementProgressService.cs,AchievementProgressResult,,57
@@ -224,6 +288,9 @@ Assets/Scripts/00_Core/FrameRateCatalog.cs,FrameRateCatalog,,2
 Assets/Scripts/00_Core/FrameRateCatalog.cs,FrameRateOption,,26
 Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
 Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
+Assets/Scripts/00_Core/GameManager.CustomContent.cs,GameManager,,7
+Assets/Scripts/00_Core/GameManager.Progress.cs,GameManager,,7
+Assets/Scripts/00_Core/GameManager.Startup.cs,GameManager,,9
 Assets/Scripts/00_Core/GameSettingsStore.cs,GameSettingsStore,,9
 Assets/Scripts/00_Core/Gles2MaterialAnimationBridge.cs,Gles2MaterialAnimationBridge,MonoBehaviour,12
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,4
@@ -318,12 +385,14 @@ Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObje
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
 Assets/Scripts/00_Core/PlantCatalog.cs,PlantCatalog,,6
+Assets/Scripts/00_Core/PlantFactory.cs,PlantFactory,,4
 Assets/Scripts/00_Core/PlantManager.cs,PlantManager,"MonoBehaviour, IPlantWeatherEffects",6
 Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs,PlantManagerSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/PlantUnlockService.cs,PlantUnlockService,,4
 Assets/Scripts/00_Core/PlantUnlockService.cs,PlantUnlockResult,,29
 Assets/Scripts/00_Core/PlantWeatherEffectsRegistry.cs,PlantWeatherEffectsRegistry,,7
 Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,PlayerManagerSeedBankContextRegistry,,6
+Assets/Scripts/00_Core/PlayerResourceLedger.cs,PlayerResourceLedger,,2
 Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,ProfileSelectionPresentationRegistry,,6
 Assets/Scripts/00_Core/ProfileStorageService.cs,ProfileStorageService,,9
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
@@ -351,7 +420,11 @@ Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,WeatherWorldPresentationRegistry,,4
 Assets/Scripts/00_Core/WorldLightingPresentationRegistry.cs,WorldLightingPresentationRegistry,,4
 Assets/Scripts/00_Core/ZombieCatalog.cs,ZombieCatalog,,6
+Assets/Scripts/00_Core/ZombieFactory.cs,ZombieFactory,,4
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieManager,MonoBehaviour,8
+Assets/Scripts/00_Core/ZombieNetworkAdapter.cs,ZombieNetworkAdapter,,5
+Assets/Scripts/00_Core/ZombieRegistryService.cs,ZombieRegistryService,,4
+Assets/Scripts/00_Core/ZombieSpatialQueryService.cs,ZombieSpatialQueryService,,5
 Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,IDropCardLifecycleItem,,8
 Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,DropCardRegistryService,,22
 Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,IDropCardSpawnedCard,,7
@@ -604,7 +677,14 @@ Assets/Scripts/01_Gameplay/Plants/Mint.cs,Mint,PlantBase,3
 Assets/Scripts/01_Gameplay/Plants/MoonTombStone.cs,MoonTombStone,PlantBase,4
 Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs,PeaShooter,PlantBase,3
 Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,PlantAnimEvent,MonoBehaviour,3
+Assets/Scripts/01_Gameplay/Plants/PlantBase.Combat.cs,PlantBase,,8
 Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,PlantBase,MonoBehaviour,8
+Assets/Scripts/01_Gameplay/Plants/PlantBase.Network.cs,PlantBase,,7
+Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs,PlantBase,,8
+Assets/Scripts/01_Gameplay/Plants/PlantBase.Presentation.cs,PlantBase,,8
+Assets/Scripts/01_Gameplay/Plants/PlantBase.StatusEffects.cs,PlantBase,,7
+Assets/Scripts/01_Gameplay/Plants/PlantBehaviorPolicy.cs,PlantBehaviorPolicy,,2
+Assets/Scripts/01_Gameplay/Plants/PlantDamagePolicy.cs,PlantDamagePolicy,,2
 Assets/Scripts/01_Gameplay/Plants/Plantern.cs,Plantern,PlantBase,4
 Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs,PlantPlacementRules,,5
 Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,PlantPlacementService,,10
@@ -643,6 +723,7 @@ Assets/Scripts/01_Gameplay/World/Cloud.cs,Cloud,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Crater.cs,Crater,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,CustomMapPanel,MonoBehaviour,8
 Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,CustomMapPanelPresentationAdapter,"MonoBehaviour, ICustomMapPanelView",5
+Assets/Scripts/01_Gameplay/World/CustomMapTileQueryService.cs,CustomMapTileQueryService,,5
 Assets/Scripts/01_Gameplay/World/CustomTile.cs,CustomTile,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/CustomYard.cs,CustomYard,MapBase,7
 Assets/Scripts/01_Gameplay/World/FallHail.cs,FallHail,MonoBehaviour,4
@@ -657,6 +738,8 @@ Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GoOtherMap,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,GoOtherMapViewAdapter,"MonoBehaviour, IGoOtherMapView",7
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,GraveStone,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Grid.cs,Grid,,5
+Assets/Scripts/01_Gameplay/World/GridAreaEffectService.cs,GridAreaEffectService,,5
+Assets/Scripts/01_Gameplay/World/GridEnvironmentQueryService.cs,GridEnvironmentQueryService,,5
 Assets/Scripts/01_Gameplay/World/GridSelectionService.cs,GridSelectionService,,5
 Assets/Scripts/01_Gameplay/World/GridSelector.cs,GridSelector,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/GridSpatialQueryService.cs,GridSpatialQueryService,,5
@@ -665,6 +748,7 @@ Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,ICustomMapPanelView,,4
 Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,IFlagMeterView,,7
 Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs,IGoOtherMapView,,6
 Assets/Scripts/01_Gameplay/World/ITimetableView.cs,ITimetableView,,6
+Assets/Scripts/01_Gameplay/World/IZombieMapSetupService.cs,IZombieMapSetupService,,4
 Assets/Scripts/01_Gameplay/World/Ladder.cs,Ladder,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/LawnMower.cs,LawnMower,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs,LevelDefinitionCatalog,,7
@@ -675,25 +759,48 @@ Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs,BuiltInLevelMethodCata
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,LVFlag,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,LVInfo,ScriptableObject,5
 Assets/Scripts/01_Gameplay/World/LvItemManager.cs,LvItemManager,MonoBehaviour,5
+Assets/Scripts/01_Gameplay/World/LVLevels_10.cs,LV,,7
+Assets/Scripts/01_Gameplay/World/LVLevels_11.cs,LV,,7
+Assets/Scripts/01_Gameplay/World/LVLevels_12.cs,LV,,7
+Assets/Scripts/01_Gameplay/World/LVLevels_20.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVManager.cs,LVManager,MonoBehaviour,9
+Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs,LVManager,,9
+Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,LVManager,,7
 Assets/Scripts/01_Gameplay/World/MapBase.cs,MapBase,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/MapCatalog.cs,MapCatalog,,4
 Assets/Scripts/01_Gameplay/World/MapCloud.cs,MapCloud,MonoBehaviour,4
+Assets/Scripts/01_Gameplay/World/MapEnvironmentObjectFactory.cs,MapEnvironmentObjectFactory,,4
+Assets/Scripts/01_Gameplay/World/MapGridSelectorPresenter.cs,MapGridSelectorPresenter,,5
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,MapInfoIcon,MonoBehaviour,4
-Assets/Scripts/01_Gameplay/World/MapManager.cs,MapManager,MonoBehaviour,7
+Assets/Scripts/01_Gameplay/World/MapLightPresenter.cs,MapLightPresenter,,5
+Assets/Scripts/01_Gameplay/World/MapManager.cs,MapManager,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/MapSceneCleanupService.cs,MapSceneCleanupService,,5
 Assets/Scripts/01_Gameplay/World/MapSpatialQueryService.cs,MapSpatialQueryService,,5
+Assets/Scripts/01_Gameplay/World/MapSpawnLinePolicy.cs,MapSpawnLinePolicy,,4
+Assets/Scripts/01_Gameplay/World/MapTemperaturePolicy.cs,MapTemperaturePolicy,,4
+Assets/Scripts/01_Gameplay/World/MapTemperaturePolicy.cs,Targets,,6
 Assets/Scripts/01_Gameplay/World/MapWall.cs,MapWall,MonoBehaviour,3
+Assets/Scripts/01_Gameplay/World/MapZombiePreviewPositionPolicy.cs,MapZombiePreviewPositionPolicy,,5
+Assets/Scripts/01_Gameplay/World/MapZombieSpawnQueryService.cs,MapZombieSpawnQueryService,,5
+Assets/Scripts/01_Gameplay/World/MapZombieSpawnQueryService.cs,SpawnRequest,,7
 Assets/Scripts/01_Gameplay/World/Obstacle.cs,Obstacle,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/ObstacleQueryService.cs,ObstacleQueryService,,5
+Assets/Scripts/01_Gameplay/World/ObstacleRegistryService.cs,ObstacleRegistryService,,4
+Assets/Scripts/01_Gameplay/World/PlantFlashTargetService.cs,PlantFlashTargetService,,4
 Assets/Scripts/01_Gameplay/World/PlantSpatialQueryService.cs,PlantSpatialQueryService,,5
 Assets/Scripts/01_Gameplay/World/PoolCleaner.cs,PoolCleaner,LawnMower,1
-Assets/Scripts/01_Gameplay/World/PoolManager.cs,PoolManager,,5
+Assets/Scripts/01_Gameplay/World/PoolManager.cs,PoolManager,,4
+Assets/Scripts/01_Gameplay/World/PoolRegistry.cs,PoolRegistry,,5
+Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs,PoolSceneParenting,,5
 Assets/Scripts/01_Gameplay/World/Portal.cs,Portal,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/PortalGridQueryService.cs,PortalGridQueryService,,6
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
 Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState",6
+Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs,SkyManager,,5
+Assets/Scripts/01_Gameplay/World/SkyWeatherPolicy.cs,SkyWeatherPolicy,,2
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,SteelWheel,Obstacle,4
@@ -705,6 +812,8 @@ Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs,TimetableWeatherCata
 Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs,CurrentWeatherPresentation,,103
 Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs,WeatherReportPresentation,,117
 Assets/Scripts/01_Gameplay/World/Vase.cs,Vase,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/VaseBreakerPlacementService.cs,VaseBreakerPlacementService,,4
+Assets/Scripts/01_Gameplay/World/VaseBreakerPlacementService.cs,Placement,,6
 Assets/Scripts/01_Gameplay/World/WaveDurationCalculator.cs,WaveDurationCalculator,,4
 Assets/Scripts/01_Gameplay/World/WaveDurationCalculator.cs,WaveDurationCalculationResult,,54
 Assets/Scripts/01_Gameplay/World/WaveTimingPolicy.cs,WaveTimingPolicy,,4
@@ -774,7 +883,14 @@ Assets/Scripts/01_Gameplay/Zombies/Yeti.cs,Yeti,ZombieBase,4
 Assets/Scripts/01_Gameplay/Zombies/Zamboni.cs,Zamboni,ZombieBase,5
 Assets/Scripts/01_Gameplay/Zombies/Zombie.cs,Zombie,ZombieBase,5
 Assets/Scripts/01_Gameplay/Zombies/ZombieAnimEvent.cs,ZombieAnimEvent,MonoBehaviour,3
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Combat.cs,ZombieBase,,9
 Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs,ZombieBase,MonoBehaviour,9
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Movement.cs,ZombieBase,,5
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Network.cs,ZombieBase,,9
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Presentation.cs,ZombieBase,,8
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.StatusEffects.cs,ZombieBase,,8
+Assets/Scripts/01_Gameplay/Zombies/ZombieDamagePolicy.cs,ZombieDamagePolicy,,4
+Assets/Scripts/01_Gameplay/Zombies/ZombieMovementPolicy.cs,ZombieMovementPolicy,,2
 Assets/Scripts/01_Gameplay/Zombies/ZombieOutGround.cs,ZombieOutGround,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/Zombies/ZombiePlacementService.cs,ZombiePlacementService,,7
 Assets/Scripts/03_Multiplayer/lan/HostButton.cs,HostButton,MonoBehaviour,5
