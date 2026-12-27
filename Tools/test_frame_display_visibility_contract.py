@@ -34,7 +34,7 @@ class FrameDisplayVisibilityContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.adapter = source("Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs")
         cls.ui_manager = source("Assets/Scripts/00_Core/UIManager.cs")
-        cls.set_panel = source("Assets/Scripts/05_UI/SetPanel.cs")
+        cls.set_panel = source("Assets/Scripts/05_UI/SetPanel.cs") + source("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")
         cls.set_panel_view = source("Assets/Scripts/05_UI/ISetPanelView.cs")
         cls.set_panel_adapter = source("Assets/Scripts/05_UI/SetPanelViewAdapter.cs")
         cls.game_manager = (

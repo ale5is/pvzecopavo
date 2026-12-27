@@ -2832,3 +2832,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Nuevo `ZombieManagerLifecyclePartialMigration` valida declaraciones de fuente, identidad del MonoBehaviour y exactamente una declaracion compilada por metodo; registrado en `ProjectAuditRunner`. Se actualizo el consumidor SeedBank/IZombie y el inventario de partials.
 - Auditoria estatica: **956 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; una colision conocida `SwampStone.cs`. Grafo de nueve Managers: **505 edges**. Tests focalizados de lifecycle, death settlement, spatial queries, factory, network, registry, pooling, scene bindings y mapas PASS.
 - Unity sigue cerrado; compilacion C# y Play Mode siguen pendientes del cierre completo.
+
+## Continuacion de refactorizacion: SetPanel display settings partial — 26-12-2026
+
+- Se agruparon 18 metodos de display/performance y dos propiedades de solo lectura en `SetPanel.DisplaySettings.cs`: fullscreen, resolucion de monitor, escala de render mobile, frame rate, VSync y maximo rendimiento. Los campos serializados/estado siguen en `SetPanel.cs`; no se cambio el GUID del componente.
+- Los 18 cuerpos se compararon con HEAD previo y son identicos. Se conservaron las 31 llamadas persistentes de `GameplayUI.unity`, incluyendo `FullScreenButton`, `FrameDisplayBtn`, `VsyncBtn`, controles de FPS/resolucion y la aplicacion de defaults al iniciar.
+- Se actualizaron validadores Editor y pruebas de settings, mobile, performance, FPS y UI. `audit_static.py` ahora agrupa metodos de partials bajo el script principal MonoBehaviour al resolver UnityEvents; el reporte paso de 7 falsos negativos a **0 de 186** eventos persistentes sin metodo.
+- Auditoria estatica: **958 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 0 UnityEvent methods not found; una colision conocida `SwampStone.cs`. Suite completa pendiente de repeticion.
+- Suite Python completa posterior a esta extraccion: **1251/1251 PASS** (`-W error`, 69.85 s); `compileall Tools` y validador StatsRecorder PASS.
+- Unity sigue cerrado; compilacion C# y Play Mode quedan para el cierre total.

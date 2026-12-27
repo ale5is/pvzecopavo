@@ -34,7 +34,8 @@ public static class GameSettingsStoreMigration
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
         string source = File.ReadAllText(sourcePath);
-        string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
+        string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
+            File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs");
         string playerSettings = File.ReadAllText("ProjectSettings/ProjectSettings.asset");
         Require(source.Contains("GameSettingsStore.TryLoad("), "GameManager.LoadSetting no longer delegates settings loading.");
         Require(source.Contains("GameSettingsStore.Save("), "GameManager.SaveSetting no longer delegates settings persistence.");

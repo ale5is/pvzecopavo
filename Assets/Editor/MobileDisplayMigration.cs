@@ -12,7 +12,8 @@ public static class MobileDisplayMigration
         string canvasPolicySource = File.ReadAllText("Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs");
         string aspectCameraSource = File.ReadAllText("Assets/Scripts/00_Core/MobileAspectCamera.cs");
         string resolutionSource = File.ReadAllText("Assets/Scripts/00_Core/MobileDisplayResolution.cs");
-        string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
+        string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
+            File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs");
         string canvasPolicyGuid = ReadGuid("Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs.meta");
         string aspectCameraGuid = ReadGuid("Assets/Scripts/00_Core/MobileAspectCamera.cs.meta");
 

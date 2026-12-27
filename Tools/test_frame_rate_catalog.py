@@ -11,7 +11,10 @@ class FrameRateCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = (ROOT / "Assets/Scripts/00_Core/FrameRateCatalog.cs").read_text(encoding="utf-8")
-        cls.controller = (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+        cls.controller = (
+            (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+        )
         cls.editor = (ROOT / "Assets/Editor/SetPanelPresentationMigration.cs").read_text(encoding="utf-8")
 
     def test_persisted_frame_type_values_keep_original_fps(self):

@@ -81,7 +81,10 @@ SCENE_COMPONENT_TYPES = {
 class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.set_panel = (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+        cls.set_panel = (
+            (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+        )
         cls.contract = (ASSETS / "Scripts/05_UI/IMoreOptionPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/05_UI/MoreOptionPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.set_panel_view_adapter = (ASSETS / "Scripts/05_UI/SetPanelViewAdapter.cs").read_text(encoding="utf-8")

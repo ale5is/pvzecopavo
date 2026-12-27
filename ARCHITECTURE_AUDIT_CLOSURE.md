@@ -3380,6 +3380,15 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Auditoria: 953 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 490 edges entre los nueve Managers. Tests focalizados de query, catalogo, factory, registry y network PASS.
 - Unity Editor/Play Mode no se abrieron; se reservan para el cierre completo.
 
+## 171. Extraccion de display/performance settings de SetPanel (26-12-2026)
+
+- Dieciocho metodos y dos propiedades de resolucion se agruparon en `SetPanel.DisplaySettings.cs`, manteniendo la identidad del MonoBehaviour y el estado/campos existentes en el componente original.
+- Los cuerpos de los metodos son identicos al HEAD previo. Se preservaron las 31 llamadas persistentes de `GameplayUI.unity` y los flujos de fullscreen, resolucion, render scale mobile, frame rate, VSync y maximo rendimiento.
+- Los validadores Editor y pruebas de GameSettingsStore, MobileDisplay, FrameRateCatalog, DisplayResolutionOptionsCatalog, FPS y SetPanel se actualizaron para la clase parcial.
+- `audit_static.py` reconoce metodos en partials como miembros del componente principal: UnityEvent target resolution ahora reporta **0/186** metodos faltantes (antes 7 falsos negativos por el corte de archivos). Inventario: 958 scripts, 0 GUID duplicados/faltantes, 0 filas de catalogo faltantes/obsoletas.
+- Suite Python completa posterior a esta extraccion: **1251/1251 PASS** (`-W error`, 69.85 s); `compileall Tools` y validador StatsRecorder PASS.
+- Unity Editor/Play Mode siguen pendientes del cierre total.
+
 ## 169. Extraccion de orquestacion de spawn de ZombieManager (26-12-2026)
 
 - Diecinueve declaraciones de spawn se agruparon en `ZombieManager.Spawning.cs`, conservando el mismo MonoBehaviour y todas las firmas/overloads publicos, privados y callbacks de animacion.

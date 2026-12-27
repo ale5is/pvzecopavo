@@ -145,7 +145,8 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("MoreOption adapter binding " + binding.Name + " must be serialized and exposed as " + binding.Type.Name + ".");
             }
 
-            string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs").Replace("\r\n", "\n");
+            string setPanelSource = (File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")).Replace("\r\n", "\n");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs").Replace("\r\n", "\n");
             string gameManagerSource = (File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
                 File.ReadAllText("Assets/Scripts/00_Core/GameManager.Profile.cs")).Replace("\r\n", "\n");

@@ -14,7 +14,7 @@ class MobileDefaultsAndDisplayPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
-        cls.set_panel = read("Assets/Scripts/05_UI/SetPanel.cs")
+        cls.set_panel = read("Assets/Scripts/05_UI/SetPanel.cs") + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")
         cls.setting_save = read("Assets/Scripts/04_Save/Models/SettingSave.cs")
         cls.settings_store = read("Assets/Scripts/00_Core/GameSettingsStore.cs")
         cls.mobile_resolution = read("Assets/Scripts/00_Core/MobileDisplayResolution.cs")
@@ -38,7 +38,7 @@ class MobileDefaultsAndDisplayPolicyTests(unittest.TestCase):
 
     def test_60_fps_is_applied_even_without_a_settings_file(self):
         self.assertRegex(self.set_panel, r"public int FrameType\s*=\s*0\s*;")
-        start = self.set_panel.split("private void Start()", 1)[1].split("public void SyncFullScreenState()", 1)[0]
+        start = self.set_panel.split("private void Start()", 1)[1].split("private void PlayButtonSound()", 1)[0]
         self.assertIn("Application.targetFrameRate = SetFrameType(FrameType);", start)
         self.assertIn("QualitySettings.vSyncCount = isVsync ? 1 : 0;", start)
         frame_zero = re.search(r"case 0:\s*return new FrameRateOption\(0, 60, \"60\"\);", self.frame_rate_catalog)

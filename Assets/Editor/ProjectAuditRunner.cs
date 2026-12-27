@@ -216,6 +216,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.LevelSelectorPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ConfirmPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SetPanelPresentationMigration.ValidateCurrentProject();
+            SetPanelDisplaySettingsPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.FlagMeterPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BigTitlePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GoOtherMapPresentationMigration.ValidateCurrentProject();

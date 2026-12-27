@@ -10,7 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 class SetPanelPresentationMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.controller = (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+        cls.controller = (
+            (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+        )
         cls.contract = (ROOT / "Assets/Scripts/05_UI/ISetPanelView.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/SetPanelViewAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/SetPanelPresentationMigration.cs").read_text(encoding="utf-8")

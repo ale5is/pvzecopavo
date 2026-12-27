@@ -7,7 +7,10 @@ GAME_MANAGER = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encodi
 UI_MANAGER = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
 STORE = (ROOT / "Assets/Scripts/00_Core/GameSettingsStore.cs").read_text(encoding="utf-8")
 SETTINGS = (ROOT / "Assets/Scripts/04_Save/Models/SettingSave.cs").read_text(encoding="utf-8")
-SET_PANEL = (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+SET_PANEL = (
+    (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+    + (ROOT / "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+)
 RESOLUTION_OPTIONS = (ROOT / "Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs").read_text(encoding="utf-8")
 GAMEPLAY_UI = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
 PLAYER_SETTINGS = (ROOT / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8")

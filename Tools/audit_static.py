@@ -95,6 +95,28 @@ for p in cs_files:
         if re.search(r"anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie", value, re.I):
             call_rows.append([rel(p), "contract-string", value, text.count("\n", 0, m.start()) + 1, ""])
 
+# Unity serializes the MonoBehaviour script GUID of the primary source file,
+# while methods may live in sibling partial-class files. Attribute those
+# methods back to the component script so AnimationEvent/UnityEvent resolution
+# reflects the compiled type instead of an individual source-file boundary.
+for partial_path in cs_files:
+    partial_text = read(partial_path)
+    partial_types = re.findall(r"\bpartial\s+class\s+(\w+)", partial_text)
+    for type_name in partial_types:
+        type_pattern = re.compile(
+            r"(?m)^\s*(?:(?:public|internal|protected|private)\s+)?"
+            r"(?:(?:abstract|sealed|static|partial|new)\s+)*class\s+" +
+            re.escape(type_name) + r"\s*:"
+        )
+        owners = [
+            candidate for candidate in cs_files
+            if candidate != partial_path and type_pattern.search(read(candidate))
+        ]
+        if len(owners) == 1:
+            methods_by_script.setdefault(rel(owners[0]), set()).update(
+                methods_by_script.get(rel(partial_path), set())
+            )
+
 # Animation event names and curve inventory.
 anim_rows, anim_unresolved, anim_candidates = [], [], []
 anim_event_total = 0
@@ -549,6 +571,8 @@ def _responsibility_area(_path):
         return ("Core/zombie spawning orchestration", "Keep legacy spawn entry points, animation callbacks, pooled creation and network handoff on the same ZombieManager while leaving variant construction in ZombieFactory.")
     if _p == "00_Core/ZombieManager.Lifecycle.cs":
         return ("Core/zombie lifecycle and death events", "Keep level reset, game-over pause, death settlement and event callbacks on the same ZombieManager while preserving registry ownership and public lifecycle signatures.")
+    if _p == "05_UI/SetPanel.DisplaySettings.cs":
+        return ("UI/display settings partial", "Keep fullscreen, monitor resolution, mobile render-scale, frame-rate, VSync and maximum-performance callbacks on the original SetPanel controller while delegating policy to existing catalogs/services.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -665,6 +689,8 @@ for _r in script_rows:
         _tags.extend(["zombie-spawn", "partial-class", "factory-facade", "network-handoff"])
     if _path == "Assets/Scripts/00_Core/ZombieManager.Lifecycle.cs":
         _tags.extend(["zombie-lifecycle", "death-settlement", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs":
+        _tags.extend(["display-settings", "frame-rate", "mobile-render-scale", "performance-mode", "partial-class"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

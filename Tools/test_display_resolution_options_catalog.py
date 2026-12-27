@@ -13,7 +13,10 @@ class DisplayResolutionOptionsCatalogTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = (ASSETS / "Scripts/00_Core/DisplayResolutionOptionsCatalog.cs").read_text(encoding="utf-8")
         cls.mobile = (ASSETS / "Scripts/00_Core/MobileDisplayResolution.cs").read_text(encoding="utf-8")
-        cls.controller = (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+        cls.controller = (
+            (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+        )
         cls.editor = (ASSETS / "Editor/SetPanelPresentationMigration.cs").read_text(encoding="utf-8")
 
     def test_set_panel_delegates_option_building_lookup_and_navigation(self):
