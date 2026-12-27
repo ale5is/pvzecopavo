@@ -11,7 +11,9 @@ public static class LVManagerStartupPartialMigration
     {
         "StartGame", "StartGameRoutine", "TryFinalizeLevelStart", "WaitForBattleUI", "StartLv",
         "StartPendingLevelActions", "FailLevelStart", "LoadBattlePlayerList", "CalculatePvPCardNumbers",
-        "CalculateNormalCardNumbers", "CreateLoadLVBag", "PlayChooseCardBgAudio", "PLayChooseCard", "LoadFixedCard"
+        "CalculateNormalCardNumbers", "CreateLoadLVBag", "PlayChooseCardBgAudio", "PLayChooseCard", "LoadFixedCard",
+        "SetChoosers", "StartRunLv", "LVStartCameraAction", "LVStartCameraBackAction", "LVStartEFOver",
+        "AddLVStartActionListenr"
     };
 
     public static void ValidateCurrentProject()
@@ -34,16 +36,19 @@ public static class LVManagerStartupPartialMigration
                 "LVManager.Startup.cs must contain exactly one " + StartupMethods[i] + " declaration.");
         }
 
-        HashSet<string> compiledMethods = new HashSet<string>();
         MethodInfo[] methods = typeof(LVManager).GetMethods(
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        for (int i = 0; i < methods.Length; i++)
-            compiledMethods.Add(methods[i].Name);
         for (int i = 0; i < StartupMethods.Length; i++)
-            Require(compiledMethods.Contains(StartupMethods[i]),
-                "Compiled LVManager is missing startup method " + StartupMethods[i] + ".");
+        {
+            int found = 0;
+            for (int j = 0; j < methods.Length; j++)
+                if (methods[j].Name == StartupMethods[i])
+                    found++;
+            Require(found == 1,
+                "Compiled LVManager must expose exactly one startup method " + StartupMethods[i] + ".");
+        }
 
-        Debug.Log("[LVManagerStartupPartialMigration] PASS: 14 level-startup methods remain on the same compiled LVManager type.");
+        Debug.Log("[LVManagerStartupPartialMigration] PASS: 20 level-startup and transition methods remain on the same compiled LVManager type.");
     }
 
     private static void Require(bool condition, string message)

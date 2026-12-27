@@ -177,7 +177,11 @@ namespace Pavo.EditorAudit
 
             RequireOccurrences("Assets/Scripts/00_Core/PlantManager.cs", "SetParent(RuntimeObjectsRoot)", 0);
             RequireOccurrences("Assets/Scripts/00_Core/PlantFactory.cs", "SetParent(runtimeObjectsRoot)", 1);
-            RequireOccurrences("Assets/Scripts/00_Core/ZombieManager.cs", "SetParent(RuntimeObjectsRoot)", 9);
+            RequireOccurrencesAcrossFiles(new[]
+            {
+                "Assets/Scripts/00_Core/ZombieManager.cs",
+                "Assets/Scripts/00_Core/ZombieManager.Spawning.cs"
+            }, "SetParent(RuntimeObjectsRoot)", 9);
             RequireOccurrences("Assets/Scripts/00_Core/ZombieFactory.cs", "SetParent(runtimeObjectsRoot)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs", "SetParent(RuntimeObjectsRoot)", 3);
             foreach (string path in new[]
@@ -185,6 +189,7 @@ namespace Pavo.EditorAudit
                 "Assets/Scripts/00_Core/PlantManager.cs",
                 "Assets/Scripts/00_Core/PlantFactory.cs",
                 "Assets/Scripts/00_Core/ZombieManager.cs",
+                "Assets/Scripts/00_Core/ZombieManager.Spawning.cs",
                 "Assets/Scripts/00_Core/ZombieFactory.cs",
                 "Assets/Scripts/01_Gameplay/World/SkyManager.cs",
                 "Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs"
@@ -193,8 +198,8 @@ namespace Pavo.EditorAudit
                 if (File.ReadAllText(path).Contains("SetParent(base.transform)") || File.ReadAllText(path).Contains("SetParent(transform)"))
                     throw new InvalidOperationException(path + " still parents spawned objects to a manager component transform.");
             }
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/LVManager.cs", "runtimeRoot.childCount", 1);
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/LVManager.cs", "ClearRuntimeObjects();", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs", "runtimeRoot.childCount", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs", "ClearRuntimeObjects();", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs", "PoolManager.AttachToRuntimeRoot(base.gameObject)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "public GameObject GetRuntimeObj(GameObject prefab)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolRegistry.cs", "PoolSceneParenting.ParentToScene(instanceObject, activeParent)", 1);
@@ -377,6 +382,15 @@ namespace Pavo.EditorAudit
             int actual = Regex.Matches(File.ReadAllText(path), Regex.Escape(expected)).Count;
             if (actual != count)
                 throw new InvalidOperationException(path + " must contain exactly " + count + " occurrences of " + expected + "; found " + actual + ".");
+        }
+
+        private static void RequireOccurrencesAcrossFiles(string[] paths, string expected, int count)
+        {
+            int actual = 0;
+            for (int i = 0; i < paths.Length; i++)
+                actual += Regex.Matches(File.ReadAllText(paths[i]), Regex.Escape(expected)).Count;
+            if (actual != count)
+                throw new InvalidOperationException(string.Join(", ", paths) + " must contain exactly " + count + " total occurrences of " + expected + "; found " + actual + ".");
         }
     }
 }

@@ -8,19 +8,25 @@ public static class ZombieFactoryMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.cs"));
+        string spawningPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.Spawning.cs"));
         string factoryPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieFactory.cs"));
         string managerSource = File.ReadAllText(managerPath);
+        string spawningSource = File.ReadAllText(spawningPath);
+        string managerFacadeSource = managerSource + spawningSource;
         string factorySource = File.ReadAllText(factoryPath);
 
-        Require(managerSource.Contains("return ZombieFactory.Create("),
+        Require(managerSource.Contains("public partial class ZombieManager : MonoBehaviour") &&
+            spawningSource.Contains("public partial class ZombieManager"),
+            "ZombieManager must retain one MonoBehaviour identity across its partial source files.");
+        Require(spawningSource.Contains("return ZombieFactory.Create("),
             "ZombieManager.GetSummonZombie must remain a compatibility facade to ZombieFactory.");
-        Require(managerSource.Split(new[] { "ZombieFactory.CreateFromPrefab(PoolManager.Instance, prefab)" }, StringSplitOptions.None).Length - 1 == 2,
+        Require(spawningSource.Split(new[] { "ZombieFactory.CreateFromPrefab(PoolManager.Instance, prefab)" }, StringSplitOptions.None).Length - 1 == 2,
             "Both ZombieManager.CreateOneZombie overloads must share the prefab factory path.");
-        Require(managerSource.Contains("GameManager.Instance,") &&
-            managerSource.Contains("LVManager.Instance,") &&
-            managerSource.Contains("MapManager.Instance,") &&
-            managerSource.Contains("PoolManager.Instance,") &&
-            managerSource.Contains("RuntimeObjectsRoot,"),
+        Require(managerFacadeSource.Contains("GameManager.Instance,") &&
+            managerFacadeSource.Contains("LVManager.Instance,") &&
+            managerFacadeSource.Contains("MapManager.Instance,") &&
+            managerFacadeSource.Contains("PoolManager.Instance,") &&
+            managerFacadeSource.Contains("RuntimeObjectsRoot,"),
             "ZombieManager must pass the existing runtime dependencies and parent to ZombieFactory.");
         Require(factorySource.Contains("ZombieCatalog.GetPrefab(gameManager.GameConf, Type)") &&
             factorySource.Contains("ZombieCatalog.GetComponentType(Type)"),

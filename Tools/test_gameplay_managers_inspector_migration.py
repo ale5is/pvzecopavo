@@ -90,11 +90,16 @@ class GameplayManagersInspectorMigrationTests(unittest.TestCase):
         }
         for path, (marker, count) in expected.items():
             source = (ROOT / path).read_text(encoding="utf-8")
+            if path.endswith("ZombieManager.cs"):
+                source += (ROOT / "Assets/Scripts/00_Core/ZombieManager.Spawning.cs").read_text(encoding="utf-8")
             self.assertEqual(count, source.count(marker), path)
             self.assertNotIn("SetParent(base.transform)", source, path)
             self.assertNotIn("SetParent(transform)", source, path)
 
-        lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        lv_manager = (
+            (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs").read_text(encoding="utf-8")
+        )
         self.assertIn("Transform runtimeRoot = RuntimeObjectsRoot", lv_manager)
         self.assertIn("runtimeRoot.childCount", lv_manager)
         self.assertIn("runtimeRoot.GetChild(i)", lv_manager)

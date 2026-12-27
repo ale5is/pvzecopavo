@@ -8,14 +8,18 @@ public static class ZombieNetworkAdapterMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.cs"));
+        string spawningPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.Spawning.cs"));
         string adapterPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieNetworkAdapter.cs"));
         string managerSource = File.ReadAllText(managerPath);
+        string spawningSource = File.ReadAllText(spawningPath);
         string adapterSource = File.ReadAllText(adapterPath);
 
-        Require(managerSource.Contains("ZombieNetworkAdapter.SendSpawn("),
+        Require(managerSource.Contains("public partial class ZombieManager : MonoBehaviour") &&
+            spawningSource.Contains("public partial class ZombieManager") &&
+            spawningSource.Contains("ZombieNetworkAdapter.SendSpawn("),
             "ZombieManager.ServerSendZombie must remain a compatibility facade to ZombieNetworkAdapter.");
-        Require(managerSource.Contains("GameManager.Instance,") && managerSource.Contains("LV.Instance,") &&
-            managerSource.Contains("PvPSelector.Instance,") && managerSource.Contains("OnlineNetworkServer.Instance,"),
+        Require(spawningSource.Contains("GameManager.Instance,") && spawningSource.Contains("LV.Instance,") &&
+            spawningSource.Contains("PvPSelector.Instance,") && spawningSource.Contains("OnlineNetworkServer.Instance,"),
             "ZombieManager must pass the current network/game context into ZombieNetworkAdapter.");
         Require(!adapterSource.Contains("GameManager.Instance") && !adapterSource.Contains("LV.Instance") &&
             !adapterSource.Contains("PvPSelector.Instance") && !adapterSource.Contains("OnlineNetworkServer.Instance"),

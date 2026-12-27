@@ -10,6 +10,8 @@ METHODS = (
     "StartGame", "StartGameRoutine", "TryFinalizeLevelStart", "WaitForBattleUI", "StartLv",
     "StartPendingLevelActions", "FailLevelStart", "LoadBattlePlayerList", "CalculatePvPCardNumbers",
     "CalculateNormalCardNumbers", "CreateLoadLVBag", "PlayChooseCardBgAudio", "PLayChooseCard", "LoadFixedCard",
+    "SetChoosers", "StartRunLv", "LVStartCameraAction", "LVStartCameraBackAction", "LVStartEFOver",
+    "AddLVStartActionListenr",
 )
 
 

@@ -18,7 +18,7 @@ MANAGER_SCRIPTS = {
 }
 # These manager types were split into named partial files. Include their
 # method-level dependencies while excluding the LV content-definition files.
-MANAGER_PARTIAL_TYPES = {"LVManager", "SkyManager"}
+MANAGER_PARTIAL_TYPES = {"LVManager", "SkyManager", "ZombieManager"}
 FIELDS = [
     "source_scene", "source_root", "source_gameobject_path", "source_gameobject_file_id",
     "source_component_type", "source_component_file_id", "source_component_local_file_id",

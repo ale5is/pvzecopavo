@@ -19,6 +19,7 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         cls.level = (
             (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
             + (ASSETS / "Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.Lifecycle.cs").read_text(encoding="utf-8")
         )
         cls.feedback = (ASSETS / "Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")

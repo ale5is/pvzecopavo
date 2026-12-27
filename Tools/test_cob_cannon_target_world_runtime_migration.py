@@ -68,7 +68,7 @@ class CobCannonTargetWorldRuntimeMigrationTests(unittest.TestCase):
             "Assets/Scripts/01_Gameplay/Plants/Hepatica.cs": "CobCannonTarget.Instance.StartAim",
             "Assets/Scripts/05_UI/Glove.cs": "CobCannonTarget.Instance.StopAim",
             "Assets/Scripts/05_UI/Shovel.cs": "CobCannonTarget.Instance.StopAim",
-            "Assets/Scripts/01_Gameplay/World/LVManager.cs": "CobCannonTarget.Instance.StopAim",
+            "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs": "CobCannonTarget.Instance.StopAim",
         }
         for path, call in callers.items():
             self.assertIn(call, (ROOT / path).read_text(encoding="utf-8"), path)

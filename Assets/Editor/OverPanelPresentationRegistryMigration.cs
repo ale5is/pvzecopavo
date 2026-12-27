@@ -79,7 +79,8 @@ namespace Pavo.EditorAudit
             string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string panelSource = File.ReadAllText("Assets/Scripts/05_UI/OverPanel.cs");
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
-                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs");
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IOverPanelPresentation>()") ||
                 !managerSource.Contains("ResolveOverPanelPresentation();") ||

@@ -543,6 +543,12 @@ def _responsibility_area(_path):
         return ("Core/plant catalog", "Own plant type eligibility, random-pool exclusions, GameConf prefab mappings and display names while PlantManager retains pooling and level lifecycle.")
     if _p == "00_Core/ZombieCatalog.cs":
         return ("Core/zombie catalog", "Own zombie weights, names, prefab/component mappings and eligibility pools while ZombieManager retains spawning, pooling and runtime lifecycle.")
+    if _p == "00_Core/ZombieManager.SpatialQueries.cs":
+        return ("Core/zombie spatial-query facade", "Keep the legacy public ZombieManager query overloads together while delegating all predicates and distance calculations to ZombieSpatialQueryService.")
+    if _p == "00_Core/ZombieManager.Spawning.cs":
+        return ("Core/zombie spawning orchestration", "Keep legacy spawn entry points, animation callbacks, pooled creation and network handoff on the same ZombieManager while leaving variant construction in ZombieFactory.")
+    if _p == "00_Core/ZombieManager.Lifecycle.cs":
+        return ("Core/zombie lifecycle and death events", "Keep level reset, game-over pause, death settlement and event callbacks on the same ZombieManager while preserving registry ownership and public lifecycle signatures.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -653,6 +659,12 @@ for _r in script_rows:
         _tags.extend(["plant-catalog", "plant-prefab-map", "plant-type-eligibility"])
     if _path == "Assets/Scripts/00_Core/ZombieCatalog.cs":
         _tags.extend(["zombie-catalog", "zombie-prefab-map", "zombie-weight-map"])
+    if _path == "Assets/Scripts/00_Core/ZombieManager.SpatialQueries.cs":
+        _tags.extend(["zombie-spatial-query", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/00_Core/ZombieManager.Spawning.cs":
+        _tags.extend(["zombie-spawn", "partial-class", "factory-facade", "network-handoff"])
+    if _path == "Assets/Scripts/00_Core/ZombieManager.Lifecycle.cs":
+        _tags.extend(["zombie-lifecycle", "death-settlement", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

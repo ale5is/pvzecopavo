@@ -299,367 +299,41 @@ public partial class LVManager : MonoBehaviour
 
 
 
-    public void QuitBattleGame(
-        bool StartScenceAnim = true)
-    {
-        if (GameManager.Instance != null && GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null)
-        {
-            OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag { LoadType = 2 }
-            );
-        }
-
-        ResetScence();
-
-        if (LevelSelector.Instance != null)
-            LevelSelector.Instance.LoadLastLv();
-        if (PvPSelector.Instance != null)
-            PvPSelector.Instance.ResetPvPInfo();
-        if (CreatePanel.Instance != null)
-            CreatePanel.Instance.LvRest();
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayBgAudio(BgmType.Nor);
-        if (CameraControl.Instance != null)
-            CameraControl.Instance.SetPosition(Vector2.down * 30f);
-        if (StartSceneManager.Instance != null)
-            StartSceneManager.Instance.LoadStartScence(StartScenceAnim);
-    }
-
-    public void ReStartGame()
-    {
-        StatsRecorder.AddStatsNum(StatsEnum.ReStartNum);
-
-        if (GameManager.Instance != null && GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null)
-        {
-            OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag { LoadType = 1 }
-            );
-        }
-
-        ResetScence();
-        if (LevelSelector.Instance != null)
-            LevelSelector.Instance.StartCurrGame();
-    }
-
-    private void StopLevelCoroutines()
-    {
-        // Stop every coroutine owned by LVManager, including delayed WaitTimeDo
-        // callbacks that are not stored in one of the named coroutine fields.
-        // Otherwise an old setup/wave callback can fire after a restart and
-        // observe the new levelReady state as if it belonged to the old level.
-        StopAllCoroutines();
-
-        StartGameCoroutine = null;
-        StartSubLevelCoroutine = null;
-        RestSpawnCoroutine = null;
-        AutoNextWaveCoroutine = null;
-
-        isWaitSpawn = false;
-        waitingGoNextWave = false;
-        CanHandNextWave = false;
-    }
-
-    private void ResetScence()
-    {
-        ResetLv();
-
-        PassTime = 0;
-        CurrSubLv = 0;
-
-        levelReady = false;
-        levelStarting = false;
-        startLvSucceeded = false;
-
-        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
-        if (globalLightContext != null && globalLightContext.HasLight)
-            globalLightContext.Intensity = 1f;
-
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ChangeMapReset();
-        if (seedBankContext != null)
-            seedBankContext.IsCardClickEnabled = true;
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.StopLVStartEF();
-            UIManager.Instance.OverPanelPresentation?.Hide();
-            if (UIManager.Instance.LogPanel != null)
-                UIManager.Instance.LogPanel.Close();
-            UIManager.Instance.SetBattleRootActive(false);
-            UIManager.Instance.SetLastStandButtonActive(false);
-        }
-
-        if (PlantManager.Instance != null)
-            PlantManager.Instance.LvReset();
-        if (ZombieManager.Instance != null)
-            ZombieManager.Instance.LvReset();
-        if (SkyManager.Instance != null)
-            SkyManager.Instance.ResetAll();
-        if (MapManager.Instance != null)
-            MapManager.Instance.ResetScence();
-
-        if (PoolManager.Instance != null)
-            PoolManager.Instance.ClearPool();
-
-        if (Timetable.Instance != null)
-            Timetable.Instance.LvReset();
-        if (EffectPanel.Instance != null)
-            EffectPanel.Instance.LvReset();
-
-        ClearRuntimeObjects();
-
-        StopLevelCoroutines();
-
-        if (GameManager.Instance != null)
-            GameManager.Instance.SaveSAInfo();
-
-        if (LvItemManager.Instance != null)
-            LvItemManager.Instance.LvReset();
-        if (BigTitle.Instance != null)
-            BigTitle.Instance.LvReset();
-    }
-
-    private void ClearRuntimeObjects()
-    {
-        Transform runtimeRoot = RuntimeObjectsRoot;
-        for (int i = runtimeRoot.childCount - 1; i >= 0; i--)
-        {
-            Transform child = runtimeRoot.GetChild(i);
-            if (child != null)
-                Destroy(child.gameObject);
-        }
-    }
-
-    private void ResetLv()
-    {
-        currLVWave = 0;
-        BIGwaveNum = 0;
-        AllWeight = 0;
-        IsRestTime = false;
-        isBigWave = false;
-        LastStandNoCd = false;
-        LvStartAction = null;
-        runStartRequested = false;
-        CurrLVState = LVState.Start;
-
-        if (PlayerManager.Instance != null)
-            PlayerManager.Instance.ClearMoney();
-        if (CobCannonTarget.Instance != null)
-            CobCannonTarget.Instance.StopAim();
-        if (Shovel.Instance != null)
-            Shovel.Instance.CancelShovel();
-
-        if (seedBankContext != null)
-        {
-            seedBankContext.ClearCardSlot();
-            seedBankContext.StartMoveBack(false);
-        }
-
-        SetChoosers(
-            false,
-            false
-        );
-
-        if (NextWaveBtn.Instance != null)
-            NextWaveBtn.Instance.CloseBtn();
-        if (SkipRestBtn.Instance != null)
-            SkipRestBtn.Instance.CloseBtn();
-        if (AcvmentManager.Instance != null)
-            AcvmentManager.Instance.LVResetThis();
-        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
-            UIManager.Instance.SetPanel.LvReset();
-        if (SkyManager.Instance != null)
-            SkyManager.Instance.StopTime();
-        if (PlayerManager.Instance != null)
-            PlayerManager.Instance.LvReset();
-    }
-
-    private void SetChoosers(
-        bool seedChooser,
-        bool zombieChooser,
-        bool start = false)
-    {
-        if (SeedChooser.Instance != null)
-        {
-            SeedChooser.Instance.StopAllCoroutines();
-            SeedChooser.Instance.ResetThis();
-
-            SeedChooser.Instance.gameObject.SetActive(
-                seedChooser
-            );
-
-            if (seedChooser && start)
-                SeedChooser.Instance.StartMove();
-        }
-
-        if (ZombieChooser.Instance != null)
-        {
-            ZombieChooser.Instance.StopAllCoroutines();
-            ZombieChooser.Instance.ResetThis();
-
-            ZombieChooser.Instance.gameObject.SetActive(
-                zombieChooser
-            );
-
-            if (zombieChooser && start)
-                ZombieChooser.Instance.StartMove();
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-    public void StartRunLv()
-    {
-        if (runStartRequested || GameIsStart || levelStarting)
-            return;
-
-        if (seedBankContext == null || LV.Instance == null)
-        {
-            Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
-            return;
-        }
-
-        if (LV.Instance.CurrLVType != LVType.PvP &&
-            CameraControl.Instance == null)
-        {
-            Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
-            return;
-        }
-
-        // The host and clients can receive repeated start clicks/messages.
-        // Only one delayed camera/start transition may be scheduled per level.
-        runStartRequested = true;
-        seedBankContext.IsCardClickEnabled = false;
-
-        if (LV.Instance.CurrLVType == LVType.PvP)
-        {
-            StartCoroutine(
-                WaitTimeDo(
-                    LVStartCameraBackAction,
-                    1f
-                )
-            );
-        }
-        else
-        {
-            CameraControl.Instance.MoveBackForLVStart(
-                LVStartCameraBackAction
-            );
-        }
-    }
-
-    public void LVStartCameraAction()
-    {
-        if (seedBankContext == null || LV.Instance == null)
-        {
-            Debug.LogError("LVManager: no se puede mostrar el banco inicial; falta SeedBank o LV.");
-            return;
-        }
-
-        seedBankContext.StartMove(
-            LV.Instance.CurrSeedBankType
-        );
-
-        SeedBankType type =
-            LV.Instance.CurrSeedBankType;
-
-        bool useSeedChooser =
-            type == SeedBankType.SunBank ||
-            type == SeedBankType.SunAndMoonBank;
-
-        bool useZombieChooser =
-            type == SeedBankType.MoonBank ||
-            type == SeedBankType.SunAndMoonBank;
-
-        SetChoosers(
-            useSeedChooser,
-            useZombieChooser,
-            true
-        );
-
-        LoadFixedCard(
-            LV.Instance.FixedCard
-        );
-    }
-
-
-
-    public void LVStartCameraBackAction()
-    {
-        if (LV.Instance == null)
-            return;
-
-        if (LV.Instance.CurrLVType == LVType.Normal &&
-            ZombieManager.Instance != null)
-            ZombieManager.Instance.ClearAllZombie();
-
-        if (
-            LV.Instance.LvSpStates != null &&
-            LV.Instance.LvSpStates.Contains(
-                LVSpState.LastStand
-            )
-        )
-        {
-            LVStartEFOver();
-        }
-        else if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowLVStartEF();
-        }
-    }
-
-    public void LVStartEFOver()
-    {
-        if (LV.Instance == null ||
-            seedBankContext == null)
-            return;
-
-        startRunLV();
-
-        seedBankContext.IsCardClickEnabled = true;
-        CurrLVState = LVState.Fighting;
-
-        if (AudioManager.Instance != null)
-        {
-            if (
-                LV.Instance.CurrLVType == LVType.IZombie ||
-                LV.Instance.CurrLVType == LVType.VaseBreaker
-            )
-            {
-                AudioManager.Instance.PlayBgAudio(BgmType.Cerebrawl);
-            }
-            else if (SkyManager.Instance != null && SkyManager.Instance.GetIsDay())
-            {
-                AudioManager.Instance.PlayBgAudio(LV.Instance.DayBgm);
-            }
-            else
-            {
-                AudioManager.Instance.PlayBgAudio(LV.Instance.NightBgm);
-            }
-        }
-
-        LV.Instance.StartAction?.Invoke();
-        LvStartAction?.Invoke();
-    }
-
-    public void AddLVStartActionListenr(
-        UnityAction action)
-    {
-        LvStartAction =
-            (UnityAction)Delegate.Combine(
-                LvStartAction,
-                action
-            );
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

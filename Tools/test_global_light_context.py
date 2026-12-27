@@ -58,13 +58,17 @@ class GlobalLightContextTests(unittest.TestCase):
         self.assertEqual(7, self.sky_manager.count("GlobalLightContextRegistry.Current?."))
 
     def test_game_manager_level_manager_and_settings_panel_use_the_registry(self):
-        for path in (
-            "Assets/Scripts/01_Gameplay/World/LVManager.cs",
-            "Assets/Scripts/05_UI/SetPanel.cs",
+        lv_manager = (
+            read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs")
+        )
+        for path, source in (
+            ("LVManager partial type", lv_manager),
+            ("SetPanel", read("Assets/Scripts/05_UI/SetPanel.cs")),
         ):
-            source = read(path)
             self.assertNotIn("GobalLight.Instance", source)
-            self.assertIn("GlobalLightContextRegistry.Current", source)
+            self.assertIn("GlobalLightContextRegistry.Current", source, path)
         game_manager = (
             read("Assets/Scripts/00_Core/GameManager.cs")
             + read("Assets/Scripts/00_Core/GameManager.Profile.cs")

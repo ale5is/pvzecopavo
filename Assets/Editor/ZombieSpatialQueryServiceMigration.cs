@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 public static class ZombieSpatialQueryServiceMigration
@@ -9,9 +11,16 @@ public static class ZombieSpatialQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.cs"));
+        string managerSpatialPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.SpatialQueries.cs"));
         string servicePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieSpatialQueryService.cs"));
         string managerSource = File.ReadAllText(managerPath);
+        string managerSpatialSource = File.ReadAllText(managerSpatialPath);
         string serviceSource = File.ReadAllText(servicePath);
+        string managerFacadeSource = managerSource + managerSpatialSource;
+
+        Require(managerSource.Contains("public partial class ZombieManager : MonoBehaviour") &&
+            managerSpatialSource.Contains("public partial class ZombieManager"),
+            "ZombieManager must retain one MonoBehaviour identity across its partial source files.");
 
         string[] facadeCalls =
         {
@@ -24,7 +33,21 @@ public static class ZombieSpatialQueryServiceMigration
             "ZombieSpatialQueryService.GetAllZombies("
         };
         for (int i = 0; i < facadeCalls.Length; i++)
-            Require(managerSource.Contains(facadeCalls[i]), "ZombieManager is missing spatial-query facade: " + facadeCalls[i]);
+            Require(managerFacadeSource.Contains(facadeCalls[i]), "ZombieManager is missing spatial-query facade: " + facadeCalls[i]);
+
+        string[] partialMethods =
+        {
+            "GetLastZombieByLine", "GetZombieByLineMinDistance", "GetZombieByLineMinDisCanNoCollGet",
+            "GetZombieByLineMinDisNoDir", "GetZombiesByLine", "GetZombies", "GetAllZombies"
+        };
+        for (int i = 0; i < partialMethods.Length; i++)
+        {
+            int expectedDeclarations = partialMethods[i] == "GetZombiesByLine" ? 3 : 1;
+            int declarations = Regex.Matches(managerSpatialSource,
+                @"(?m)^\s*public\s+[^\n]*\b" + Regex.Escape(partialMethods[i]) + @"\s*\(").Count;
+            Require(declarations == expectedDeclarations,
+                "ZombieManager.SpatialQueries.cs must contain " + expectedDeclarations + " " + partialMethods[i] + " declarations.");
+        }
 
         Require(managerSource.Contains("private List<ZombieBase> zombies = new List<ZombieBase>();") &&
             managerSource.Contains("private List<ZombieBase> hypnoZombies = new List<ZombieBase>();"),
@@ -36,6 +59,10 @@ public static class ZombieSpatialQueryServiceMigration
             typeof(ZombieManager).GetMethod("GetZombieByLineMinDistance") != null &&
             typeof(ZombieManager).GetMethod("GetZombieByLineMinDisNoDir") != null,
             "ZombieManager public spatial-query API changed during extraction.");
+        MethodInfo[] compiledMethods = typeof(ZombieManager).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        Require(compiledMethods.Count(method => method.Name == "GetZombiesByLine") == 3 &&
+            compiledMethods.Count(method => method.Name == "GetAllZombies") == 2,
+            "ZombieManager compiled spatial-query overloads changed during extraction.");
 
         List<ZombieBase> zombies = new List<ZombieBase>();
         List<ZombieBase> hypnoZombies = new List<ZombieBase>();

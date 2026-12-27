@@ -10,7 +10,10 @@ ASSETS = ROOT / "Assets"
 class ZombieNetworkAdapterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ASSETS / "Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/ZombieManager.Spawning.cs").read_text(encoding="utf-8")
+        )
         cls.adapter = (ASSETS / "Scripts/00_Core/ZombieNetworkAdapter.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/ZombieNetworkAdapterMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

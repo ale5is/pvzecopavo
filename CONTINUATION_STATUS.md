@@ -2791,3 +2791,44 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Pruebas focalizadas: 59/59 PASS; suite Python completa **1243/1243 PASS** (`-W error`, 66.41 s), `compileall Tools` y validador StatsRecorder PASS. El indice actualizado registra 950 scripts, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas, una colision conocida `SwampStone.cs` y 474 edges de dependencias entre Managers.
 - Unity C# compile sigue bloqueado por 26.7 GB libres y falta del secreto `UNITY_LICENSE`; no se abrio Unity GUI.
 - Unity C# batch sigue bloqueado localmente por 26.8 GB libres (minimo 30 GB); GitHub Unity Editor job sigue omitido por falta de `UNITY_LICENSE`. No se abrio Unity GUI.
+
+## Continuacion de refactorizacion: LVManager lifecycle partial — 26-12-2026
+
+- Se separaron seis metodos de salida/reinicio/reset (`QuitBattleGame`, `ReStartGame`, `StopLevelCoroutines`, `ResetScence`, `ClearRuntimeObjects`, `ResetLv`) a `LVManager.Lifecycle.cs`. Se conserva el mismo `LVManager : MonoBehaviour`, estado privado, referencias serializadas y orden de limpieza/transiciones.
+- Comparacion contra HEAD previo: **6/6 cuerpos identicos**; los otros 16 metodos permanecen en `LVManager.cs` sin cambios. No se agrego ni removio ningun componente de escena/prefab.
+- Se actualizaron los consumidores de auditoria, el validador Editor compilado, las pruebas de global light, SeedBank, jerarquia RuntimeObjects y CobCannonTarget, ademas del catalogo e indice de scripts.
+- Auditoria estatica regenerada en esta etapa: 952 scripts, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; una colision conocida `SwampStone.cs`. Grafo de los nueve Managers tras lifecycle: **501 edges**. Tests focalizados de partial, consumidores, mapa y grafo: PASS.
+- Unity Editor/Play Mode sigue sin abrirse; compilacion C# pendiente por espacio bajo el umbral de 30 GB y ausencia del secreto `UNITY_LICENSE` en CI.
+
+## Continuacion de refactorizacion: LVManager startup transition partial — 26-12-2026
+
+- Se integraron seis callbacks/helpers de entrada de partida (`SetChoosers`, `StartRunLv`, `LVStartCameraAction`, `LVStartCameraBackAction`, `LVStartEFOver`, `AddLVStartActionListenr`) en `LVManager.Startup.cs`, junto a los 14 metodos de preparacion de nivel ya extraidos.
+- Los seis cuerpos son identicos al HEAD previo; las firmas publicas y llamadas desde StartButton, SeedChooser, LVStartEF, PlantCard/UIPlantCard y callbacks de animacion permanecen intactas. `SetChoosers` sigue disponible para `LVManager.Lifecycle.cs` por ser el mismo tipo parcial.
+- `LVManagerStartupPartialMigration` ahora valida las 20 declaraciones en fuente y exactamente una declaracion compilada por nombre. Se actualizaron validadores Editor de OverPanel/LogPanel/BattleEntry y pruebas consumidoras.
+- Auditoria regenerada: 952 scripts, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; el grafo de nueve Managers queda en **488 edges**. Pruebas focalizadas de startup, UI, camara, distribucion de cartas, lifecycle, paneles, luz global y SeedBank PASS.
+- Suite Python completa posterior a los cambios: **1245/1245 PASS** (`-W error`, 69.5 s); `compileall Tools` y validador StatsRecorder PASS.
+- Unity no se abrio. La compilacion C# y Play Mode quedan para el cierre de toda la refactorizacion, sujetos a espacio libre minimo de 30 GB y licencia Unity disponible.
+
+## Continuacion de refactorizacion: ZombieManager spatial-query partial — 26-12-2026
+
+- Se movieron nueve declaraciones de consulta espacial a `ZombieManager.SpatialQueries.cs`: `GetLastZombieByLine`, `GetZombieByLineMinDistance`, `GetZombieByLineMinDisCanNoCollGet`, `GetZombieByLineMinDisNoDir`, tres overloads de `GetZombiesByLine`, `GetZombies` y `GetAllZombies(Vector2, ...)`. Se mantiene `ZombieManager : MonoBehaviour` como una unica clase parcial y las colecciones siguen siendo propiedad del manager.
+- Los nueve cuerpos se compararon con HEAD previo y permanecen identicos. Se conservan firmas/overloads publicos, `MapManager.Instance` como resolvedor de mapa y la delegacion a `ZombieSpatialQueryService`.
+- Se extendio el validador Editor para revisar declaraciones de la parte, API compilada y cantidades exactas de overloads; el test Python inspecciona la misma separacion. Se actualizo el agregador de dependencias para incluir partials de `ZombieManager`.
+- Auditoria estatica: **953 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; una colision conocida `SwampStone.cs`. El grafo de los nueve Managers registra **490 edges**. Tests focalizados de query, catalogo, factory, registry, network, mapa y grafo PASS.
+- Unity permanece cerrado; compilacion C# y Play Mode siguen reservadas para el final de la refactorizacion.
+
+## Continuacion de refactorizacion: ZombieManager spawning partial — 26-12-2026
+
+- Se agruparon 19 declaraciones de spawn/orquestacion en `ZombieManager.Spawning.cs`: `ShowZombie`, overloads de `SummonZombie`, `MapSPZombie`, `OutGround`, ambos `OutBungiSky`, `ServerSendZombie`, actualizaciones de spawn aleatorio, tres `UpdateZombie`, ambos `CreateOneZombie`, `GetNewZombie`, overloads `GetSummonZombie` y `GetPosByGridVertical`.
+- Los 19 cuerpos se compararon con HEAD previo y son identicos. Se conserva el mismo componente, campos serializados, IDs de red, orden de inicializacion, transform parenting, reglas de agua/PvP y callbacks de animacion. El stub `SummonZombie(int, Grid)` tambien sigue existiendo como API publica en el archivo principal.
+- Se actualizaron `ZombieFactoryMigration`, `ZombieNetworkAdapterMigration`, el conteo de parenting del auditor y pruebas de pooling/factory/network; el grafo de dependencias agrupa los dos partials bajo ZombieManager.
+- Auditoria estatica: **954 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; una colision conocida `SwampStone.cs`. Grafo de nueve Managers: **502 edges**. Pruebas focalizadas de spawn, factory, network, registry, spatial queries, pooling, auditoria de Managers y reportes PASS.
+- Unity sigue cerrado; la compilacion C# y Play Mode se mantienen para el cierre total.
+
+## Continuacion de refactorizacion: ZombieManager lifecycle partial — 26-12-2026
+
+- Se separaron 12 metodos de lifecycle/death-events en `ZombieManager.Lifecycle.cs`: reset de velocidad, pausa de derrota, limpieza/reinicio, daño global/por mapa, inicio idle, settlement al morir, suscripciones de evento y coroutine de gritos.
+- Los 12 cuerpos se compararon con HEAD previo y son identicos. `Awake`, `Start`, `OnDestroy`, colecciones activas/hipnotizadas, `AddZombie`/`RemoveZombie`/`ZombieHypno` y facades de catalogo siguen en el archivo principal.
+- Nuevo `ZombieManagerLifecyclePartialMigration` valida declaraciones de fuente, identidad del MonoBehaviour y exactamente una declaracion compilada por metodo; registrado en `ProjectAuditRunner`. Se actualizo el consumidor SeedBank/IZombie y el inventario de partials.
+- Auditoria estatica: **956 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; una colision conocida `SwampStone.cs`. Grafo de nueve Managers: **505 edges**. Tests focalizados de lifecycle, death settlement, spatial queries, factory, network, registry, pooling, scene bindings y mapas PASS.
+- Unity sigue cerrado; compilacion C# y Play Mode siguen pendientes del cierre completo.

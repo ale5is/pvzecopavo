@@ -20,6 +20,7 @@ class MapSeriesSelectionContextTests(unittest.TestCase):
         cls.lv_manager = (
             (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs").read_text(encoding="utf-8")
         )
         cls.booty = (ROOT / "Assets/Scripts/00_Core/Booty.cs").read_text(encoding="utf-8")
 

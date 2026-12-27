@@ -35,6 +35,7 @@ class NaturalDefeatMowerContractTests(unittest.TestCase):
         cls.level = (
             read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
             + read("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs")
         )
         cls.over_panel = read("Assets/Scripts/05_UI/OverPanel.cs")
 

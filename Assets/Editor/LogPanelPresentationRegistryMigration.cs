@@ -83,7 +83,8 @@ namespace Pavo.EditorAudit
             string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string logPanelSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanel.cs");
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
-                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs");
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs");
             string feedbackSource = File.ReadAllText("Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs");
             if (!uiManagerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||

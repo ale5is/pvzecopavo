@@ -171,6 +171,7 @@ public static class ProjectAuditRunner
             ZombieRegistryServiceMigration.ValidateCurrentProject();
             ZombieFactoryMigration.ValidateCurrentProject();
             ZombieNetworkAdapterMigration.ValidateCurrentProject();
+            ZombieManagerLifecyclePartialMigration.ValidateCurrentProject();
             ZombieMovementPolicyMigration.ValidateCurrentProject();
             ZombieDamagePolicyMigration.ValidateCurrentProject();
             LVLevelPartialMigration.ValidateCurrentProject();
@@ -183,6 +184,7 @@ public static class ProjectAuditRunner
             GameManagerProgressPartialMigration.ValidateCurrentProject();
             GameManagerProfilePartialMigration.ValidateCurrentProject();
             LVManagerGameOverPartialMigration.ValidateCurrentProject();
+            LVManagerLifecyclePartialMigration.ValidateCurrentProject();
             PlantBaseStatusEffectsPartialMigration.ValidateCurrentProject();
             PlantBasePresentationPartialMigration.ValidateCurrentProject();
             PlantBasePlacementPartialMigration.ValidateCurrentProject();

@@ -11,7 +11,10 @@ ASSETS = ROOT / "Assets"
 class ZombieFactoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ASSETS / "Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/ZombieManager.Spawning.cs").read_text(encoding="utf-8")
+        )
         cls.factory = (ASSETS / "Scripts/00_Core/ZombieFactory.cs").read_text(encoding="utf-8")
         cls.catalog = (ASSETS / "Scripts/00_Core/ZombieCatalog.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/ZombieFactoryMigration.cs").read_text(encoding="utf-8")

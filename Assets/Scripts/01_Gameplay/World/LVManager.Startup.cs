@@ -985,4 +985,179 @@ private IEnumerator WaitForBattleUI()
             (FlagMeter.Instance != null)
         );
     }
+
+    // UI and animation callbacks that complete the level-start transition.
+public void LVStartEFOver()
+{
+    if (LV.Instance == null ||
+        seedBankContext == null)
+        return;
+
+    startRunLV();
+
+    seedBankContext.IsCardClickEnabled = true;
+    CurrLVState = LVState.Fighting;
+
+    if (AudioManager.Instance != null)
+    {
+        if (
+            LV.Instance.CurrLVType == LVType.IZombie ||
+            LV.Instance.CurrLVType == LVType.VaseBreaker
+        )
+        {
+            AudioManager.Instance.PlayBgAudio(BgmType.Cerebrawl);
+        }
+        else if (SkyManager.Instance != null && SkyManager.Instance.GetIsDay())
+        {
+            AudioManager.Instance.PlayBgAudio(LV.Instance.DayBgm);
+        }
+        else
+        {
+            AudioManager.Instance.PlayBgAudio(LV.Instance.NightBgm);
+        }
+    }
+
+    LV.Instance.StartAction?.Invoke();
+    LvStartAction?.Invoke();
+}
+
+public void LVStartCameraAction()
+{
+    if (seedBankContext == null || LV.Instance == null)
+    {
+        Debug.LogError("LVManager: no se puede mostrar el banco inicial; falta SeedBank o LV.");
+        return;
+    }
+
+    seedBankContext.StartMove(
+        LV.Instance.CurrSeedBankType
+    );
+
+    SeedBankType type =
+        LV.Instance.CurrSeedBankType;
+
+    bool useSeedChooser =
+        type == SeedBankType.SunBank ||
+        type == SeedBankType.SunAndMoonBank;
+
+    bool useZombieChooser =
+        type == SeedBankType.MoonBank ||
+        type == SeedBankType.SunAndMoonBank;
+
+    SetChoosers(
+        useSeedChooser,
+        useZombieChooser,
+        true
+    );
+
+    LoadFixedCard(
+        LV.Instance.FixedCard
+    );
+}
+
+public void StartRunLv()
+{
+    if (runStartRequested || GameIsStart || levelStarting)
+        return;
+
+    if (seedBankContext == null || LV.Instance == null)
+    {
+        Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
+        return;
+    }
+
+    if (LV.Instance.CurrLVType != LVType.PvP &&
+        CameraControl.Instance == null)
+    {
+        Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
+        return;
+    }
+
+    // The host and clients can receive repeated start clicks/messages.
+    // Only one delayed camera/start transition may be scheduled per level.
+    runStartRequested = true;
+    seedBankContext.IsCardClickEnabled = false;
+
+    if (LV.Instance.CurrLVType == LVType.PvP)
+    {
+        StartCoroutine(
+            WaitTimeDo(
+                LVStartCameraBackAction,
+                1f
+            )
+        );
+    }
+    else
+    {
+        CameraControl.Instance.MoveBackForLVStart(
+            LVStartCameraBackAction
+        );
+    }
+}
+
+public void LVStartCameraBackAction()
+{
+    if (LV.Instance == null)
+        return;
+
+    if (LV.Instance.CurrLVType == LVType.Normal &&
+        ZombieManager.Instance != null)
+        ZombieManager.Instance.ClearAllZombie();
+
+    if (
+        LV.Instance.LvSpStates != null &&
+        LV.Instance.LvSpStates.Contains(
+            LVSpState.LastStand
+        )
+    )
+    {
+        LVStartEFOver();
+    }
+    else if (UIManager.Instance != null)
+    {
+        UIManager.Instance.ShowLVStartEF();
+    }
+}
+
+private void SetChoosers(
+    bool seedChooser,
+    bool zombieChooser,
+    bool start = false)
+{
+    if (SeedChooser.Instance != null)
+    {
+        SeedChooser.Instance.StopAllCoroutines();
+        SeedChooser.Instance.ResetThis();
+
+        SeedChooser.Instance.gameObject.SetActive(
+            seedChooser
+        );
+
+        if (seedChooser && start)
+            SeedChooser.Instance.StartMove();
+    }
+
+    if (ZombieChooser.Instance != null)
+    {
+        ZombieChooser.Instance.StopAllCoroutines();
+        ZombieChooser.Instance.ResetThis();
+
+        ZombieChooser.Instance.gameObject.SetActive(
+            zombieChooser
+        );
+
+        if (zombieChooser && start)
+            ZombieChooser.Instance.StartMove();
+    }
+}
+
+public void AddLVStartActionListenr(
+    UnityAction action)
+{
+    LvStartAction =
+        (UnityAction)Delegate.Combine(
+            LvStartAction,
+            action
+        );
+}
 }

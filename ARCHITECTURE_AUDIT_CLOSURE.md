@@ -3357,3 +3357,42 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Pruebas focalizadas: 59/59 PASS; suite Python completa **1243/1243 PASS** (`-W error`, 66.41 s), `compileall Tools` y validador StatsRecorder PASS. Inventario actualizado: 950 scripts, 250 prefabs, 13 escenas, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas, una colision conocida `SwampStone.cs` y 474 edges de Managers.
 - Unity C# compile sigue pendiente por 26.7 GB libres y falta del secreto remoto `UNITY_LICENSE`; no se abrio Unity GUI.
 - Pendiente la compilacion Unity real: 26.7 GB libres localmente (minimo 30 GB) y el job remoto se omite por falta del secreto `UNITY_LICENSE`; no se abrio Unity GUI.
+
+## 166. Extraccion del ciclo de vida/reset de LVManager (26-12-2026)
+
+- Seis metodos de salida/reinicio/reset ahora viven en `LVManager.Lifecycle.cs`, manteniendo la identidad del MonoBehaviour y el orden de limpieza, callbacks, estado de SeedBank, luz global, guardado y transiciones.
+- Comparacion contra HEAD previo: 6/6 cuerpos identicos; los otros 16 metodos permanecen identicos en `LVManager.cs`. Sin cambios de escenas, prefabs ni componentes serializados.
+- Se actualizaron pruebas y validadores para los consumidores de lifecycle, la clase parcial compilada y el indice/catalogo de scripts. Auditoria estatica en esta etapa: 952 scripts, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 501 edges entre los nueve Managers.
+- La compilacion Unity y Play Mode siguen pendientes; no se abrio GUI por debajo del umbral de espacio y falta de `UNITY_LICENSE` remoto.
+
+## 167. Extraccion de callbacks de transicion de inicio de LVManager (26-12-2026)
+
+- Se integraron seis callbacks/helpers de entrada de partida en `LVManager.Startup.cs`, ampliando el partial de 14 a 20 metodos. Se mantiene el mismo MonoBehaviour y las llamadas publicas de UI, animacion y multiplayer.
+- Los seis cuerpos se compararon con HEAD previo y son identicos. `SetChoosers` permanece accesible desde el partial de reset/lifecycle. Sin cambios de escenas, prefabs, GUID de componente ni campos serializados.
+- Se actualizaron las validaciones de clase parcial compilada y los consumidores de OverPanel/LogPanel/BattleEntry. Auditoria: 952 scripts, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; grafo Managers 488 edges.
+- Suite Python completa posterior a los cambios: **1245/1245 PASS** (`-W error`, 69.5 s); `compileall Tools` y validador StatsRecorder PASS.
+
+## 168. Extraccion de fachadas de consulta espacial de ZombieManager (26-12-2026)
+
+- Nueve declaraciones de consulta espacial se agruparon en `ZombieManager.SpatialQueries.cs`, manteniendo la identidad del MonoBehaviour, las colecciones activas/hipnotizadas y todos los overloads publicos.
+- Los nueve cuerpos son identicos al HEAD previo. La logica de filtros/distancias sigue en `ZombieSpatialQueryService`; el partial solo conserva los wrappers y la resolucion del mapa actual.
+- El validador Editor comprueba la parte, el tipo compilado y las cantidades exactas de overloads. Se actualizo el grafo para agrupar este archivo bajo ZombieManager.
+- Auditoria: 953 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 490 edges entre los nueve Managers. Tests focalizados de query, catalogo, factory, registry y network PASS.
+- Unity Editor/Play Mode no se abrieron; se reservan para el cierre completo.
+
+## 169. Extraccion de orquestacion de spawn de ZombieManager (26-12-2026)
+
+- Diecinueve declaraciones de spawn se agruparon en `ZombieManager.Spawning.cs`, conservando el mismo MonoBehaviour y todas las firmas/overloads publicos, privados y callbacks de animacion.
+- Los 19 cuerpos son identicos al HEAD previo. Se preservan la secuencia de pooling, `RuntimeObjectsRoot`, inicializacion, entrada al agua, transformaciones PvP, IDs reservados de Bungee compuesto y handoff de paquetes.
+- Se actualizaron validadores Editor de factory/network y el chequeo de parenting, ademas de pruebas de pooling, factory, network y el grafo de dependencias.
+- Auditoria: 954 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; grafo de los nueve Managers 502 edges. Tests focalizados PASS.
+- Unity Editor/Play Mode siguen pendientes hasta el cierre total.
+
+## 170. Extraccion de lifecycle y eventos de muerte de ZombieManager (26-12-2026)
+
+- Doce metodos de lifecycle/death-events se agruparon en `ZombieManager.Lifecycle.cs`; el archivo principal conserva singleton, callbacks Unity, colecciones y propiedad del registro activo/hipnotizado.
+- Los 12 cuerpos son identicos al HEAD previo. Se mantienen la secuencia de limpieza, settlement, callback de nivel, eventos de mapa y temporizacion de coroutine.
+- Se agrego un validador Editor para fuente y tipo compilado, y se actualizo la prueba de finalizacion IZombie/SeedBank y el inventario de partials.
+- Auditoria: 956 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; grafo Managers 505 edges. Tests focalizados PASS.
+- Unity Editor/Play Mode no se abrieron; se reservan para el cierre completo.
+- Unity Editor/Play Mode siguen pendientes hasta terminar la refactorizacion; no se abrio GUI.

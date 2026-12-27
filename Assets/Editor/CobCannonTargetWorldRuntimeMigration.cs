@@ -98,7 +98,7 @@ namespace Pavo.EditorAudit
             RequireCallsite(projectRoot, "Assets/Scripts/01_Gameplay/Plants/Hepatica.cs", "CobCannonTarget.Instance.StartAim");
             RequireCallsite(projectRoot, "Assets/Scripts/05_UI/Glove.cs", "CobCannonTarget.Instance.StopAim");
             RequireCallsite(projectRoot, "Assets/Scripts/05_UI/Shovel.cs", "CobCannonTarget.Instance.StopAim");
-            RequireCallsite(projectRoot, "Assets/Scripts/01_Gameplay/World/LVManager.cs", "CobCannonTarget.Instance.StopAim");
+            RequireCallsite(projectRoot, "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs", "CobCannonTarget.Instance.StopAim");
 
             string bootstrapPath = Path.Combine(projectRoot, "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs");
             string bootstrap = File.ReadAllText(bootstrapPath);

@@ -98,9 +98,11 @@ Assets/Editor/LVLevelPartialMigration.cs,LVLevelPartialMigration,,7
 Assets/Editor/LVLevelPartialMigration.cs,LV,,33
 Assets/Editor/LVManagerGameOverPartialMigration.cs,LVManagerGameOverPartialMigration,,7
 Assets/Editor/LVManagerGameOverPartialMigration.cs,LVManager,"MonoBehaviour"") && gameOverSource.Contains(""public partial class LVManager""), ""LVManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < GameOverMethods.Length; i++)",20
+Assets/Editor/LVManagerLifecyclePartialMigration.cs,LVManagerLifecyclePartialMigration,,7
+Assets/Editor/LVManagerLifecyclePartialMigration.cs,LVManager,"MonoBehaviour"") && lifecycleSource.Contains(""public partial class LVManager""), ""LVManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < LifecycleMethods.Length; i++)",20
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
 Assets/Editor/LVManagerStartupPartialMigration.cs,LVManagerStartupPartialMigration,,8
-Assets/Editor/LVManagerStartupPartialMigration.cs,LVManager,"MonoBehaviour"") && startupSource.Contains(""public partial class LVManager""), ""LVManager must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < StartupMethods.Length; i++)",23
+Assets/Editor/LVManagerStartupPartialMigration.cs,LVManager,"MonoBehaviour"") && startupSource.Contains(""public partial class LVManager""), ""LVManager must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < StartupMethods.Length; i++)",25
 Assets/Editor/LVManagerWavesPartialMigration.cs,LVManagerWavesPartialMigration,,8
 Assets/Editor/LVManagerWavesPartialMigration.cs,LVManager,"MonoBehaviour""), ""LVManager must remain the single MonoBehaviour partial declaration.""); Require(partialSource.Contains(""public partial class LVManager""), ""Wave routines must belong to the same LVManager type.""); for (int i = 0; i < WaveMethods.Length; i++)",25
 Assets/Editor/LVStartEffectPresentationMigration.cs,LVStartEffectPresentationMigration,,16
@@ -258,10 +260,15 @@ Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs,ZombieBase,"MonoBehavio
 Assets/Editor/ZombieCatalogMigration.cs,ZombieCatalogMigration,,8
 Assets/Editor/ZombieDamagePolicyMigration.cs,ZombieDamagePolicyMigration,,6
 Assets/Editor/ZombieFactoryMigration.cs,ZombieFactoryMigration,,6
+Assets/Editor/ZombieFactoryMigration.cs,ZombieManager,"MonoBehaviour"") && spawningSource.Contains(""public partial class ZombieManager""), ""ZombieManager must retain one MonoBehaviour identity across its partial source files.""); Require(spawningSource.Contains(""return ZombieFactory.Create(""), ""ZombieManager.GetSummonZombie must remain a compatibility facade to ZombieFactory.""); Require(spawningSource.Split(new[]",18
+Assets/Editor/ZombieManagerLifecyclePartialMigration.cs,ZombieManagerLifecyclePartialMigration,,7
+Assets/Editor/ZombieManagerLifecyclePartialMigration.cs,ZombieManager,"MonoBehaviour"") && lifecycleSource.Contains(""public partial class ZombieManager""), ""ZombieManager must remain the same MonoBehaviour across its partial source files.""); MethodInfo[] methods = typeof(ZombieManager).GetMethods( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < LifecycleMethods.Length; i++)",22
 Assets/Editor/ZombieMovementPolicyMigration.cs,ZombieMovementPolicyMigration,,5
 Assets/Editor/ZombieNetworkAdapterMigration.cs,ZombieNetworkAdapterMigration,,6
+Assets/Editor/ZombieNetworkAdapterMigration.cs,ZombieManager,"MonoBehaviour"") && spawningSource.Contains(""public partial class ZombieManager"") && spawningSource.Contains(""ZombieNetworkAdapter.SendSpawn(""), ""ZombieManager.ServerSendZombie must remain a compatibility facade to ZombieNetworkAdapter.""); Require(spawningSource.Contains(""GameManager.Instance,"") && spawningSource.Contains(""LV.Instance,"") && spawningSource.Contains(""PvPSelector.Instance,"") && spawningSource.Contains(""OnlineNetworkServer.Instance,""), ""ZombieManager must pass the current network/game context into ZombieNetworkAdapter.""); Require(!adapterSource.Contains(""GameManager.Instance"") && !adapterSource.Contains(""LV.Instance"") && !adapterSource.Contains(""PvPSelector.Instance"") && !adapterSource.Contains(""OnlineNetworkServer.Instance""), ""ZombieNetworkAdapter must not resolve global singletons.""); Require(adapterSource.Contains(""level.CurrLVType == LVType.PvP"") && adapterSource.Contains(""!pvpSelector.IsSameTeam(zombie.PlacePlayer)"") && adapterSource.Contains(""0f - spawn.SpawnPos.x""), ""ZombieNetworkAdapter must preserve PvP team mirroring.""); Require(adapterSource.Contains(""for (int i = 0; i < zombie.OnlineIdNum; i++)"") && adapterSource.Contains(""spawn.OnlineId = server.ItemId"") && adapterSource.Contains(""zombie.OnlineId = spawn.OnlineId""), ""ZombieNetworkAdapter must preserve composite zombie ID reservation.""); Require(adapterSource.Contains(""spawn.SpCode = spawnCode"") && adapterSource.Contains(""spawn.PlacePlayer = zombie.PlacePlayer"") && adapterSource.Contains(""spawn.Type = zombieType"") && adapterSource.Contains(""spawn.UpdateLine = updateLine"") && adapterSource.Contains(""server.SpawnZombie(spawn)"") && adapterSource.Contains(""zombie.ServerInitInfo()""), ""ZombieNetworkAdapter must preserve the complete spawn packet and post-send initialization.""); MethodInfo send = typeof(ZombieNetworkAdapter).GetMethod(""SendSpawn"", BindingFlags.Public | BindingFlags.Static); Require(send != null && send.ReturnType == typeof(void), ""ZombieNetworkAdapter.SendSpawn public contract is missing.""); ZombieNetworkAdapter.SendSpawn(null, null, null, null, null, ZombieType.NormalZombie, Vector2.zero, 0, null); Debug.Log(""[ZombieNetworkAdapterMigration] PASS: manager facade, singleton-free context, PvP mirroring, composite IDs and packet fields.""); } private static void Require(bool condition, string message)",17
 Assets/Editor/ZombieRegistryServiceMigration.cs,ZombieRegistryServiceMigration,,6
-Assets/Editor/ZombieSpatialQueryServiceMigration.cs,ZombieSpatialQueryServiceMigration,,7
+Assets/Editor/ZombieSpatialQueryServiceMigration.cs,ZombieSpatialQueryServiceMigration,,9
+Assets/Editor/ZombieSpatialQueryServiceMigration.cs,ZombieManager,"MonoBehaviour"") && managerSpatialSource.Contains(""public partial class ZombieManager""), ""ZombieManager must retain one MonoBehaviour identity across its partial source files.""); string[] facadeCalls =",21
 Assets/Scripts/00_Core/AchievementCatalog.cs,AchievementCatalog,,5
 Assets/Scripts/00_Core/AchievementProgressService.cs,AchievementProgressService,,8
 Assets/Scripts/00_Core/AchievementProgressService.cs,AchievementProgressResult,,57
@@ -427,6 +434,9 @@ Assets/Scripts/00_Core/WorldLightingPresentationRegistry.cs,WorldLightingPresent
 Assets/Scripts/00_Core/ZombieCatalog.cs,ZombieCatalog,,6
 Assets/Scripts/00_Core/ZombieFactory.cs,ZombieFactory,,4
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieManager,MonoBehaviour,8
+Assets/Scripts/00_Core/ZombieManager.Lifecycle.cs,ZombieManager,,7
+Assets/Scripts/00_Core/ZombieManager.SpatialQueries.cs,ZombieManager,,4
+Assets/Scripts/00_Core/ZombieManager.Spawning.cs,ZombieManager,,5
 Assets/Scripts/00_Core/ZombieNetworkAdapter.cs,ZombieNetworkAdapter,,5
 Assets/Scripts/00_Core/ZombieRegistryService.cs,ZombieRegistryService,,4
 Assets/Scripts/00_Core/ZombieSpatialQueryService.cs,ZombieSpatialQueryService,,5
@@ -770,6 +780,7 @@ Assets/Scripts/01_Gameplay/World/LVLevels_12.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVLevels_20.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVManager.cs,LVManager,MonoBehaviour,9
 Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs,LVManager,,9
+Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs,LVManager,,9
 Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs,LVManager,,9
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,LVManager,,7
 Assets/Scripts/01_Gameplay/World/MapBase.cs,MapBase,MonoBehaviour,7

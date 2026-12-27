@@ -13,7 +13,10 @@ class RuntimePoolSceneOwnershipTests(unittest.TestCase):
         cls.parenting = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs").read_text(encoding="utf-8")
         cls.plants = (ROOT / "Assets/Scripts/00_Core/PlantManager.cs").read_text(encoding="utf-8")
         cls.plant_factory = (ROOT / "Assets/Scripts/00_Core/PlantFactory.cs").read_text(encoding="utf-8")
-        cls.zombies = (ROOT / "Assets/Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+        cls.zombies = (
+            (ROOT / "Assets/Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/ZombieManager.Spawning.cs").read_text(encoding="utf-8")
+        )
         cls.zombie_factory = (ROOT / "Assets/Scripts/00_Core/ZombieFactory.cs").read_text(encoding="utf-8")
 
     def test_pooled_instance_moves_to_parent_scene_before_activation(self):

@@ -26,7 +26,10 @@ def method_body(source, signature):
 class ZombieManagerSeedBankCardInventoryContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.zombies = read("Assets/Scripts/00_Core/ZombieManager.cs")
+        cls.zombies = (
+            read("Assets/Scripts/00_Core/ZombieManager.cs")
+            + read("Assets/Scripts/00_Core/ZombieManager.Lifecycle.cs")
+        )
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.player_manager = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs")
