@@ -3389,6 +3389,15 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Suite Python completa posterior a esta extraccion: **1251/1251 PASS** (`-W error`, 69.85 s); `compileall Tools` y validador StatsRecorder PASS.
 - Unity Editor/Play Mode siguen pendientes del cierre total.
 
+## 172. Extraccion de navegacion y opciones de SetPanel (26-12-2026)
+
+- Dieciseis metodos de navegacion/opciones y `AllMoreOptionPage` se agruparon en `SetPanel.MoreOptions.cs`, manteniendo el mismo componente y el proveedor `IMoreOptionPresentation`.
+- Los 16 cuerpos se compararon con HEAD previo y son identicos. Se preservan los callbacks publicos de UI y el acceso a GlobalLight, SeedBank, PlayerManager y SkyManager.
+- Se actualizaron validadores Editor y pruebas de MoreOptionPresentation, SetPanel, GlobalLight, SeedBank y StatsManager. La auditoria de partials sigue resolviendo los eventos contra el GUID del script principal.
+- Inventario: 960 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas y 0/186 UnityEvents sin metodo.
+- Suite Python completa posterior a esta extraccion: **1253/1253 PASS** (`-W error`, 65.5 s); `compileall Tools` y validador StatsRecorder PASS.
+- Unity Editor/Play Mode siguen pendientes del cierre total.
+
 ## 169. Extraccion de orquestacion de spawn de ZombieManager (26-12-2026)
 
 - Diecinueve declaraciones de spawn se agruparon en `ZombieManager.Spawning.cs`, conservando el mismo MonoBehaviour y todas las firmas/overloads publicos, privados y callbacks de animacion.

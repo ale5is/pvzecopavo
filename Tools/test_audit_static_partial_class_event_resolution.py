@@ -8,7 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "AuditReports/15-unityevent-target-resolution.csv"
 EXPECTED_SET_PANEL_METHODS = {
     "FrameDisplayBtn", "FrameDownBtn", "ResolutionDownBtn", "VsyncBtn",
-    "FrameUpBtn", "ResolutionUpBtn", "FullScreenButton",
+    "FrameUpBtn", "ResolutionUpBtn", "FullScreenButton", "OpenMoreOption",
+    "MoreOptionBack", "OpenQuickChatPage", "OpenStatisticsPage", "OpenHardPage",
+    "OpenGraphicsPage", "CDDownBtn", "LightningBtn", "NormalSunBtn", "SunUpBtn",
+    "SlowSunBtn", "RainFogBtn", "CardSlectorBtn",
 }
 
 

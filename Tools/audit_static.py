@@ -573,6 +573,8 @@ def _responsibility_area(_path):
         return ("Core/zombie lifecycle and death events", "Keep level reset, game-over pause, death settlement and event callbacks on the same ZombieManager while preserving registry ownership and public lifecycle signatures.")
     if _p == "05_UI/SetPanel.DisplaySettings.cs":
         return ("UI/display settings partial", "Keep fullscreen, monitor resolution, mobile render-scale, frame-rate, VSync and maximum-performance callbacks on the original SetPanel controller while delegating policy to existing catalogs/services.")
+    if _p == "05_UI/SetPanel.MoreOptions.cs":
+        return ("UI/more-options partial", "Keep the more-options navigation and gameplay-option callbacks on the original SetPanel controller while preserving GlobalLight, SeedBank, PlayerManager and SkyManager ownership.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -691,6 +693,8 @@ for _r in script_rows:
         _tags.extend(["zombie-lifecycle", "death-settlement", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs":
         _tags.extend(["display-settings", "frame-rate", "mobile-render-scale", "performance-mode", "partial-class"])
+    if _path == "Assets/Scripts/05_UI/SetPanel.MoreOptions.cs":
+        _tags.extend(["more-options", "gameplay-settings", "global-light-context", "seedbank-context", "partial-class"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

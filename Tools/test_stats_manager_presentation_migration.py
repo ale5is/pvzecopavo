@@ -14,7 +14,10 @@ class StatsManagerPresentationMigrationTests(unittest.TestCase):
         cls.adapter = (ASSETS / "Scripts/00_Core/StatsManagerPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/StatsManagerPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
-        cls.set_panel = (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+        cls.set_panel = (
+            (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.MoreOptions.cs").read_text(encoding="utf-8")
+        )
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.inventory = (ROOT / "Tools/refresh_canvas_field_inventory.py").read_text(encoding="utf-8")
 

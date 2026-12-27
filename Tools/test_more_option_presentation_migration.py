@@ -45,7 +45,11 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         cls.validator = VALIDATOR.read_text(encoding="utf-8")
         cls.scene = SCENE.read_text(encoding="utf-8")
         cls.adapter = ADAPTER.read_text(encoding="utf-8")
-        cls.set_panel = SET_PANEL.read_text(encoding="utf-8")
+        cls.set_panel = (
+            SET_PANEL.read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.MoreOptions.cs").read_text(encoding="utf-8")
+        )
         cls.game_manager = (
             GAME_MANAGER.read_text(encoding="utf-8")
             + (ASSETS / "Scripts/00_Core/GameManager.Profile.cs").read_text(encoding="utf-8")

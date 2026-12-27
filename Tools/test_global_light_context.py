@@ -65,7 +65,7 @@ class GlobalLightContextTests(unittest.TestCase):
         )
         for path, source in (
             ("LVManager partial type", lv_manager),
-            ("SetPanel partial type", read("Assets/Scripts/05_UI/SetPanel.cs") + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")),
+            ("SetPanel partial type", read("Assets/Scripts/05_UI/SetPanel.cs") + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs") + read("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")),
         ):
             self.assertNotIn("GobalLight.Instance", source)
             self.assertIn("GlobalLightContextRegistry.Current", source, path)

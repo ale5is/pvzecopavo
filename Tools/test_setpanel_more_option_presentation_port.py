@@ -84,6 +84,7 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
         cls.set_panel = (
             (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
             + (ASSETS / "Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.MoreOptions.cs").read_text(encoding="utf-8")
         )
         cls.contract = (ASSETS / "Scripts/05_UI/IMoreOptionPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/05_UI/MoreOptionPresentationAdapter.cs").read_text(encoding="utf-8")
@@ -130,7 +131,7 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
     def test_provider_is_found_from_shared_canvas_root_before_template_creation(self):
         awake = self.set_panel[
             self.set_panel.index("private void Awake()"):
-            self.set_panel.index("private GameObject AllMoreOptionPage")
+            self.set_panel.index("private GameObject MOMainPage")
         ]
         self.assertIn("transform.root.GetComponentsInChildren<MonoBehaviour>(true)", awake)
         self.assertIn("descendants[i] as IMoreOptionPresentation", awake)

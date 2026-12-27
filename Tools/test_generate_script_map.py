@@ -406,6 +406,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Editor/ZombieManagerLifecyclePartialMigration.cs": "Editor/zombie manager lifecycle partial validation",
             "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs": "UI/display settings partial",
             "Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs": "Editor/SetPanel display settings partial validation",
+            "Assets/Scripts/05_UI/SetPanel.MoreOptions.cs": "UI/more-options partial",
+            "Assets/Editor/SetPanelMoreOptionsPartialMigration.cs": "Editor/SetPanel more-options partial validation",
             "Assets/Scripts/01_Gameplay/Plants/PlantBehaviorPolicy.cs": "Plants/behavior policy",
             "Assets/Editor/PlantBehaviorPolicyMigration.cs": "Editor/plant behavior policy validation",
             "Assets/Scripts/00_Core/ZombieRegistryService.cs": "Core/zombie registry",

@@ -209,6 +209,8 @@ Assets/Editor/SeedCChangePagePresentationMigration.cs,SeedCChangePagePresentatio
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SceneBinding,,21
 Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs,SetPanelDisplaySettingsPartialMigration,,7
 Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs,SetPanel,"MonoBehaviour"") && displaySource.Contains(""public partial class SetPanel""), ""SetPanel must remain the same MonoBehaviour across its partial source files.""); MethodInfo[] methods = typeof(SetPanel).GetMethods( BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < DisplayMethods.Length; i++)",24
+Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,SetPanelMoreOptionsPartialMigration,,7
+Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,SetPanel,"MonoBehaviour"") && moreOptionsSource.Contains(""public partial class SetPanel""), ""SetPanel must retain the same MonoBehaviour identity across its partial source files.""); MethodInfo[] methods = typeof(SetPanel).GetMethods( BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < MoreOptionsMethods.Length; i++)",22
 Assets/Editor/SetPanelPresentationMigration.cs,SetPanelPresentationMigration,,19
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,SetPanelSeedBankSettingsContextMigration,,7
 Assets/Editor/ShovelViewPresentationMigration.cs,ShovelViewPresentationMigration,,17
@@ -590,6 +592,7 @@ Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,SeedCChangePageViewAdapter,"M
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,7
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,8
 Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs,SetPanel,,5
+Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,SetPanel,,5
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,SetPanelViewAdapter,"MonoBehaviour, ISetPanelView",7
 Assets/Scripts/05_UI/Shovel.cs,Shovel,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",5
 Assets/Scripts/05_UI/ShovelViewAdapter.cs,ShovelViewAdapter,"MonoBehaviour, IShovelView",4

@@ -27,7 +27,11 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankSettingsContext.cs")
-        cls.panel = read("Assets/Scripts/05_UI/SetPanel.cs")
+        cls.panel = (
+            read("Assets/Scripts/05_UI/SetPanel.cs")
+            + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")
+            + read("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")
+        )
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.ui_manager = read("Assets/Scripts/00_Core/UIManager.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs")

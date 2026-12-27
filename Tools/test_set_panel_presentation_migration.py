@@ -13,6 +13,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         cls.controller = (
             (ROOT / "Assets/Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/05_UI/SetPanel.MoreOptions.cs").read_text(encoding="utf-8")
         )
         cls.contract = (ROOT / "Assets/Scripts/05_UI/ISetPanelView.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/SetPanelViewAdapter.cs").read_text(encoding="utf-8")

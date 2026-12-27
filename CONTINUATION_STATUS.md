@@ -2841,3 +2841,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Auditoria estatica: **958 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 0 UnityEvent methods not found; una colision conocida `SwampStone.cs`. Suite completa pendiente de repeticion.
 - Suite Python completa posterior a esta extraccion: **1251/1251 PASS** (`-W error`, 69.85 s); `compileall Tools` y validador StatsRecorder PASS.
 - Unity sigue cerrado; compilacion C# y Play Mode quedan para el cierre total.
+
+## Continuacion de refactorizacion: SetPanel more-options partial — 26-12-2026
+
+- Se separaron 16 metodos de navegacion/opciones y la propiedad `AllMoreOptionPage` a `SetPanel.MoreOptions.cs`. La propiedad conserva exactamente su expresion original respaldada por `IMoreOptionPresentation`; el estado/campos y el componente MonoBehaviour permanecen en `SetPanel.cs`.
+- Los 16 cuerpos se compararon con HEAD previo y son identicos. Se mantienen los callbacks persistentes de opciones, navegacion, cooldown, relampago, sol normal/alto/lento, lluvia/niebla y selector de cartas.
+- Se actualizaron `MoreOptionPresentationMigration`, `SetPanelPresentationMigration`, el validador Editor de partial, y los tests de GlobalLight, SeedBank, StatsManager, mas opciones y UI. La auditoria atribuye los metodos de los dos partials al GUID del `SetPanel` principal.
+- Auditoria estatica: **960 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, **0/186** UnityEvents sin metodo; una colision conocida `SwampStone.cs`. Suite completa pendiente de repeticion.
+- Suite Python completa posterior a esta extraccion: **1253/1253 PASS** (`-W error`, 65.5 s); `compileall Tools` y validador StatsRecorder PASS.
+- Unity permanece cerrado hasta completar la refactorizacion.
