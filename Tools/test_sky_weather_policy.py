@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guards extraction of weather-driven gameplay policy from SkyManager."""
 from pathlib import Path
+from skymanager_source import read_sky_manager_source
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,7 +11,7 @@ ASSETS = ROOT / "Assets"
 class SkyWeatherPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sky_manager = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+        cls.sky_manager = read_sky_manager_source(ROOT)
         cls.policy = (ASSETS / "Scripts/01_Gameplay/World/SkyWeatherPolicy.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/SkyWeatherPolicyMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

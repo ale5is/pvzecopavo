@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the one-use SkyManager-to-PlantManager weather dependency port."""
 from pathlib import Path
+from skymanager_source import read_sky_manager_source
 import re
 import unittest
 
@@ -11,7 +12,7 @@ ASSETS = ROOT / "Assets"
 class SkyManagerPlantWeatherEffectsPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sky = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+        cls.sky = read_sky_manager_source(ROOT)
         cls.plants = (ASSETS / "Scripts/00_Core/PlantManager.cs").read_text(encoding="utf-8")
         cls.interface = (ASSETS / "Scripts/00_Core/IPlantWeatherEffects.cs").read_text(encoding="utf-8")
         cls.registry = (ASSETS / "Scripts/00_Core/PlantWeatherEffectsRegistry.cs").read_text(encoding="utf-8")

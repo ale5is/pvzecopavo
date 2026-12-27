@@ -4,6 +4,10 @@
 import csv
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skymanager_source import read_sky_manager_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,7 +79,7 @@ def build_report(graph_rows):
     service_source = (ROOT / "Assets/Scripts/00_Core/GlobalEffectStateService.cs").read_text(encoding="utf-8")
     presenter_source = (ROOT / "Assets/Scripts/00_Core/GobalEffManager.cs").read_text(encoding="utf-8")
     view_source = (ROOT / "Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs").read_text(encoding="utf-8")
-    sky_source = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+    sky_source = read_sky_manager_source(ROOT)
     adapter_source = (ROOT / "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs").read_text(encoding="utf-8")
     if "UnityEngine.UI" in service_source or "Canvas" in service_source:
         raise ValueError("World effect state service has a presentation dependency")

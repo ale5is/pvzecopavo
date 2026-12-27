@@ -250,8 +250,9 @@ namespace Pavo.EditorAudit
                     managersYaml.Contains("  gameplayPortsComponent:") || managersYaml.Contains("  weatherPresentationComponent:"))
                     throw new InvalidOperationException("Legacy global-effect state or cross-scene presentation fields remain in serialized scenes.");
 
-                if (!SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "GlobalEffectStateRegistry.RefreshFromWeather(this)") ||
+                if (!SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs", "GlobalEffectStateRegistry.RefreshFromWeather(this)") ||
                     SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "IGlobalEffectPresentation") ||
+                    SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs", "IGlobalEffectPresentation") ||
                     SourceContains("Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs", "GobalEffManager"))
                     throw new InvalidOperationException("Gameplay still depends on the Canvas global-effect presenter.");
 
@@ -357,8 +358,9 @@ namespace Pavo.EditorAudit
             if (sceneYaml.Contains("  CurrEffects:") || sceneYaml.Contains("  globalEffectManager:"))
                 throw new InvalidOperationException("Legacy state/presentation serialized fields remain in level0.");
 
-            if (!SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "GlobalEffectStateRegistry.RefreshFromWeather(this)") ||
+            if (!SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs", "GlobalEffectStateRegistry.RefreshFromWeather(this)") ||
                 SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "IGlobalEffectPresentation") ||
+                SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs", "IGlobalEffectPresentation") ||
                 SourceContains("Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs", "GobalEffManager"))
                 throw new InvalidOperationException("Gameplay still depends on the Canvas global-effect presenter.");
         }

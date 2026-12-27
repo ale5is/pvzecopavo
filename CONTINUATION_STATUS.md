@@ -2902,3 +2902,15 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Bloque de audio publicado en GitHub: commit `bb77e905` (`refactor: extract audio playback and settings services`), push confirmado de `ad41a313` a `bb77e905` en `refactor/architecture-audit`. Se dejaron fuera los `.meta` de audio locales, partidas/configuraciones y evidencias de otros proyectos.
 
 - Espacio libre tras esta entrega: aproximadamente **40 GB**. Unity Editor sigue cerrado; solo se uso batchmode y no se abrio la interfaz.
+
+
+## Continuacion de refactorizacion: SkyManager weather partial - 27-12-2026
+
+- Se movieron 16 metodos de clima/sincronizacion a `Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs`: temperatura, reportes, efectos globales, rain/snow/hail, sincronizacion de clima, limpieza y conteo de sombras. Los 16 cuerpos coinciden con HEAD previo mediante SHA-256.
+- `SkyManager` conserva el mismo `MonoBehaviour`, campos de estado, `IWeatherStateProvider`, `IMapFocusWorldState`, `WeatherStateRegistry`, `WeatherPresentation` y `WeatherAudio`. No se cambiaron `WeatherChange`, el orden de transiciones ni las llamadas de audio/red.
+- Se actualizaron los consumidores de fuente completa para leer el tipo parcial completo (`skymanager_source.py`), el informe de GlobalEffectStateService y los validadores de MapFocus, clima, efectos y referencias. El grafo de dependencias de nueve managers ahora registra 512 aristas, incluyendo `SkyManager.Weather`.
+- Suite completa: **1282/1282 PASS** (`-W error`); `compileall Tools` correcto; generadores de scene-binding/global-effect-state correctos; test del script map 14/14.
+- Auditoria estatica: **985 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; una colision conocida de basename: `SwampStone.cs`.
+- Unity 2022.3.62f3 batch: **exit 0**, `[SkyManagerWeatherPartialMigration] PASS`, `[PvZ Audit] Completed`. Tambien pasaron las migraciones de audio, SeedBank, PlantCard y GlobalEffectState. Log local: `AuditReports/UnityEditor/2026-12-27-sky-weather-batch-retry.log`.
+- El log batch contiene un `Debug.LogError` de `UIManager.ResolveChatTextHistoryPresentation` al instanciar UIManager durante la migracion aislada de SetPanel; esa migracion continuo y dio PASS y el batch finalizo exit 0. Queda anotado para revisar en el bloque UIManager, no se modificaron escenas ni referencias para silenciarlo.
+- No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. Este lote de SkyManager esta validado y pendiente de commit/push.

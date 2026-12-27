@@ -1,4 +1,5 @@
 from pathlib import Path
+from skymanager_source import read_sky_manager_source
 import unittest
 
 
@@ -6,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(relative_path):
+    if relative_path == "Assets/Scripts/01_Gameplay/World/SkyManager.cs":
+        return read_sky_manager_source(ROOT)
     return (ROOT / relative_path).read_text(encoding="utf-8")
 
 

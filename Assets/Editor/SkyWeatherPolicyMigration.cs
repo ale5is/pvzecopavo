@@ -7,7 +7,8 @@ public static class SkyWeatherPolicyMigration
     public static void ValidateCurrentProject()
     {
         string path = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/SkyManager.cs"));
-        string source = File.ReadAllText(path);
+        string source = File.ReadAllText(path) + "\n" + File.ReadAllText(
+            Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/SkyManager.Weather.cs"));
         Require(source.Contains("SkyWeatherPolicy.GetTemperatureContribution(RainScale, SnowScale, HailScale)"),
             "SkyManager.GetWeatherTempt must delegate to SkyWeatherPolicy.");
         Require(source.Contains("SkyWeatherPolicy.GetShadowCount(GetIsDay(), RainScale, grid.isShadow)"),

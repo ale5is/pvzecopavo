@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the lifecycle-aware camera-to-map-focus integration boundary."""
 from pathlib import Path
+from skymanager_source import read_sky_manager_source
 import unittest
 
 
@@ -8,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def source(relative):
+    if relative == "Assets/Scripts/01_Gameplay/World/SkyManager.cs":
+        return read_sky_manager_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 

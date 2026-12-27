@@ -431,6 +431,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Scripts/00_Core/AudioService.cs": "Core audio playback service",
             "Assets/Scripts/00_Core/AudioSettingsAdapter.cs": "Core audio settings adapter",
             "Assets/Editor/AudioServiceMigration.cs": "Editor tooling",
+            "Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs": "World/SkyManager weather partial",
+            "Assets/Editor/SkyManagerWeatherPartialMigration.cs": "Editor tooling",
             "Assets/Scripts/01_Gameplay/Plants/PlantBehaviorPolicy.cs": "Plants/behavior policy",
             "Assets/Editor/PlantBehaviorPolicyMigration.cs": "Editor/plant behavior policy validation",
             "Assets/Scripts/00_Core/ZombieRegistryService.cs": "Core/zombie registry",

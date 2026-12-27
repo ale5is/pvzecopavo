@@ -100,7 +100,7 @@ class MapBaseDormantManagerReferencesTests(unittest.TestCase):
         self.assertIn("public bool GetIsDay()", self.map_base)
         self.assertIn("public void RefreshNatureTemperature()", self.map_base)
         for path in source_files:
-            if path.name in ("MapBase.cs", "SkyManager.cs"):
+            if path.name == "MapBase.cs" or path.name == "SkyManager.cs" or path.name.startswith("SkyManager."):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             self.assertNotRegex(text, r"(?<![.\w])GetIsDay\(\)", str(path.relative_to(ROOT)))

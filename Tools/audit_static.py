@@ -599,6 +599,8 @@ def _responsibility_area(_path):
         return ("Core audio playback service", "Own BGM source playback, fade coroutine and pause/resume transitions behind AudioManager's existing public facade; do not change serialized AudioManager fields or audio clip lookup.")
     if _p == "00_Core/AudioSettingsAdapter.cs":
         return ("Core audio settings adapter", "Normalize persisted sound/BGM values and apply them to the currently active BGM, wind and weather sources while leaving serialized volume ownership on AudioManager.")
+    if _p == "01_Gameplay/World/SkyManager.Weather.cs":
+        return ("World/SkyManager weather partial", "Keep weather temperature, rain/snow/hail transitions, weather payload synchronization and presentation/audio port calls on the original SkyManager component; preserve weather policy and provider interfaces.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -743,6 +745,8 @@ for _r in script_rows:
         _tags.extend(["audio-playback", "bgm-fade", "audio-source", "service", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/AudioSettingsAdapter.cs":
         _tags.extend(["audio-settings", "volume-normalization", "active-source-routing", "adapter", "serialized-field-compatibility"])
+    if _path == "Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs":
+        _tags.extend(["sky-manager-weather", "weather-policy", "rain-snow-hail", "weather-network-payload", "partial-class", "interface-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

@@ -173,6 +173,7 @@ Assets/Editor/ShovelViewPresentationMigration.cs,0,0,,0,0,
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,0,0,,0,0,
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,0,0,,0,0,
 Assets/Editor/SkyManagerSunPartialMigration.cs,0,0,,0,0,
+Assets/Editor/SkyManagerWeatherPartialMigration.cs,0,0,,0,0,
 Assets/Editor/SkyWeatherPolicyMigration.cs,0,0,,0,0,
 Assets/Editor/StartButtonPresentationMigration.cs,0,0,,0,0,
 Assets/Editor/StartSceneManagerPresentationMigration.cs,0,0,,0,0,
@@ -586,6 +587,7 @@ Assets/Scripts/01_Gameplay/World/Puddle.cs,0,0,,1,1,Assets/GameObject/Puddle.pre
 Assets/Scripts/01_Gameplay/World/Roof.cs,0,0,,1,1,Assets/GameObject/Roof.prefab (1)
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,0,0,,1,1,Assets/GameObject/Silvercoin.prefab (1)
 Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/SkyManager.cs,1,1,Assets/Scenes/GameplayWorld.unity (1),0,0,
 Assets/Scripts/01_Gameplay/World/SkyWeatherPolicy.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/Sled.cs,0,0,,1,1,Assets/GameObject/Zombie_Sled.prefab (1)
