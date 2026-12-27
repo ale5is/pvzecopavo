@@ -14,7 +14,10 @@ class OverPanelPresentationRegistryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
-        cls.level_manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.level_manager = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+        )
         cls.panel = (ASSETS / "Scripts/05_UI/OverPanel.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IOverPanelPresentation.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")

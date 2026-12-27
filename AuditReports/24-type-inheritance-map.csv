@@ -96,6 +96,8 @@ Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,17
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,19
 Assets/Editor/LVLevelPartialMigration.cs,LVLevelPartialMigration,,7
 Assets/Editor/LVLevelPartialMigration.cs,LV,,33
+Assets/Editor/LVManagerGameOverPartialMigration.cs,LVManagerGameOverPartialMigration,,7
+Assets/Editor/LVManagerGameOverPartialMigration.cs,LVManager,"MonoBehaviour"") && gameOverSource.Contains(""public partial class LVManager""), ""LVManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < GameOverMethods.Length; i++)",20
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
 Assets/Editor/LVManagerStartupPartialMigration.cs,LVManagerStartupPartialMigration,,8
 Assets/Editor/LVManagerStartupPartialMigration.cs,LVManager,"MonoBehaviour"") && startupSource.Contains(""public partial class LVManager""), ""LVManager must remain one MonoBehaviour split across partial source files.""); for (int i = 0; i < StartupMethods.Length; i++)",23
@@ -767,6 +769,7 @@ Assets/Scripts/01_Gameplay/World/LVLevels_11.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVLevels_12.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVLevels_20.cs,LV,,7
 Assets/Scripts/01_Gameplay/World/LVManager.cs,LVManager,MonoBehaviour,9
+Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs,LVManager,,9
 Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs,LVManager,,9
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,LVManager,,7
 Assets/Scripts/01_Gameplay/World/MapBase.cs,MapBase,MonoBehaviour,7

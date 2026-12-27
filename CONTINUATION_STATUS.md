@@ -2769,7 +2769,7 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 ## Correccion del inventario de dependencias de Managers tras las clases parciales — 2026-12-26
 
 - El run estatico `52027858780` supero el scan completo y los reportes de escena, pero fallo el test de dependencias de los nueve Managers: esperaba el conteo previo 484 y el generador solo incluia archivos cuyo nombre coincide exactamente con la clase. Las nuevas partes `LVManager.Startup`, `LVManager.Waves` y `SkyManager.Suns` se estaban omitiendo.
-- El generador ahora incluye las partes nombradas de `LVManager` y `SkyManager`, pero excluye las partes `LVLevels_*` que son contenido de niveles, no archivos de Manager. Se regenero el grafo local: 439 edges (315 archivos principales + 124 edges de las tres partes). Pruebas del reporte 4/4 PASS.
+- El generador ahora incluye las partes nombradas de `LVManager` y `SkyManager`, pero excluye las partes `LVLevels_*` que son contenido de niveles, no archivos de Manager. Tras agregar `LVManager.GameOver`, el grafo actual contiene **474 edges** de los nueve Managers, incluyendo cuatro archivos parciales de manager. Pruebas del reporte 4/4 PASS.
 - El scan tambien estaba reemplazando las clasificaciones semanticas de `28-script-migration-catalog.csv` por categorias de ruta. `audit_static.py` ahora conserva `area`, `risk_tags` y `refactor_direction` ya curados, mientras refresca metricas y adjuntos. Se restauro el catalogo versionado y se probo el ciclo completo scan -> scene reports -> script map: mapa 14/14 y dependencias 4/4 PASS.
 - Suite Python completa tras ambas correcciones del pipeline: **1239/1239 PASS** (`-W error`, 153.65 s); `compileall Tools` y validador StatsRecorder PASS.
 - El job Unity remoto de `52027858833` fue omitido correctamente por falta del secreto `UNITY_LICENSE`; no equivale a compilacion. Se mantiene pendiente la validacion C# compilada, sin abrir Unity GUI ni bajar del umbral de espacio.
@@ -2782,4 +2782,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualizaron los validadores de `ProfileStorageService`, `StatsAndAchievementStore`, `MoreOptionPresentation`, `LevelDisplay`, `StartSceneManager` y Windows storage, junto con los tests de perfil, seedbank, quick chat y saves. El nuevo `GameManagerProfilePartialMigration` verifica las 16 declaraciones en el tipo compilado.
 - El indice actualizado registra 948 scripts, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas y una colision conocida `SwampStone.cs`. Suite Python completa **1241/1241 PASS** (`-W error`, 76.79 s); `compileall Tools`, validador StatsRecorder y auditoria estatica completa PASS.
 - GitHub Actions `52031296999` (static full-project audit) **SUCCESS** con los 55 pasos y `Reconnect credential store behavior` SUCCESS. Run `52031296986` (Unity Editor asset audit) tiene el chequeo de secreto correcto, pero el job Editor fue SKIPPED porque falta `UNITY_LICENSE`; no cuenta como compilacion.
+
+## Continuacion de refactorizacion: LVManager game-over partial — 2026-12-26
+
+- Se movieron cinco metodos a `LVManager.GameOver.cs`: `ZombieGameOver`, `GameOver2`, `PvPGameOver`, `OverPanelEvent` y `GameWin`. Se conserva el mismo `LVManager : MonoBehaviour`, sus campos, eventos, firmas publicas y llamadas de animacion/presentacion.
+- Los cinco cuerpos se compararon con HEAD anterior: **5/5 identicos**; los otros 22 metodos permanecen identicos en `LVManager.cs`.
+- Se actualizaron los validadores Editor y los tests de derrota natural, OverPanel, LogPanel, Booty/recompensas y entrada de batalla. `LVManagerGameOverPartialMigration` comprueba los cinco metodos en el tipo compilado.
+- Pruebas focalizadas: 59/59 PASS; suite Python completa **1243/1243 PASS** (`-W error`, 66.41 s), `compileall Tools` y validador StatsRecorder PASS. El indice actualizado registra 950 scripts, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas, una colision conocida `SwampStone.cs` y 474 edges de dependencias entre Managers.
+- Unity C# compile sigue bloqueado por 26.7 GB libres y falta del secreto `UNITY_LICENSE`; no se abrio Unity GUI.
 - Unity C# batch sigue bloqueado localmente por 26.8 GB libres (minimo 30 GB); GitHub Unity Editor job sigue omitido por falta de `UNITY_LICENSE`. No se abrio Unity GUI.

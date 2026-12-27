@@ -32,7 +32,10 @@ class NaturalDefeatMowerContractTests(unittest.TestCase):
         )
         cls.mower = read("Assets/Scripts/01_Gameplay/World/LawnMower.cs")
         cls.back_yard = read("Assets/Scripts/01_Gameplay/World/BackYard.cs")
-        cls.level = read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.level = (
+            read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs")
+        )
         cls.over_panel = read("Assets/Scripts/05_UI/OverPanel.cs")
 
     def test_natural_defeat_uses_the_real_left_facing_walk_boundary(self):

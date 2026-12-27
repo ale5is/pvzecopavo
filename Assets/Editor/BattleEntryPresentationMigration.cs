@@ -267,7 +267,8 @@ namespace Pavo.EditorAudit
             string interfaceSource = File.ReadAllText("Assets/Scripts/00_Core/IBattleEntryPresentation.cs");
             string lvManagerSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
                 File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs") +
-                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs");
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs") +
+                File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs");
             string[] gameplayScripts = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories);
             foreach (string scriptPath in gameplayScripts)
             {

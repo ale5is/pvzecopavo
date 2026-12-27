@@ -182,6 +182,7 @@ public static class ProjectAuditRunner
             GameManagerCustomContentPartialMigration.ValidateCurrentProject();
             GameManagerProgressPartialMigration.ValidateCurrentProject();
             GameManagerProfilePartialMigration.ValidateCurrentProject();
+            LVManagerGameOverPartialMigration.ValidateCurrentProject();
             PlantBaseStatusEffectsPartialMigration.ValidateCurrentProject();
             PlantBasePresentationPartialMigration.ValidateCurrentProject();
             PlantBasePlacementPartialMigration.ValidateCurrentProject();

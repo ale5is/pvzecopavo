@@ -17,7 +17,10 @@ class MapSeriesSelectionContextTests(unittest.TestCase):
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Progress.cs").read_text(encoding="utf-8")
         )
-        cls.lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.lv_manager = (
+            (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+        )
         cls.booty = (ROOT / "Assets/Scripts/00_Core/Booty.cs").read_text(encoding="utf-8")
 
     def test_contract_exposes_only_map_series_operations_and_counts(self):

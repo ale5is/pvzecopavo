@@ -3,7 +3,7 @@ Assets/Editor/AcvmentManagerPresentationMigration.cs,Editor tooling,12477,3,4,0,
 Assets/Editor/AddUserPresentationMigration.cs,Editor tooling,11674,1,7,2,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/AndroidX86Gles2TextureFallbackBuild.cs,Editor tooling,692,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/AudioClipCatalogMigration.cs,Editor tooling,4368,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/BattleEntryPresentationMigration.cs,Editor tooling,33822,1,10,0,29,2,0,0,0,0,1,2,1,0,0,0,0,1,2,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/BattleEntryPresentationMigration.cs,Editor tooling,33915,1,10,0,29,2,0,0,0,0,1,2,1,0,0,0,0,1,2,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/BattleEntryPresentationMigrationTests.cs,Editor tooling,331,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,Editor tooling,11322,1,9,0,9,1,0,0,0,0,1,2,0,0,0,0,0,1,2,12,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/BigTitlePresentationMigration.cs,Editor tooling,13619,1,12,2,13,1,0,0,0,0,0,1,0,0,0,0,0,0,1,4,reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
@@ -72,8 +72,9 @@ Assets/Editor/LevelMethodCatalogMigration.cs,Editor tooling,1435,1,1,0,1,0,0,0,0
 Assets/Editor/LevelPresentationAdapterMigration.cs,Editor tooling,10524,1,9,0,2,0,0,0,0,0,1,4,0,0,0,0,0,1,4,11,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LevelProgressStoreMigration.cs,Editor tooling,8003,1,4,0,0,0,0,0,0,0,14,0,0,0,0,0,0,14,0,1,persistence;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LevelSelectorPresentationMigration.cs,Editor tooling,10544,1,4,0,5,0,0,0,0,0,2,1,0,0,0,0,0,2,1,17,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/LogPanelPresentationRegistryMigration.cs,Editor tooling,15333,2,5,0,13,2,0,0,0,0,0,3,0,0,0,0,0,0,3,3,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/LogPanelPresentationRegistryMigration.cs,Editor tooling,15426,2,5,0,13,2,0,0,0,0,0,3,0,0,0,0,0,0,3,3,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LVLevelPartialMigration.cs,Editor tooling,2142,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/LVManagerGameOverPartialMigration.cs,Editor tooling,2326,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LVManagerSeedBankContextMigration.cs,Editor tooling,7784,1,3,0,7,6,0,0,0,0,0,0,0,0,0,0,0,0,0,1,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LVManagerStartupPartialMigration.cs,Editor tooling,2575,3,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/LVManagerWavesPartialMigration.cs,Editor tooling,2778,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -114,7 +115,7 @@ Assets/Editor/OnlineSeedBankPresentationMigration.cs,Editor tooling,13319,2,10,0
 Assets/Editor/OpenChatButtonPresentationMigration.cs,Editor tooling,10790,1,6,0,6,1,0,0,0,0,0,1,1,0,0,0,0,0,1,4,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,Editor tooling,3368,1,2,0,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,3,persistence;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,Editor tooling,6929,1,3,0,7,0,0,0,0,0,1,1,0,0,0,0,0,1,1,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/OverPanelPresentationRegistryMigration.cs,Editor tooling,8448,2,4,1,5,0,0,0,0,0,2,0,0,0,0,0,0,2,0,8,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/OverPanelPresentationRegistryMigration.cs,Editor tooling,8541,2,4,1,5,0,0,0,0,0,2,0,0,0,0,0,0,2,0,8,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlantBaseCombatPartialMigration.cs,Editor tooling,2428,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlantBaseNetworkPartialMigration.cs,Editor tooling,2540,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlantBasePlacementPartialMigration.cs,Editor tooling,2516,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -136,7 +137,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,Editor tooling,14145,2,10,0,10,
 Assets/Editor/PoolRegistryMigration.cs,Editor tooling,6313,1,3,0,0,0,11,0,0,0,0,0,0,0,11,0,0,0,0,25,pool-lifecycle;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PortalGridQueryServiceMigration.cs,Editor tooling,4686,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ProfileStorageServiceMigration.cs,Editor tooling,8423,1,4,0,0,0,0,0,0,0,9,0,0,0,0,0,0,9,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/ProjectAuditRunner.cs,Editor tooling,115523,1,45,4,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,119,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/ProjectAuditRunner.cs,Editor tooling,115595,1,45,4,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,119,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PvPSelectorPresentationMigration.cs,Editor tooling,10372,1,5,0,8,0,0,0,0,0,0,1,0,0,0,0,0,0,1,10,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ReConnectPresentationMigration.cs,Editor tooling,12609,1,7,2,8,0,0,0,0,0,2,0,0,0,0,0,0,2,0,17,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/RelaySmokeBuildVariant.cs,Editor tooling,1967,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -714,7 +715,8 @@ Assets/Scripts/01_Gameplay/World/LVLevels_10.cs,World/level content,133667,1,55,
 Assets/Scripts/01_Gameplay/World/LVLevels_11.cs,World/level content,92211,1,35,0,0,0,0,0,0,0,50,0,0,0,0,0,0,50,0,0,large-file;persistence,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
 Assets/Scripts/01_Gameplay/World/LVLevels_12.cs,World/level content,17100,1,10,0,0,0,0,0,0,0,11,0,0,0,0,0,0,11,0,0,persistence,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
 Assets/Scripts/01_Gameplay/World/LVLevels_20.cs,World/level content,42236,1,25,0,0,0,0,0,0,0,37,0,0,0,0,0,0,37,0,0,large-file;persistence,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
-Assets/Scripts/01_Gameplay/World/LVManager.cs,World/level content,29508,1,27,2,0,9,0,0,3,0,14,1,3,0,0,3,0,14,1,2,grid-spatial;persistence;string-contract;Unity-callback,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
+Assets/Scripts/01_Gameplay/World/LVManager.cs,World/level content,21554,1,22,2,0,6,0,0,1,0,13,1,3,0,0,1,0,13,1,2,grid-spatial;persistence;string-contract;Unity-callback,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
+Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs,World/level content,8158,1,5,0,0,3,0,0,2,0,1,0,0,0,0,2,0,1,0,0,grid-spatial;persistence,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
 Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs,World/level content,26682,1,14,0,0,4,0,0,0,0,32,0,0,0,0,0,0,32,0,2,persistence;string-contract,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,World/level content,27763,1,20,0,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."
 Assets/Scripts/01_Gameplay/World/MapBase.cs,World/level content,9080,1,27,0,0,1,0,0,0,0,1,0,4,0,0,0,0,1,0,1,persistence;string-contract,"Separate map/grid services, level data, weather and wave orchestration; preserve IDs."

@@ -27,7 +27,10 @@ class BootySeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.booty = read("Assets/Scripts/00_Core/Booty.cs")
-        cls.level = read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.level = (
+            read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs")
+        )
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")

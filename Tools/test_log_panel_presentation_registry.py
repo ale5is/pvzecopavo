@@ -16,7 +16,10 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         cls.adapter = (ASSETS / "Scripts/05_UI/LogPanelPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.view_contract = (ASSETS / "Scripts/05_UI/ILogPanelView.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/ILogPanelPresentation.cs").read_text(encoding="utf-8")
-        cls.level = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.level = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+        )
         cls.feedback = (ASSETS / "Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/LogPanelPresentationRegistryMigration.cs").read_text(encoding="utf-8")

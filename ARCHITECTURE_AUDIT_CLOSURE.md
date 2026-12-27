@@ -3334,7 +3334,7 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 ## 163. Correccion del grafo de dependencias de Managers tras la extraccion parcial (26-12-2026)
 
 - El run estatico `52027858780` llego al inventario de dependencias y fallo porque el generador filtraba solo los nombres de archivo iguales al tipo; excluia `LVManager.Startup.cs`, `LVManager.Waves.cs` y `SkyManager.Suns.cs`.
-- El generador ahora incluye esas partes de Manager y excluye `LVLevels_*`, que contienen definiciones de niveles. El grafo actual registra **439 edges** (315 de archivos principales y 124 de las tres partes). Pruebas del reporte 4/4 PASS.
+- El generador ahora incluye esas partes de Manager y excluye `LVLevels_*`, que contienen definiciones de niveles. Tras agregar `LVManager.GameOver`, el grafo actual registra **474 edges** para los nueve Managers, incluyendo cuatro archivos parciales de manager. Pruebas del reporte 4/4 PASS.
 - `audit_static.py` tambien preserva las clasificaciones semanticas existentes de `28-script-migration-catalog.csv` (`area`, `risk_tags`, `refactor_direction`) al regenerar metricas y adjuntos. Se valido el ciclo completo scan -> reportes de escena -> script map: 14/14 y 4/4 PASS.
 - Suite Python completa despues de las correcciones: **1239/1239 PASS** (`-W error`); `compileall Tools` y validador StatsRecorder PASS.
 - La auditoria Unity remota `52027858833` no compilo: el job fue omitido al no existir el secreto `UNITY_LICENSE`. La validacion C# sigue pendiente; no se abrio Unity GUI.
@@ -3348,4 +3348,12 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Tambien se actualizaron los validadores Editor de `LevelDisplay` y `StartSceneManager` para inspeccionar el partial correcto.
 - Suite Python completa: **1241/1241 PASS** (`-W error`); `compileall Tools`, validador StatsRecorder y auditoria estatica completa PASS (948 scripts, 250 prefabs, 13 escenas; 0 GUID `.meta` faltantes; una colision conocida `SwampStone.cs`).
 - GitHub Actions `52031296999` confirmo SUCCESS en los 55 pasos de auditoria estatica y en el test de credenciales. El run Unity `52031296986` no compilo porque el job Editor fue SKIPPED por falta de `UNITY_LICENSE`.
+
+## 165. Extraccion del flujo de fin de nivel de LVManager (26-12-2026)
+
+- Se agruparon cinco metodos en `LVManager.GameOver.cs`: derrota normal, derrota PvP, transicion/animacion de OverPanel y victoria/recompensa. Se conserva la misma identidad de MonoBehaviour, callbacks, firmas publicas y orden de side-effects.
+- Los cinco cuerpos son identicos al HEAD anterior; los otros 22 metodos permanecen sin cambios en el archivo principal.
+- Se actualizaron los validadores Editor y tests de derrota natural, OverPanel/LogPanel, recompensas y entrada de batalla. El nuevo validador Editor verifica las cinco declaraciones en el tipo compilado.
+- Pruebas focalizadas: 59/59 PASS; suite Python completa **1243/1243 PASS** (`-W error`, 66.41 s), `compileall Tools` y validador StatsRecorder PASS. Inventario actualizado: 950 scripts, 250 prefabs, 13 escenas, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas, una colision conocida `SwampStone.cs` y 474 edges de Managers.
+- Unity C# compile sigue pendiente por 26.7 GB libres y falta del secreto remoto `UNITY_LICENSE`; no se abrio Unity GUI.
 - Pendiente la compilacion Unity real: 26.7 GB libres localmente (minimo 30 GB) y el job remoto se omite por falta del secreto `UNITY_LICENSE`; no se abrio Unity GUI.
