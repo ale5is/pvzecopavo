@@ -251,6 +251,8 @@ Assets/Editor/SkyManagerSunPartialMigration.cs,SkyManager,"MonoBehaviour, IWeath
 Assets/Editor/SkyManagerWeatherPartialMigration.cs,SkyManagerWeatherPartialMigration,,8
 Assets/Editor/SkyManagerWeatherPartialMigration.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState"") && weatherSource.Contains(""public partial class SkyManager""), ""SkyManager weather partial must retain the original MonoBehaviour and interface identity.""); Require(mainSource.Contains(""private int rainScale"") && mainSource.Contains(""private int snowScale"") && mainSource.Contains(""private int hailScale"") && mainSource.Contains(""private ISkyWeatherAudioCommands WeatherAudio => AudioManager.Instance"") && mainSource.Contains(""private IWeatherPresentation WeatherPresentation => WeatherPresentationRegistry.Current"") && mainSource.Contains(""WeatherStateRegistry.Register(this)"") && mainSource.Contains(""WeatherStateRegistry.Unregister(this)""), ""Weather state, audio/presentation ports and registry lifetime must remain on the original SkyManager component.""); MethodInfo[] compiled = typeof(SkyManager).GetMethods(Flags); for (int i = 0; i < WeatherMethods.Length; i++)",25
 Assets/Editor/SkyManagerWeatherPartialMigration.cs,mapping,,66
+Assets/Editor/SkyManagerWorldSystemsPartialMigration.cs,SkyManagerWorldSystemsPartialMigration,,9
+Assets/Editor/SkyManagerWorldSystemsPartialMigration.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState"") && timeSource.Contains(""public partial class SkyManager"") && windSource.Contains(""public partial class SkyManager""), ""SkyManager time/wind partials must retain the original component identity.""); Require(mainSource.Contains(""private Coroutine TimeCoroutine"") && mainSource.Contains(""private int windScale"") && mainSource.Contains(""private int time"") && mainSource.Contains(""public int WindScale"") && mainSource.Contains(""public Lightning lightning"") && mainSource.Contains(""private GameObject NormalLightning""), ""Time, wind and lightning state must remain owned by the original SkyManager component.""); MethodInfo[] compiled = typeof(SkyManager).GetMethods(Flags); ValidateMethods(mainSource, timeSource, compiled, TimeMethods, 6, ""time""); ValidateMethods(mainSource, windSource, compiled, WindMethods, 8, ""wind""); Require(typeof(SkyManager).GetMethod(""StartTime"", Flags, null, Type.EmptyTypes, null) != null && typeof(SkyManager).GetMethod(""StopTime"", Flags, null, Type.EmptyTypes, null) != null && typeof(SkyManager).GetMethod(""TimeAdd"", Flags, null, Type.EmptyTypes, null)?.ReturnType == typeof(IEnumerator) && typeof(SkyManager).GetMethod(""DirectSetTime"", Flags, null, new[]",29
 Assets/Editor/SkyWeatherPolicyMigration.cs,SkyWeatherPolicyMigration,,5
 Assets/Editor/StartButtonPresentationMigration.cs,StartButtonPresentationMigration,,18
 Assets/Editor/StartButtonPresentationMigration.cs,Binding,,22
@@ -867,7 +869,9 @@ Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
 Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState",6
 Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs,SkyManager,,5
+Assets/Scripts/01_Gameplay/World/SkyManager.Time.cs,SkyManager,,7
 Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs,SkyManager,,7
+Assets/Scripts/01_Gameplay/World/SkyManager.Wind.cs,SkyManager,,7
 Assets/Scripts/01_Gameplay/World/SkyWeatherPolicy.cs,SkyWeatherPolicy,,2
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5

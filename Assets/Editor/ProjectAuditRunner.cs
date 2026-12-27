@@ -108,6 +108,7 @@ public static class ProjectAuditRunner
             PlantCardNetworkPartialMigration.ValidateCurrentProject();
             AudioServiceMigration.ValidateCurrentProject();
             SkyManagerWeatherPartialMigration.ValidateCurrentProject();
+            SkyManagerWorldSystemsPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCardSelectionServiceMigration.ValidateCurrentProject();
             SeedBankSelectionPartialMigration.ValidateCurrentProject();
             SeedBankPlacementPartialMigration.ValidateCurrentProject();

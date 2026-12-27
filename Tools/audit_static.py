@@ -601,6 +601,10 @@ def _responsibility_area(_path):
         return ("Core audio settings adapter", "Normalize persisted sound/BGM values and apply them to the currently active BGM, wind and weather sources while leaving serialized volume ownership on AudioManager.")
     if _p == "01_Gameplay/World/SkyManager.Weather.cs":
         return ("World/SkyManager weather partial", "Keep weather temperature, rain/snow/hail transitions, weather payload synchronization and presentation/audio port calls on the original SkyManager component; preserve weather policy and provider interfaces.")
+    if _p == "01_Gameplay/World/SkyManager.Time.cs":
+        return ("World/SkyManager time partial", "Keep level clock coroutines, host time synchronization and day/night policy delegation on the original SkyManager component; preserve Time/TimeCoroutine ownership and TimeCmd payloads.")
+    if _p == "01_Gameplay/World/SkyManager.Wind.cs":
+        return ("World/SkyManager wind and lightning partial", "Keep wind direction/scale, host WeatherChange synchronization, wind audio and lightning presentation on the original SkyManager component; preserve host/client authority and timing.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -747,6 +751,10 @@ for _r in script_rows:
         _tags.extend(["audio-settings", "volume-normalization", "active-source-routing", "adapter", "serialized-field-compatibility"])
     if _path == "Assets/Scripts/01_Gameplay/World/SkyManager.Weather.cs":
         _tags.extend(["sky-manager-weather", "weather-policy", "rain-snow-hail", "weather-network-payload", "partial-class", "interface-compatibility"])
+    if _path == "Assets/Scripts/01_Gameplay/World/SkyManager.Time.cs":
+        _tags.extend(["sky-manager-time", "time-callback", "timecmd-network-payload", "day-night-policy", "partial-class"])
+    if _path == "Assets/Scripts/01_Gameplay/World/SkyManager.Wind.cs":
+        _tags.extend(["sky-manager-wind", "wind-direction", "weatherchange-network-payload", "lightning-presentation", "partial-class"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

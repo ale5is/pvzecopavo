@@ -2914,3 +2914,16 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: **exit 0**, `[SkyManagerWeatherPartialMigration] PASS`, `[PvZ Audit] Completed`. Tambien pasaron las migraciones de audio, SeedBank, PlantCard y GlobalEffectState. Log local: `AuditReports/UnityEditor/2026-12-27-sky-weather-batch-retry.log`.
 - El log batch contiene un `Debug.LogError` de `UIManager.ResolveChatTextHistoryPresentation` al instanciar UIManager durante la migracion aislada de SetPanel; esa migracion continuo y dio PASS y el batch finalizo exit 0. Queda anotado para revisar en el bloque UIManager, no se modificaron escenas ni referencias para silenciarlo.
 - No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. Lote publicado en GitHub: commit `7882f9a1` (`refactor: split SkyManager weather responsibilities`), push confirmado de `3685cce3` a `7882f9a1` en `refactor/architecture-audit`.
+
+
+## Continuacion de refactorizacion: SkyManager time/wind partials - 27-12-2026
+
+- Se movieron 14 declaraciones de tiempo/viento/relampagos a `SkyManager.Time.cs` y `SkyManager.Wind.cs`: Start/Stop/TimeAdd, DirectSetTime, dos GetIsDay, SetWindScale, UpdateWind, SetWindToward, WindScaleReSet, AffectWind, WaitLightning, NormalLightningLight y ClientLightningThis. Los 14 cuerpos coinciden con HEAD previo mediante SHA-256.
+- `SkyManager.cs` bajo de 979 a **599 lineas**. Se mantienen el mismo MonoBehaviour, campos `Time`/`TimeCoroutine`/`windScale`, `WindScale`, `lightning`, `NormalLightning`, API publica y los tipos de mensajes `TimeCmd`/`WeatherChange`.
+- La sincronizacion host/cliente, los valores `10000 + num`, el ciclo de tiempo de niveles, el cambio de direccion del viento, los puertos de audio y la temporizacion de relampagos se conservaron sin cambios en los cuerpos movidos.
+- `SkyWeatherPolicyMigration` ahora valida tambien el parcial de tiempo; se agrego `SkyManagerWorldSystemsPartialMigration` al `ProjectAuditRunner` y tests de hash/API.
+- Suite completa: **1284/1284 PASS** (`-W error`); `compileall Tools` correcto; scene-binding report actualizado a **513** aristas; test del script map 14/14.
+- Auditoria estatica: **988 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; una colision conocida `SwampStone.cs`.
+- Unity 2022.3.62f3 batch: **exit 0**, `[SkyManagerWorldSystemsPartialMigration] PASS`, `[SkyManagerWeatherPartialMigration] PASS`, `[SkyWeatherPolicyMigration] PASS` y `[PvZ Audit] Completed`. Log local: `AuditReports/UnityEditor/2026-12-27-sky-world-systems-batch.log`.
+- No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. El diagnostico no fatal de UIManager durante su migracion aislada queda registrado para el pase UI.
+- Este lote de SkyManager time/wind esta validado y pendiente de commit/push.
