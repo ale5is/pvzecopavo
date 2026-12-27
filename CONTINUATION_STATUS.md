@@ -2861,3 +2861,28 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Compilacion C# real de Unity 2022.3.62f3 en `-batchmode -nographics`: **Tundra build success**, `ProjectAuditRunner.RunBatch` completo y proceso terminado con **exit 0**. Ambas migraciones nuevas informaron PASS; tambien paso el validador de StatsManager. Unity GUI no se abrio.
 - Auditoria estatica: **964 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 0/186 UnityEvents sin metodo. Auditoria Unity: 250/250 prefabs y 13/13 escenas, 0 scripts faltantes y 2 referencias serializadas vacias heredadas, pendientes de revisar. Se mantiene una colision de basename conocida (`SwampStone.cs`).
 - C: quedo con **33.8 GB libres**, por encima del umbral de 30 GB. No se limpiaron partidas, configuraciones, metadatos de audio ni evidencias ajenas. Play Mode y revision visual siguen reservados para el final de toda la refactorizacion.
+
+
+## Continuacion de refactorizacion: SeedBank drop cards, selection y presentation - 27-12-2026
+
+- Se extrajeron 13 declaraciones de ciclo de vida/spawn a `SeedBank.DropCards.cs`: spawn de suelo/cielo/cinta, replicacion, registro y retirada de cartas. Los 13 cuerpos se compararon con el HEAD anterior y son identicos. El mismo `IDropCardSpawnReceiver` sigue implementado por `SeedBank`.
+- `SeedBank.Presentation.cs` agrupa 9 metodos de animacion, contadores de recursos y movimiento del banco; los 9 cuerpos son identicos al HEAD anterior. Se conserva `ISeedBankCardAnimationRegistry`, los coroutines, el orden de movimiento y los adapters.
+- `SeedBank.Selection.cs` incluye tambien `SpawnCardSlot`, `AllNoSunPlace`, `GetPlantNc`, `GetZombieNc`, `ClearCD`, `StartAllCD` y `ClearAllCD`. Los siete cuerpos comparan identicos al HEAD anterior. El partial conserva 23 declaraciones de seleccion/inventario/cooldown (incluidos overloads).
+- `SeedBank.cs` queda centrado en estado/campos, puentes de contexto y lifecycle Unity (`Awake`, `OnDestroy`, `Start`, `Update`). Los campos serializados, GUID del componente y API publica siguen en el mismo `MonoBehaviour`; no se modificaron escenas ni prefabs.
+- Se agregaron `SeedBankDropCardsPartialMigration` y `SeedBankPresentationPartialMigration` al `ProjectAuditRunner`; `SeedBankSelectionPartialMigration` valida ahora las 23 declaraciones. Los consumidores de tests leen el tipo completo desde todos sus partials.
+- Suite Python completa mas reciente: **1264/1264 PASS** con `-W error`; `compileall Tools` correcto. Tests focalizados SeedBank: **176/176 PASS**; presentacion 2/2; mapa 14/14.
+- Auditoria estatica: **968 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; una colision conocida `SwampStone.cs`.
+- La compilacion batch anterior del commit publicado termino con exit 0. La compilacion del nuevo lote queda pendiente: C: esta en **29.7 GB libres**, por debajo del umbral de 30 GB. No se borro Library, PackageCache, builds ni artefactos de Crash/Horizon porque pertenecen a trabajos/evidencias activos; no hay un candidato temporal local seguro con espacio suficiente. Unity Editor permanece cerrado y no se inicio otra compilacion.
+- El bloque actual todavia no se publica: primero debe recuperarse espacio de forma segura y completarse la compilacion/auditoria Unity en batch. Play Mode y revision visual siguen reservados para el cierre total.
+
+
+## Continuacion de refactorizacion: PlantCard y cierre batch - 27-12-2026
+
+- `PlantCard` se mantiene como el mismo `MonoBehaviour` y ahora organiza sus responsabilidades en parciales: `Selection` (5 declaraciones), `Cooldown` (4), `Placement` (10), `Initialization` (7), `Presentation` (3 coroutines) y `Network` (4 declaraciones contando overloads). `PlantCard.cs` conserva campos/estado serializados, puentes de interfaces y ciclo de vida Unity.
+- Los cuerpos de los metodos trasladados se compararon con el HEAD previo mediante SHA-256 y coinciden. Los metodos de red conservan `SynItem`, sus codigos, llamadas host/cliente y los puntos LAN/Relay; no se cambio el protocolo.
+- Se agregaron seis validadores de migracion PlantCard al `ProjectAuditRunner` (selection, cooldown, placement, initialization, presentation y network). Todos dieron PASS en la ultima ejecucion.
+- La suite Python completa sigue en **1276/1276 PASS** (`-W error`); `compileall Tools` correcto. Las pruebas de mapa y el inventario tambien pasan.
+- Auditoria estatica actual: **980 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; la unica colision de basename conocida sigue siendo `SwampStone.cs`.
+- Unity 2022.3.62f3 se ejecuto solo en `-batchmode -quit -nographics`: compilacion C# completada, `[PvZ Audit] Completed`, y las migraciones de SeedBank y PlantCard dieron PASS. Log: `AuditReports/UnityEditor/2026-12-27-seedbank-plantcard-batch-retry2.log`. La primera pasada encontro dos aserciones de ubicacion obsoletas en validadores; se corrigieron y la segunda pasada termino con **exit 0**.
+- No se abrio Unity GUI, no se cambio ninguna escena/prefab y no se inicio Play Mode. La validacion visual y Play Mode se reservan para cuando termine la refactorizacion integral.
+- Este lote todavia no esta publicado en GitHub. Se deben stagear solo los archivos propios de estas extracciones y validadores; preservar fuera del commit los metadatos de audio, partidas/configuraciones, evidencias locales y cambios ajenos.

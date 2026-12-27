@@ -9,8 +9,9 @@ public static class SeedBankSelectionPartialMigration
     private static readonly string[] SelectionMethods =
     {
         "SaveSelectedCard", "LoadLastCard", "ClickSelect", "CancelSelect", "PlantFailClearCD",
-        "ChangeCard", "AddCards", "GetSelectedCardId", "SendSelect", "AddCard", "ClearCardSlot",
-        "AllCancelPlace", "ChooseCard", "GetPreCard", "ClearChoose"
+        "ChangeCard", "AddCards", "GetSelectedCardId", "SendSelect", "AddCard", "SpawnCardSlot", "ClearCardSlot",
+        "AllCancelPlace", "ChooseCard", "GetPreCard", "ClearChoose", "AllNoSunPlace",
+        "GetPlantNc", "GetZombieNc", "ClearCD", "StartAllCD", "ClearAllCD"
     };
 
     public static void ValidateCurrentProject()
@@ -53,7 +54,7 @@ public static class SeedBankSelectionPartialMigration
             selectionSource.Contains("SeedBankCardSlotAllocationService.FindFirstEmptySlot(slotList)"),
             "Selection partial must preserve existing selection, persistence and slot-allocation services.");
 
-        Debug.Log("[SeedBankSelectionPartialMigration] PASS: 16 card-selection/inventory methods remain on the same compiled SeedBank type.");
+        Debug.Log("[SeedBankSelectionPartialMigration] PASS: 23 card-selection/inventory declarations remain on the same compiled SeedBank type.");
     }
 
     private static void Require(bool condition, string message)

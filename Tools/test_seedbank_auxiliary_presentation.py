@@ -1,9 +1,10 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED_BANK = (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+SEED_BANK = read_seed_bank_source(ROOT)
 CONVEYOR = (ROOT / "Assets/Scripts/05_UI/ConveyorBelt.cs").read_text(encoding="utf-8")
 SLOT = (ROOT / "Assets/Scripts/05_UI/SlotMachine.cs").read_text(encoding="utf-8")
 CONTRACT = (ROOT / "Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs").read_text(encoding="utf-8")

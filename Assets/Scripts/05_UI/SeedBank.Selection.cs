@@ -3,7 +3,7 @@ using SocketSave;
 using UnityEngine;
 
 public partial class SeedBank
-    {
+{
     public void SaveSelectedCard()
     {
         SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard);
@@ -392,4 +392,172 @@ public partial class SeedBank
 
         CardSelectionPresentation?.PlayClearChooseAnimation(nC, card, needAnimation);
     }
+    public void SpawnCardSlot()
+    {
+        ClearCardSlot();
+
+        isFull = false;
+
+        if (seedBank == null)
+            seedBank =
+                transform.GetComponent<SpriteRenderer>();
+
+        if (seedBank != null)
+        {
+            if (CardNum == 0)
+            {
+                isFull = true;
+
+                seedBank.size =
+                    new Vector2(
+                        4.9f,
+                        seedBank.size.y
+                    );
+            }
+            else
+            {
+                seedBank.size =
+                    new Vector2(
+                        4.9f +
+                        (CardNum - 4) * 0.85f,
+                        seedBank.size.y
+                    );
+            }
+
+            if (seedBank.size.x < 5.8f)
+            {
+                seedBank.size =
+                    new Vector2(
+                        5.8f,
+                        seedBank.size.y
+                    );
+            }
+        }
+
+        if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.CardSlot == null)
+        {
+            Debug.LogError("[SeedBank] Cannot create card slots: CardSlot prefab is missing.");
+            return;
+        }
+
+        CardNum = Mathf.Max(0, CardNum);
+        for (int i = 0; i < CardNum; i++)
+        {
+            GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
+            PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null;
+            if (component == null)
+            {
+                if (cardObject != null) Object.Destroy(cardObject);
+                Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
+                continue;
+            }
+
+            component.BindSeedBankContext(this);
+            component.CardSlotInit();
+            component.transform.SetParent(transform);
+
+            component.transform.localPosition =
+                new Vector3(
+                    1.75f +
+                    0.85f * i,
+                    0f
+                );
+
+            component.transform.localScale =
+                new Vector3(
+                    0.8f,
+                    0.8f
+                );
+
+            component.CardId = i;
+
+            slotList.Add(component);
+        }
+
+        if (CardSelector &&
+            slotList.Count > 0)
+        {
+            CurrSelectedId = 0;
+
+            if (Selector != null)
+            {
+                Selector.transform.localPosition =
+                    slotList[0].transform.localPosition;
+            }
+        }
+        else
+        {
+            if (Selector != null)
+                Selector.transform.localScale =
+                    Vector3.zero;
+
+            if (SelectorOff != null)
+                SelectorOff.transform.localScale =
+                    Vector3.zero;
+        }
+    }
+
+    public bool AllNoSunPlace()
+    {
+        for (int i = 0; i < slotList.Count; i++)
+        {
+            PlantCard card = slotList[i];
+
+            if (card != null &&
+                card.isChoosed &&
+                (card.CardState == CardState.CanPlace ||
+                 card.CardState == CardState.NotCD))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+    public UIPlantCardNC GetPlantNc(PlantType type)
+    {
+        UIPlantCardNC cardInfo = null;
+        if (SeedChooser.Instance != null)
+            cardInfo = SeedChooser.Instance.GetCardInfo(type);
+        if (cardInfo == null && ZombieChooser.Instance != null)
+            cardInfo = ZombieChooser.Instance.GetCardInfo(type);
+        return cardInfo;
+    }
+    public UIPlantCardNC GetZombieNc(ZombieType type)
+    {
+        if (ZombieChooser.Instance == null)
+            return null;
+
+        return ZombieChooser.Instance.GetCardInfo(type);
+    }
+    public bool ClearCD(PlantType type)
+    {
+        GameManager manager = GameManager.Instance;
+        if (manager == null)
+            return false;
+
+        // A client cannot authoritatively clear a multiplayer cooldown. The
+        // old type-8 packet carried only a card ID and a client-chosen bool,
+        // so a modified client could instantly ready any selected card.
+        OnlineNetworkServer server = manager.isServer
+            ? OnlineNetworkServer.Instance
+            : null;
+        return SeedBankCooldownService.ClearCooldown(
+            slotList,
+            type,
+            manager.isClient,
+            server != null
+                ? (System.Action<int>)(cardId => server.SendHostCD(cardId, true))
+                : null);
+    }
+    public void StartAllCD()
+    {
+        SeedBankCooldownService.StartAllCooldowns(slotList);
+    }
+    public void ClearAllCD()
+    {
+        SeedBankCooldownService.ClearAllCooldowns(slotList);
+    }
+
 }

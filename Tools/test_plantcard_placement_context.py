@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 
 
@@ -27,10 +28,8 @@ def method_body(source, signature):
 class PlantCardPlacementContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.card = read("Assets/Scripts/05_UI/PlantCard.cs")
-        cls.seed_bank = (read_seed_bank_source(ROOT) +
-                         read("Assets/Scripts/05_UI/SeedBank.Selection.cs") +
-                         read("Assets/Scripts/05_UI/SeedBank.Placement.cs"))
+        cls.card = read_plant_card_source(ROOT)
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/PlantCardPlacementContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 

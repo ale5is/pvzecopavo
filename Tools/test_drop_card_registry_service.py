@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 
 
@@ -29,7 +30,7 @@ class DropCardRegistryServiceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.service = read("Assets/Scripts/01_Gameplay/DropCardRegistryService.cs")
         cls.seed_bank = read_seed_bank_source(ROOT) + read("Assets/Scripts/05_UI/SeedBank.Selection.cs")
-        cls.plant_card = read("Assets/Scripts/05_UI/PlantCard.cs")
+        cls.plant_card = read_plant_card_source(ROOT)
         cls.editor = read("Assets/Editor/DropCardRegistryServiceMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 

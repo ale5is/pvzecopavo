@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 
 
@@ -29,7 +30,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.service = read("Assets/Scripts/01_Gameplay/DropCardSpawnService.cs")
         cls.seed_bank = read_seed_bank_source(ROOT)
-        cls.plant_card = read("Assets/Scripts/05_UI/PlantCard.cs")
+        cls.plant_card = read_plant_card_source(ROOT)
         cls.editor = read("Assets/Editor/DropCardSpawnServiceMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
         cls.message = read("Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs")

@@ -579,6 +579,22 @@ def _responsibility_area(_path):
         return ("UI/SeedBank selection and inventory partial", "Keep card selection, remote selection, persistence and slot-allocation facades on the original SeedBank component while delegating policy to existing pure services.")
     if _p == "05_UI/SeedBank.Placement.cs":
         return ("UI/SeedBank placement facade partial", "Keep plant/zombie placement, column placement and replacement compatibility methods on the original SeedBank component while delegating transactions to placement services.")
+    if _p == "05_UI/SeedBank.DropCards.cs":
+        return ("UI/SeedBank drop-card lifecycle and spawn partial", "Keep drop/sky/conveyor card creation, replication receiver and lifecycle callbacks on the original SeedBank component while delegating wire payloads and registry fan-out to existing services.")
+    if _p == "05_UI/SeedBank.Presentation.cs":
+        return ("UI/SeedBank presentation and movement partial", "Keep animation registry, resource-counter and bank/movement presentation callbacks on the original SeedBank component while delegating display state to existing presentation adapters.")
+    if _p == "05_UI/PlantCard.Selection.cs":
+        return ("UI/PlantCard selection partial", "Keep selected-card assignment, imitater resolution, selection clearing and place-selection toggles on the original PlantCard component; preserve SeedBank context and host/client selection messages.")
+    if _p == "05_UI/PlantCard.Cooldown.cs":
+        return ("UI/PlantCard cooldown partial", "Keep per-card cooldown coroutine, rest-time acceleration, resource-state transitions and cooldown reset on the original PlantCard component; preserve the cooldown-card interface.")
+    if _p == "05_UI/PlantCard.Placement.cs":
+        return ("UI/PlantCard placement partial", "Keep plant/zombie preview placement, cancellation, grid cleanup and host/client placement callbacks on the original PlantCard component; preserve existing placement service and SeedBank context contracts.")
+    if _p == "05_UI/PlantCard.Initialization.cs":
+        return ("UI/PlantCard initialization partial", "Keep card-slot setup, plant/zombie preview instantiation, sky/belt/drop initialization and level-start registration on the original PlantCard component.")
+    if _p == "05_UI/PlantCard.Presentation.cs":
+        return ("UI/PlantCard spawn presentation partial", "Keep sky descent, drop-card expiry/fade and jump coroutines on the original PlantCard component; preserve initialization handoffs and timing.")
+    if _p == "05_UI/PlantCard.Network.cs":
+        return ("UI/PlantCard network and drop lifecycle partial", "Keep drop-card synchronization, network preview messages and destruction callbacks on the original PlantCard component; preserve SynItem codes, authority checks and LAN/Relay callsites.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -703,6 +719,22 @@ for _r in script_rows:
         _tags.extend(["seedbank-selection", "card-inventory", "card-persistence", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/05_UI/SeedBank.Placement.cs":
         _tags.extend(["seedbank-placement", "plant-zombie-placement", "placement-transaction", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/SeedBank.DropCards.cs":
+        _tags.extend(["seedbank-drop-cards", "card-spawning", "card-replication", "card-lifecycle", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/SeedBank.Presentation.cs":
+        _tags.extend(["seedbank-presentation", "animation-registry", "resource-presentation", "bank-movement", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Selection.cs":
+        _tags.extend(["plant-card-selection", "imitater-selection", "seedbank-context", "selection-network-messages", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Cooldown.cs":
+        _tags.extend(["plant-card-cooldown", "cooldown-coroutine", "rest-time-acceleration", "resource-state", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Placement.cs":
+        _tags.extend(["plant-card-placement", "plant-zombie-preview", "placement-cancellation", "host-client-placement", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Initialization.cs":
+        _tags.extend(["plant-card-initialization", "card-slot-setup", "plant-zombie-preview", "level-start-registration", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Presentation.cs":
+        _tags.extend(["plant-card-presentation", "spawn-coroutines", "drop-card-expiry", "jump-animation", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/PlantCard.Network.cs":
+        _tags.extend(["plant-card-network", "synitem-protocol", "drop-card-lifecycle", "preview-messages", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":
