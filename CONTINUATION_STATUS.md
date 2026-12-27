@@ -2926,4 +2926,4 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Auditoria estatica: **988 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; una colision conocida `SwampStone.cs`.
 - Unity 2022.3.62f3 batch: **exit 0**, `[SkyManagerWorldSystemsPartialMigration] PASS`, `[SkyManagerWeatherPartialMigration] PASS`, `[SkyWeatherPolicyMigration] PASS` y `[PvZ Audit] Completed`. Log local: `AuditReports/UnityEditor/2026-12-27-sky-world-systems-batch.log`.
 - No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. El diagnostico no fatal de UIManager durante su migracion aislada queda registrado para el pase UI.
-- Este lote de SkyManager time/wind esta validado y pendiente de commit/push.
+- Lote SkyManager time/wind publicado en GitHub: commit `54ada8cd` (`refactor: split SkyManager time and wind systems`), push confirmado de `9a103ae7` a `54ada8cd` en `refactor/architecture-audit`.
