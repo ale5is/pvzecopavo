@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class OnlineNetworkClientSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
         cls.editor = read("Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs")
@@ -65,7 +66,7 @@ class OnlineNetworkClientSeedBankContextTests(unittest.TestCase):
         ):
             with self.subTest(member=member):
                 self.assertIn(member, self.contract)
-        self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
 
     def test_seedbank_binds_and_unbinds_client_context_in_either_order(self):
         awake = method_body(self.seed_bank, "private void Awake()")

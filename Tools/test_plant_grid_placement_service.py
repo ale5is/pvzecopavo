@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard gameplay ownership of plant/grid relationship mutations."""
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 import hashlib
 import unittest
 
@@ -30,7 +31,7 @@ class PlantGridPlacementServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.plant_base = (
             source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
             + source("Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs")

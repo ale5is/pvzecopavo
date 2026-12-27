@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ def read(relative):
 class MobileDefaultsAndDisplayPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.set_panel = read("Assets/Scripts/05_UI/SetPanel.cs") + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")
         cls.setting_save = read("Assets/Scripts/04_Save/Models/SettingSave.cs")
         cls.settings_store = read("Assets/Scripts/00_Core/GameSettingsStore.cs")
@@ -21,7 +22,7 @@ class MobileDefaultsAndDisplayPolicyTests(unittest.TestCase):
         cls.resolution_options = read("Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs")
         cls.frame_rate_catalog = read("Assets/Scripts/00_Core/FrameRateCatalog.cs")
         cls.setting_save = read("Assets/Scripts/04_Save/Models/SettingSave.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.mobile_camera = read("Assets/Scripts/00_Core/MobileAspectCamera.cs")
         cls.mobile_canvas = read("Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs")
         cls.boot = read("Assets/Scenes/Boot.unity")

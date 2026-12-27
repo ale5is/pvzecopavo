@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +59,7 @@ class StartButtonSeedBankPersistenceContextTests(unittest.TestCase):
         self.assertIn("GameManager.Instance.TryLoadLastCard()", click)
         self.assertIn("SeedBank persistence context is unavailable", click)
         self.assertIn("void LoadLastCard()", self.contract)
-        self.assertIn("ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard()", read("Assets/Scripts/05_UI/SeedBank.cs"))
+        self.assertIn("ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard()", read_seed_bank_source(ROOT))
         self.assertIn("TryLoadLastCard", self.editor)
 
 

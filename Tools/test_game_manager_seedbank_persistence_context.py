@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
             read("Assets/Scripts/00_Core/GameManager.cs")
             + read("Assets/Scripts/00_Core/GameManager.Profile.cs")
         )
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.registry = read("Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs")
         cls.editor = read("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
@@ -70,7 +71,7 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         self.assertIn('"TryLoadLastCard"', self.editor)
 
     def test_seedbank_binds_and_unbinds_persistence_context(self):
-        self.assertIn("ISeedBankPersistenceContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("ISeedBankPersistenceContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("GameManager.Instance.BindSeedBankPersistenceContext(this)", awake)

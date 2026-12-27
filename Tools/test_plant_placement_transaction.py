@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Guard authoritative plant placement preflight and commit ordering."""
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
+from seedbank_source import read_seed_bank_source
 import unittest
 
 
@@ -8,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def source(relative):
+    if relative == "Assets/Scripts/05_UI/SeedBank.cs":
+        return read_seed_bank_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
@@ -28,7 +32,7 @@ def method_body(text, signature):
 class PlantPlacementTransactionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.plant_base = (
             source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
             + source("Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs")

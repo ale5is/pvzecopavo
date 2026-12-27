@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ class MintBattlePlayerListSeedBankContextTests(unittest.TestCase):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCooldownContext.cs")
         cls.composite = read("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs")
         cls.manager = read("Assets/Scripts/00_Core/PlantManager.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/PlantManagerSeedBankContextMigration.cs")
 
     def test_mint_uses_injected_cooldown_context_for_all_three_plant_layers(self):

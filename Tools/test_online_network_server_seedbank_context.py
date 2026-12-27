@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
         cls.server = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -59,7 +60,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
         self.assertIn("Instance = null", destroy)
 
     def test_seedbank_adapts_existing_authoritative_operations_without_changing_their_facades(self):
-        self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
         for member in (
             "ISeedBankNetworkContext.CheckPlant", "ISeedBankNetworkContext.PlantConfirm",
             "ISeedBankNetworkContext.PlaceLikeColumn", "ISeedBankNetworkContext.CheckZombie",

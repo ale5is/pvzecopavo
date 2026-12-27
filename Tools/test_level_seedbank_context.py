@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,7 @@ class LevelSeedBankContextTests(unittest.TestCase):
             + read("Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs")
         )
         cls.lv = read("Assets/Scripts/01_Gameplay/World/LV.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT) + read("Assets/Scripts/05_UI/SeedBank.Selection.cs")
         cls.registry = read("Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")

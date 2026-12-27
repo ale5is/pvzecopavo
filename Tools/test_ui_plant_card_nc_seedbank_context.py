@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.card = read("Assets/Scripts/05_UI/UIPlantCardNC.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.seed_chooser = read("Assets/Scripts/05_UI/SeedChooser.cs")
         cls.zombie_chooser = read("Assets/Scripts/05_UI/ZombieChooser.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")

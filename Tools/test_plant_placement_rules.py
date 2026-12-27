@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the gameplay-owned plant/grid compatibility rules boundary."""
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 import hashlib
 import unittest
 
@@ -31,7 +32,7 @@ class PlantPlacementRulesTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rules = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs")
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.cob_cannon = source("Assets/Scripts/01_Gameplay/Plants/CobCannon.cs")
 
     def test_gameplay_rules_have_no_ui_or_singleton_dependency(self):

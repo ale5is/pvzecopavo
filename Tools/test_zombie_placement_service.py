@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard gameplay ownership of zombie placement checks and commits."""
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 import unittest
 
 
@@ -29,7 +30,7 @@ class ZombiePlacementServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = source("Assets/Scripts/01_Gameplay/Zombies/ZombiePlacementService.cs")
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.context = source("Assets/Scripts/00_Core/IZombiePlacementContext.cs")
 
     def test_zombie_placement_service_has_no_seedbank_or_card_view_dependency(self):

@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ class BootySeedBankContextTests(unittest.TestCase):
             read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
             + read("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs")
         )
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")
         cls.game_manager = (

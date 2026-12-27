@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.player = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.composite = read("Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs")
@@ -66,7 +67,7 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
         )
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
-        self.assertIn("IPlayerManagerSeedBankContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("IPlayerManagerSeedBankContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
         self.assertIn("PlayerManagerSeedBankContextRegistry.Register(this)", awake)
         self.assertIn("PlayerManagerSeedBankContextRegistry.Unregister(this)", destroy)
         self.assertIn("PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation)", awake)

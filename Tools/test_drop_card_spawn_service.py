@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = read("Assets/Scripts/01_Gameplay/DropCardSpawnService.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.plant_card = read("Assets/Scripts/05_UI/PlantCard.cs")
         cls.editor = read("Assets/Editor/DropCardSpawnServiceMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
@@ -66,7 +67,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
         self.assertLess(body.index("card.OnlineId = spawn.OnlineId"), body.index("return true"))
 
     def test_seedbank_keeps_public_facade_and_owns_only_creation_adapter(self):
-        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver", self.seed_bank)
+        self.assertIn("public partial class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver", self.seed_bank)
         self.assertIn("dropCardSpawns.Receive(cardSpawn, this)", method_body(self.seed_bank, "public void ClientSpawnCard("))
         self.assertIn("SpawnBeltCard(plantType, zombieType, true)", self.seed_bank)
         self.assertIn("CreateDropSpawn(card.OnlineId", self.seed_bank)

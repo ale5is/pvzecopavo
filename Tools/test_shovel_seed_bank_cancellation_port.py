@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 class ShovelSeedBankCancellationPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.seed_bank = (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+        cls.seed_bank = (
+            (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/05_UI/SeedBank.Selection.cs").read_text(encoding="utf-8")
+        )
         cls.shovel = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")
         cls.reconnect = (ROOT / "Assets/Scripts/03_Multiplayer/ReConnect.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs").read_text(encoding="utf-8")

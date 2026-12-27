@@ -575,6 +575,10 @@ def _responsibility_area(_path):
         return ("UI/display settings partial", "Keep fullscreen, monitor resolution, mobile render-scale, frame-rate, VSync and maximum-performance callbacks on the original SetPanel controller while delegating policy to existing catalogs/services.")
     if _p == "05_UI/SetPanel.MoreOptions.cs":
         return ("UI/more-options partial", "Keep the more-options navigation and gameplay-option callbacks on the original SetPanel controller while preserving GlobalLight, SeedBank, PlayerManager and SkyManager ownership.")
+    if _p == "05_UI/SeedBank.Selection.cs":
+        return ("UI/SeedBank selection and inventory partial", "Keep card selection, remote selection, persistence and slot-allocation facades on the original SeedBank component while delegating policy to existing pure services.")
+    if _p == "05_UI/SeedBank.Placement.cs":
+        return ("UI/SeedBank placement facade partial", "Keep plant/zombie placement, column placement and replacement compatibility methods on the original SeedBank component while delegating transactions to placement services.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -695,6 +699,10 @@ for _r in script_rows:
         _tags.extend(["display-settings", "frame-rate", "mobile-render-scale", "performance-mode", "partial-class"])
     if _path == "Assets/Scripts/05_UI/SetPanel.MoreOptions.cs":
         _tags.extend(["more-options", "gameplay-settings", "global-light-context", "seedbank-context", "partial-class"])
+    if _path == "Assets/Scripts/05_UI/SeedBank.Selection.cs":
+        _tags.extend(["seedbank-selection", "card-inventory", "card-persistence", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/05_UI/SeedBank.Placement.cs":
+        _tags.extend(["seedbank-placement", "plant-zombie-placement", "placement-transaction", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

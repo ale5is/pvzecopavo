@@ -67,7 +67,7 @@ class FrozenEvolutionSpawnFixTests(unittest.TestCase):
     def test_real_repository_contract_and_server_authority(self):
         root = MODULE_PATH.resolve().parents[1]
         plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
-        seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+        seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.Placement.cs").read_text(encoding="utf-8")
         placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
         client = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         server = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")

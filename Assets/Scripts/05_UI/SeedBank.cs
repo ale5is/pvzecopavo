@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
+public partial class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -949,296 +949,29 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         }
     }
 
-    public void SaveSelectedCard()
-    {
-        SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard);
-        if (GameManager.Instance == null)
-            return;
 
-        GameManager.Instance.SaveUserInfo();
-    }
 
-    public void LoadLastCard()
-    {
-        if (LV.Instance == null || LastSelectCard == null)
-            return;
 
-        SeedBankSelectionPersistenceService.Restore(
-            LastSelectCard,
-            LV.Instance.CurrSeedBankType,
-            plantType => GetPlantNc(plantType)?.ClickThis(false),
-            zombieType => GetZombieNc(zombieType)?.ClickThis(false));
-    }
 
-    public void ClickSelect(PlantCard card)
-    {
-        if (card == null)
-            return;
 
-        int num = slotList.IndexOf(card);
 
-        if (num < 0)
-            return;
 
-        if (currSelectedId >= 0 &&
-            currSelectedId < slotList.Count &&
-            slotList[currSelectedId] != null)
-        {
-            slotList[currSelectedId].WantPlaceThis();
-        }
 
-        CurrSelectedId = num;
-    }
 
-    public void CancelSelect()
-    {
-        if (!CardSelector)
-            return;
 
-        if (Selector != null)
-            Selector.transform.localScale = Vector3.zero;
 
-        if (SelectorOff != null)
-            SelectorOff.transform.localScale = Vector3.one;
-    }
 
-    public void PlantFailClearCD(int cardID)
-    {
-        SeedBankCooldownService.ClearFailedCooldown(slotList, cardID);
-    }
 
-    public void ChangeCard(
-        int plantId,
-        int cardId)
-    {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (i == cardId - 1 && slotList[i] != null)
-            {
-                UIPlantCardNC cardInfo = SeedChooser.Instance != null
-                    ? SeedChooser.Instance.GetCardInfo(plantId)
-                    : null;
 
-                if (cardInfo != null)
-                {
-                    slotList[i].AddChoose(cardInfo);
-                    slotList[i].currTimeForCd = 0f;
-                }
-            }
-        }
-    }
 
-    public void AddCards(
-        List<CardType> cardTypes,
-        bool canAddSlot)
-    {
-        if (cardTypes == null)
-            return;
 
-        for (int i = 0; i < cardTypes.Count; i++)
-        {
-            AddCard(
-                cardTypes[i].plantType,
-                cardTypes[i].zombieType,
-                0f,
-                false,
-                canAddSlot
-            );
 
-            int localCardId = GetSelectedCardId(
-                cardTypes[i].plantType,
-                cardTypes[i].zombieType
-            );
-            if (localCardId < 0)
-                continue;
 
-            SendSelect(
-                cardTypes[i].plantType,
-                cardTypes[i].zombieType,
-                localCardId
-            );
-        }
-    }
 
-    private int GetSelectedCardId(
-        PlantType plantType,
-        ZombieType zombieType)
-    {
-        return SeedBankCardSelectionService.FindSelectedCardId(
-            slotList, plantType, zombieType);
-    }
 
-    private void SendSelect(
-        PlantType CardPlantType,
-        ZombieType CardZombieType,
-        int cardId)
-    {
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isClient &&
-            OnlineNetworkClient.Instance != null)
-        {
-            OnlineNetworkClient.Instance.SelectCard(
-                SeedBankSelectionMessageFactory.CreateClientMessage(
-                    CardPlantType, CardZombieType, false, true, cardId)
-            );
-        }
 
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null &&
-            GameManager.Instance.LocalPlayerSave != null)
-        {
-            OnlineNetworkServer.Instance.SelectCard(
-                SeedBankSelectionMessageFactory.CreateHostMessage(
-                    GameManager.Instance.LocalPlayerSave.playerName,
-                    CardPlantType, CardZombieType, false, true, 0)
-            );
-        }
-    }
 
-    public void AddCard(
-        PlantType type,
-        ZombieType type1,
-        float CurrCd,
-        bool CanUnChoose,
-        bool canAddSlot)
-    {
-        if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP)
-            return;
 
-        UIPlantCardNC card = null;
-
-        if (type != PlantType.Nope)
-            card = GetPlantNc(type);
-        else if (type1 != ZombieType.Nope)
-            card = GetZombieNc(type1);
-
-        if (card == null || !card.IsUnLock)
-            return;
-
-        if (isNoCD)
-            CurrCd = 0f;
-
-        int emptySlot = SeedBankCardSlotAllocationService.FindFirstEmptySlot(slotList);
-        if (emptySlot >= 0)
-        {
-            PlantCard slot = slotList[emptySlot];
-            slot.AddChoose(card);
-            slot.CDTo(CurrCd);
-            slot.CanUnChoose = CanUnChoose;
-            card.IsChoosed = true;
-            ChoosedNum++;
-            return;
-        }
-
-        if (SeedBankCardSlotAllocationService.CanCreateSlot(canAddSlot, slotList.Count, 15))
-        {
-            if (seedBank != null)
-            {
-                seedBank.size =
-                    new Vector2(
-                        4.9f +
-                        (slotList.Count + 1 - 4) *
-                        0.85f,
-                        seedBank.size.y
-                    );
-            }
-
-            if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
-                GameManager.Instance.GameConf.CardSlot == null)
-            {
-                Debug.LogError("[SeedBank] Cannot add a card slot: CardSlot prefab is missing.");
-                return;
-            }
-
-            GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
-            PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null;
-            if (component == null)
-            {
-                if (cardObject != null) Object.Destroy(cardObject);
-                Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
-                return;
-            }
-
-            component.BindSeedBankContext(this);
-            component.CardSlotInit();
-            component.transform.SetParent(transform);
-
-            component.transform.localPosition =
-                new Vector3(
-                    1.75f +
-                    0.85f * slotList.Count,
-                    0f
-                );
-
-            component.transform.localScale =
-                new Vector3(
-                    0.8f,
-                    0.8f
-                );
-
-            component.CardId = slotList.Count;
-            slotList.Add(component);
-
-            component.AddChoose(card);
-            component.CDTo(CurrCd);
-            component.CanUnChoose = CanUnChoose;
-            card.IsChoosed = true;
-            ChoosedNum++;
-        }
-    }
-
-    public void ClearCardSlot()
-    {
-        if (slotList == null) slotList = new List<PlantCard>();
-        if (uICardAnims == null) uICardAnims = new List<UIPlantCardAnimation>();
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            PlantCard card = slotList[i];
-
-            if (card != null)
-            {
-                if (card.isChoosed)
-                {
-                    card.ClearChoose(true);
-                    ChoosedNum--;
-                }
-
-                card.DestroyCardSlot();
-            }
-        }
-
-        dropCards.DestroyAll();
-
-        ClearCardAnimations();
-
-        AuxiliaryPresentation?.ClearConveyorCards();
-
-        ChoosedNum = 0;
-
-        slotList.Clear();
-
-        isFull = false;
-        currSelectedId = 0;
-
-        if (PlayerManager.Instance != null)
-            PlayerManager.Instance.ClearCardUpdateEvent();
-    }
-
-    public void AllCancelPlace(bool NoSelect)
-    {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null)
-                slotList[i].CancelPlace();
-        }
-
-        dropCards.CancelAllPlacement();
-
-        if (NoSelect)
-            CancelSelect();
-    }
 
     /*
      * Selecciona una carta en el SeedBank remoto.
@@ -1247,69 +980,14 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
      * El PlantCard remoto recibe AddChoose(nC), por lo que
      * conserva CardPlantType/CardZombieType.
      */
-    public bool ChooseCard(
-        UIPlantCardNC nC,
-        bool needAnimation = true)
-    {
-        if (nC == null ||
-            slotList.Count < 1)
-        {
-            return false;
-        }
 
-        int freeSlot = SeedBankCardSelectionService.FindFirstAvailableIndex(slotList);
 
-        if (freeSlot < 0)
-            return false;
 
-        DecidedCardNum = freeSlot;
-
-        PlantCard target =
-            slotList[DecidedCardNum];
-
-        if (target == null)
-            return false;
-
-        target.AddChoose(nC);
-        target.isChoosed = true;
-
-        ChoosedNum++;
-
-        CardSelectionPresentation?.PlayChooseAnimation(nC, target, needAnimation);
-
-        return true;
-    }
-
-    public PlantCard GetPreCard(PlantCard pC)
-    {
-        if (pC == null || slotList == null)
-            return null;
-
-        int num = slotList.IndexOf(pC);
-        if (num <= 0)
-            return null;
-
-        return slotList[num - 1];
-    }
 
     /*
      * Mtodo original conservado para compatibilidad.
      */
-    public void ClearChoose(
-        UIPlantCardNC nC,
-        PlantCard pC)
-    {
-        if (pC == null)
-            return;
 
-        if (ChoosedNum > 0)
-            ChoosedNum--;
-
-        if (pC.isChoosed)
-            pC.ClearChoose(true);
-
-        CardSelectionPresentation?.PlayClearChooseAnimation(nC, pC);
-    }
 
     /*
      * NUEVO:
@@ -1319,42 +997,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
      * as que podemos recuperar exactamente la UIPlantCardNC
      * que haba sido bloqueada.
      */
-    public void ClearChoose(
-        int cardId,
-        bool needAnimation)
-    {
-        int cardIndex = SeedBankCardSelectionService.FindIndexByCardId(slotList, cardId);
-        if (cardIndex < 0)
-            return;
 
-        PlantCard card = slotList[cardIndex];
-
-        PlantType plantType =
-            card.CardPlantType;
-
-        ZombieType zombieType =
-            card.CardZombieType;
-
-        UIPlantCardNC nC = null;
-
-        if (plantType != PlantType.Nope)
-            nC = GetPlantNc(plantType);
-        else if (zombieType != ZombieType.Nope)
-            nC = GetZombieNc(zombieType);
-
-        if (nC != null)
-            nC.IsChoosed = false;
-
-        if (card.isChoosed)
-        {
-            card.ClearChoose(true);
-
-            if (ChoosedNum > 0)
-                ChoosedNum--;
-        }
-
-        CardSelectionPresentation?.PlayClearChooseAnimation(nC, card, needAnimation);
-    }
 
     public bool ClearCD(PlantType type)
     {
@@ -1385,244 +1028,6 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     public void ClearAllCD()
     {
         SeedBankCooldownService.ClearAllCooldowns(slotList);
-    }
-
-    public void LikeColumnPlace(
-        Grid grid,
-        PlantType plantType,
-        ZombieType zombieType,
-        int SPCode,
-        string Name,
-        bool isRat)
-    {
-        if (grid == null ||
-            LV.Instance == null ||
-            LV.Instance.LvSpStates == null ||
-            !LV.Instance.LvSpStates.Contains(LVSpState.PlantLikeColumn) ||
-            MapManager.Instance == null)
-            return;
-
-        List<Grid> columnGrids =
-            MapManager.Instance.GetColumnGrids(
-                grid.Position
-            );
-
-        if (columnGrids == null)
-            return;
-
-        for (int i = 0; i < columnGrids.Count; i++)
-        {
-            Grid candidateGrid = columnGrids[i];
-            if (candidateGrid == null || candidateGrid == grid)
-                continue;
-
-            if (plantType != PlantType.Nope)
-            {
-                if (PlantManager.Instance == null)
-                    return;
-
-                PlantBase newPlant =
-                    PlantManager.Instance.GetNewPlant(
-                        plantType
-                    );
-
-                if (newPlant == null)
-                    continue;
-
-                if (CheckPlant(
-                        newPlant,
-                        candidateGrid,
-                        -1,
-                        Name))
-                {
-                    if (!PlantConfirm(
-                        newPlant,
-                        candidateGrid,
-                        -1,
-                        SPCode,
-                        Name
-                    ))
-                    {
-                        Object.Destroy(newPlant.gameObject);
-                    }
-                }
-                else
-                {
-                    Object.Destroy(newPlant.gameObject);
-                }
-            }
-            else if (zombieType != ZombieType.Nope)
-            {
-                if (ZombieManager.Instance == null)
-                    return;
-
-                ZombieBase newZombie =
-                    ZombieManager.Instance.GetNewZombie(
-                        zombieType
-                    );
-
-                if (newZombie == null)
-                    continue;
-
-                newZombie.CreateInit(
-                    false,
-                    null,
-                    isRat
-                );
-
-                if (CheckZombie(
-                        zombieType,
-                        candidateGrid,
-                        -1,
-                        Name))
-                {
-                    ZombieConfirm(
-                        zombieType,
-                        newZombie,
-                        candidateGrid,
-                        -1,
-                        Name,
-                        isRat
-                    );
-                }
-                else
-                {
-                    Object.Destroy(newZombie.gameObject);
-                }
-            }
-        }
-    }
-
-    public bool CheckPlant(
-        PlantBase plant,
-        Grid grid,
-        int NeedSun,
-        string PlacePlayer)
-    {
-        return PlantPlacementService.CanPlacePlant(
-            plant,
-            grid,
-            NeedSun,
-            PlacePlayer,
-            this);
-    }
-
-        public bool PlantConfirm(
-        PlantBase plant,
-        Grid grid,
-        int NeedSun,
-        int SPcode,
-        string PlacePlayer)
-    {
-        return PlantPlacementService.TryPlacePlant(
-            plant,
-            grid,
-            NeedSun,
-            SPcode,
-            PlacePlayer,
-            this);
-    }
-
-    int IPlantPlacementContext.CurrentOrderNum => CurrOrderNum;
-
-    int? IPlantPlacementContext.ResolvePlantCost(PlantType plantType)
-    {
-        UIPlantCardNC card = GetPlantNc(plantType);
-        return card != null ? (int?)card.NeedNum : null;
-    }
-
-    void IPlantPlacementContext.AdvanceOrder()
-    {
-        CurrOrderNum++;
-    }
-
-    public void SetGridInfo(
-        PlantBase plant,
-        Grid grid,
-        int NeedSun,
-        string PlacePlayer)
-    {
-        GameManager gameManager = GameManager.Instance;
-        var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
-        bool isLocalPlayer = localSave != null &&
-            PlacePlayer == localSave.playerName;
-
-        PlantPlacementService.ApplyGridInfo(
-            plant,
-            grid,
-            NeedSun,
-            PlacePlayer,
-            isLocalPlayer);
-    }
-
-    public bool CheckZombie(
-        ZombieType type2,
-        Grid grid,
-        int NeedMoon,
-        string PlacePlayer)
-    {
-        return ZombiePlacementService.CanPlaceZombie(
-            type2,
-            grid,
-            NeedMoon,
-            PlacePlayer,
-            this);
-    }
-
-    public bool ZombieConfirm(
-        ZombieType type,
-        ZombieBase zombie,
-        Grid grid,
-        int NeedMoon,
-        string PlacePlayer,
-        bool ratZombie)
-    {
-        return ZombiePlacementService.TryPlaceZombie(
-            type,
-            zombie,
-            grid,
-            NeedMoon,
-            PlacePlayer,
-            ratZombie,
-            this);
-    }
-
-    int? IZombiePlacementContext.ResolveZombieCost(ZombieType zombieType)
-    {
-        UIPlantCardNC card = GetZombieNc(zombieType);
-        return card != null ? (int?)card.NeedNum : null;
-    }
-
-    public enum PlantReplaceResult
-    {
-        NotStarted,
-        Replaced,
-        OldPlantRemoved
-    }
-
-    public void ReplacePlant(
-        PlantBase plant,
-        PlantType type)
-    {
-        TryReplacePlant(plant, type);
-    }
-
-    public PlantReplaceResult TryReplacePlant(
-        PlantBase plant,
-        PlantType type)
-    {
-        PlantPlacementService.PlantReplaceResult result =
-            PlantPlacementService.TryReplacePlant(plant, type, this);
-
-        switch (result)
-        {
-            case PlantPlacementService.PlantReplaceResult.Replaced:
-                return PlantReplaceResult.Replaced;
-            case PlantPlacementService.PlantReplaceResult.OldPlantRemoved:
-                return PlantReplaceResult.OldPlantRemoved;
-            default:
-                return PlantReplaceResult.NotStarted;
-        }
     }
 
     public void StartMove(SeedBankType type)

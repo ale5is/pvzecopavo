@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class SeedChooserSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.chooser = read("Assets/Scripts/05_UI/SeedChooser.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
 
     def test_seedbank_reference_is_runtime_only_and_resolved_from_the_registry(self):
         self.assertNotIn("[SerializeField] private SeedBank seedBank", self.chooser)

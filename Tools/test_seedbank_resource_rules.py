@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class SeedBankResourceRulesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = source("Assets/Scripts/01_Gameplay/SeedBankResourceRules.cs")
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.runner = source("Assets/Editor/ProjectAuditRunner.cs")
         cls.editor_migration = source("Assets/Editor/SeedBankResourceRulesMigration.cs")
 

@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ class UIPlantCardVaseSeedBankContextTests(unittest.TestCase):
         cls.card = read("Assets/Scripts/05_UI/UIPlantCard.cs")
         cls.vase = read("Assets/Scripts/01_Gameplay/World/Vase.cs")
         cls.manager = read("Assets/Scripts/01_Gameplay/World/LvItemManager.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankVaseContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs")
         cls.editor = read("Assets/Editor/VaseSeedBankContextMigration.cs")

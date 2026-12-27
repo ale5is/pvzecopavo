@@ -37,7 +37,8 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("StatsManager view contract or singleton ownership changed.");
 
             string controllerSource = File.ReadAllText("Assets/Scripts/00_Core/StatsManager.cs");
-            string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
+            string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs");
             if (!controllerSource.Contains("StatsRecorder.AddStatsNum(stats, addNum)") ||
                 !controllerSource.Contains("StatsRecorder.ClearStatsNum(stats)") ||
                 !controllerSource.Contains("View?.ShowStats(StatsSave)") ||

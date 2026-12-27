@@ -75,6 +75,7 @@ class StatsManagerPresentationMigrationTests(unittest.TestCase):
         self.assertIn("StatsManagerPresentationMigration.ValidateCurrentProject();", self.runner)
         self.assertIn("IStatsManagerView.ShowStats", self.editor)
         self.assertIn("controllerSource.Contains(\"View?.ShowStats(StatsSave)\")", self.editor)
+        self.assertIn('File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")', self.editor)
         self.assertIn("adapterSource.Contains(\"Instantiate(StatsDisPreFab)\")", self.editor)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn('"old_source": ("StatsManager", _old_field)', self.inventory)

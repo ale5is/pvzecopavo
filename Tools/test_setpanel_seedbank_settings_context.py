@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,7 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
             + read("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs")
             + read("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")
         )
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.ui_manager = read("Assets/Scripts/00_Core/UIManager.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs")
         cls.editor = read("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs")

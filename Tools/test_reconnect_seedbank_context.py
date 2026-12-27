@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class ReconnectSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.reconnect = read("Assets/Scripts/03_Multiplayer/ReConnect.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/GloveSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 

@@ -2850,3 +2850,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Auditoria estatica: **960 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, **0/186** UnityEvents sin metodo; una colision conocida `SwampStone.cs`. Suite completa pendiente de repeticion.
 - Suite Python completa posterior a esta extraccion: **1253/1253 PASS** (`-W error`, 65.5 s); `compileall Tools` y validador StatsRecorder PASS.
 - Unity permanece cerrado hasta completar la refactorizacion.
+
+
+## Continuacion de refactorizacion: SeedBank selection y placement partials - 27-12-2026
+
+- Se completo la separacion de seleccion/inventario en `SeedBank.Selection.cs` (15 nombres de metodo; `ClearChoose` conserva sus dos overloads) y se separo la fachada de colocacion/reemplazo en `SeedBank.Placement.cs` (8 metodos publicos, bridges explicitos de contexto y `PlantReplaceResult`). `SeedBank` conserva el mismo `MonoBehaviour`, sus campos serializados y las interfaces existentes.
+- Comparacion contra el HEAD anterior: **8/8 cuerpos de colocacion identicos** (`LikeColumnPlace`, `CheckPlant`, `PlantConfirm`, `SetGridInfo`, `CheckZombie`, `ZombieConfirm`, `ReplacePlant`, `TryReplacePlant`). No se modificaron escenas ni prefabs.
+- Se registraron las dos migraciones de partial en `ProjectAuditRunner` y se actualizaron los validadores/test consumers para leer todos los archivos parciales. Se corrigio un falso negativo existente en `StatsManagerPresentationMigration`: los callsites de estadisticas ya viven en `SetPanel.MoreOptions.cs`, no en `SetPanel.cs`.
+- Suite Python completa: **1258/1258 PASS** con `-W error`; `compileall Tools` correcto. Pruebas focalizadas: SeedBank **170/170**, colocacion **27/27**, mapa **14/14**.
+- Compilacion C# real de Unity 2022.3.62f3 en `-batchmode -nographics`: **Tundra build success**, `ProjectAuditRunner.RunBatch` completo y proceso terminado con **exit 0**. Ambas migraciones nuevas informaron PASS; tambien paso el validador de StatsManager. Unity GUI no se abrio.
+- Auditoria estatica: **964 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; 0/186 UnityEvents sin metodo. Auditoria Unity: 250/250 prefabs y 13/13 escenas, 0 scripts faltantes y 2 referencias serializadas vacias heredadas, pendientes de revisar. Se mantiene una colision de basename conocida (`SwampStone.cs`).
+- C: quedo con **33.8 GB libres**, por encima del umbral de 30 GB. No se limpiaron partidas, configuraciones, metadatos de audio ni evidencias ajenas. Play Mode y revision visual siguen reservados para el final de toda la refactorizacion.

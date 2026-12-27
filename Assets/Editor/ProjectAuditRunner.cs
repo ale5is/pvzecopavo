@@ -99,6 +99,8 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.DropCardRegistryServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.DropCardSpawnServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCardSelectionServiceMigration.ValidateCurrentProject();
+            SeedBankSelectionPartialMigration.ValidateCurrentProject();
+            SeedBankPlacementPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankSelectionMessageFactoryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCardSlotAllocationServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.PlantCardPlacementContextMigration.ValidateCurrentProject();

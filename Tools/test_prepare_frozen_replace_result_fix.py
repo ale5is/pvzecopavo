@@ -16,7 +16,7 @@ class FrozenReplaceResultTests(unittest.TestCase):
         root = MODULE_PATH.resolve().parents[1]
         cls.plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
         cls.plant_placement = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs").read_text(encoding="utf-8")
-        cls.seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+        cls.seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.Placement.cs").read_text(encoding="utf-8")
         cls.placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
 
     def test_real_source_is_migrated_and_generator_is_idempotent(self):

@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ class OnlineSeedBankCardInventoryContextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.online_seed_bank = read("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
         cls.player_manager = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs")
         cls.editor = read("Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")

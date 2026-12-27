@@ -201,8 +201,13 @@ Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,SeedBankCardSlotAllo
 Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,TestSlot,ISeedBankCardSlotAvailability,8
 Assets/Editor/SeedBankCooldownServiceMigration.cs,SeedBankCooldownServiceMigration,,11
 Assets/Editor/SeedBankCooldownServiceMigration.cs,TestCard,ISeedBankCooldownCard,13
+Assets/Editor/SeedBankPlacementPartialMigration.cs,SeedBankPlacementPartialMigration,,7
+Assets/Editor/SeedBankPlacementPartialMigration.cs,SeedBank,"MonoBehaviour"") && placementSource.Contains(""public partial class SeedBank""), ""SeedBank placement partial must retain the existing MonoBehaviour identity.""); MethodInfo[] methods = typeof(SeedBank).GetMethods( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < PlacementMethods.Length; i++)",21
 Assets/Editor/SeedBankResourceRulesMigration.cs,SeedBankResourceRulesMigration,,10
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,SeedBankSelectionMessageFactoryMigration,,7
+Assets/Editor/SeedBankSelectionPartialMigration.cs,SeedBankSelectionPartialMigration,,7
+Assets/Editor/SeedBankSelectionPartialMigration.cs,SeedBank,"MonoBehaviour"") && selectionSource.Contains(""public partial class SeedBank""), ""SeedBank must retain the same MonoBehaviour identity across its partial source files.""); MethodInfo[] methods = typeof(SeedBank).GetMethods( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < SelectionMethods.Length; i++)",22
+Assets/Editor/SeedBankSelectionPartialMigration.cs,bridges,,48
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersistenceMigration,,11
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SeedCChangePagePresentationMigration,,15
@@ -586,6 +591,8 @@ Assets/Scripts/05_UI/RelayHostConnectionFormPresenter.cs,RelayHostConnectionForm
 Assets/Scripts/05_UI/RelayJoinConnectionFormPresenter.cs,RelayJoinConnectionFormPresenter,MonoBehaviour,6
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver",6
+Assets/Scripts/05_UI/SeedBank.Placement.cs,SeedBank,,4
+Assets/Scripts/05_UI/SeedBank.Selection.cs,SeedBank,,5
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation, ISeedBankCardAnimationRegistry",9
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",4
 Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,SeedCChangePageViewAdapter,"MonoBehaviour, ISeedCChangePageView",5

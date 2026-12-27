@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 PLANT_BASE_PLACEMENT = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs"
-SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
+SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.Placement.cs"
 PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
 
 SEED_REPLACEMENT = """    public enum PlantReplaceResult
@@ -396,8 +396,8 @@ def main() -> int:
         difflib.unified_diff(
             seed_bank.splitlines(keepends=True),
             new_seed_bank.splitlines(keepends=True),
-            fromfile="a/Assets/Scripts/05_UI/SeedBank.cs",
-            tofile="b/Assets/Scripts/05_UI/SeedBank.cs",
+            fromfile="a/Assets/Scripts/05_UI/SeedBank.Placement.cs",
+            tofile="b/Assets/Scripts/05_UI/SeedBank.Placement.cs",
         )
     )
     patch += "".join(

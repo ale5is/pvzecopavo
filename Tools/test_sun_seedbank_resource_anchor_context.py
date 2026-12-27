@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class SunSeedBankResourceAnchorContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.sun = read("Assets/Scripts/00_Core/Sun.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs")
         cls.migration = read("Assets/Editor/SeedBankCardPlacementCancellationMigration.cs")
@@ -61,7 +62,7 @@ class SunSeedBankResourceAnchorContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("SeedBankResourceAnchorRegistry.Register(this)", awake)
         self.assertIn("SeedBankResourceAnchorRegistry.Unregister(this)", destroy)
-        self.assertIn("ISeedBankResourceAnchorContext", self.seed_bank.split("public class SeedBank", 1)[1].split("\n{", 1)[0])
+        self.assertIn("ISeedBankResourceAnchorContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("\n{", 1)[0])
         self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
         self.assertIn("ReferenceEquals(Current, context)", self.registry)
 

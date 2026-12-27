@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ class SeedBankSelectionMessageFactoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.factory = read("Assets/Scripts/01_Gameplay/SeedBankSelectionMessageFactory.cs")
         cls.dto = read("Assets/Scripts/03_Multiplayer/Messages/SelectCard.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT) + read("Assets/Scripts/05_UI/SeedBank.Selection.cs")
         cls.plant_card = read("Assets/Scripts/05_UI/PlantCard.cs")
         cls.card_info = read("Assets/Scripts/05_UI/UIPlantCardNC.cs")
         cls.battle_players = read("Assets/Scripts/03_Multiplayer/BattlePlayerList.cs")

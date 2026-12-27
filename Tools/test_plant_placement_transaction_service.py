@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the gameplay-owned authoritative plant placement transaction."""
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 import re
 import unittest
 
@@ -30,7 +31,7 @@ class PlantPlacementTransactionServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
-        cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.context = source("Assets/Scripts/00_Core/IPlantPlacementContext.cs")
         cls.card_context = source("Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs")
 

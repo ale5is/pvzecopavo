@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ class RottenImitaterSeedBankContextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rotten = read("Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs")
         cls.manager = read("Assets/Scripts/00_Core/PlantManager.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs")
         cls.editor = read("Assets/Editor/PlantManagerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
@@ -57,7 +58,7 @@ class RottenImitaterSeedBankContextTests(unittest.TestCase):
         self.assertIn("seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null)", load)
 
     def test_seedbank_implements_and_binds_the_transformation_context(self):
-        self.assertIn("public class SeedBank :", self.seed_bank)
+        self.assertIn("public partial class SeedBank :", self.seed_bank)
         self.assertIn("IPlantManagerSeedBankContext", self.seed_bank)
         self.assertIn("ISeedBankPlantTransformationContext", (ROOT / "Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs").read_text(encoding="utf-8"))
         self.assertIn("bool CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName);", self.contract)

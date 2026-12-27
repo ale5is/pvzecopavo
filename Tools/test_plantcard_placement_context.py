@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,9 @@ class PlantCardPlacementContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.card = read("Assets/Scripts/05_UI/PlantCard.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = (read_seed_bank_source(ROOT) +
+                         read("Assets/Scripts/05_UI/SeedBank.Selection.cs") +
+                         read("Assets/Scripts/05_UI/SeedBank.Placement.cs"))
         cls.editor = read("Assets/Editor/PlantCardPlacementContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -48,7 +51,7 @@ class PlantCardPlacementContextTests(unittest.TestCase):
         self.assertNotIn("SeedBank.Instance", self.card)
 
     def test_seedbank_binds_context_before_every_plantcard_initialization(self):
-        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver", self.seed_bank)
+        self.assertIn("public partial class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver", self.seed_bank)
         paths = (
             ("private PlantCard SpawnDropCard(", "card.BindSeedBankContext(this)", "card.InitForDrop("),
             ("private PlantCard SpawnSkyCard(", "card.BindSeedBankContext(this)", "card.InitForSky("),

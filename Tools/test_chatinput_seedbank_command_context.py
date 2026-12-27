@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from seedbank_source import read_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCommandContext.cs")
         cls.chat = read("Assets/Scripts/03_Multiplayer/ChatInput.cs")
-        cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.seed_bank = read_seed_bank_source(ROOT)
         cls.registry = read("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs")
         cls.editor = read("Assets/Editor/ChatInputSeedBankCommandContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
@@ -66,7 +67,7 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
         self.assertNotIn("SeedBank.Instance", self.chat.replace(method_body(self.chat, "private void Awake()"), ""))
 
     def test_seedbank_binds_and_unbinds_command_context_in_both_awake_orders(self):
-        self.assertIn("ISeedBankCommandContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("ISeedBankCommandContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("ChatInput.Instance.BindSeedBankCommandContext(this)", awake)
