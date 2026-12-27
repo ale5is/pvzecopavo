@@ -2899,4 +2899,6 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Auditoria estatica actual: **983 scripts**, 0 GUID faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas, 0/186 UnityEvents sin metodo; colision conocida `SwampStone.cs`.
 - Unity 2022.3.62f3 batch: **exit 0**, compilacion C# correcta, `[AudioServiceMigration] PASS`, y las migraciones de SeedBank/PlantCard tambien PASS. Log local: `AuditReports/UnityEditor/2026-12-27-audio-service-batch.log`.
 - No se abrio Unity GUI, no se modificaron escenas/prefabs y no se inicio Play Mode. La revision visual y Play Mode siguen pendientes del cierre integral.
-- Este bloque de audio esta validado y pendiente de commit/push. Mantener fuera del commit los `.meta` de audio locales, partidas/configuraciones y evidencias de otros proyectos.
+- Bloque de audio publicado en GitHub: commit `bb77e905` (`refactor: extract audio playback and settings services`), push confirmado de `ad41a313` a `bb77e905` en `refactor/architecture-audit`. Se dejaron fuera los `.meta` de audio locales, partidas/configuraciones y evidencias de otros proyectos.
+
+- Espacio libre tras esta entrega: aproximadamente **40 GB**. Unity Editor sigue cerrado; solo se uso batchmode y no se abrio la interfaz.
