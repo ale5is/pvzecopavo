@@ -3338,3 +3338,4 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `audit_static.py` tambien preserva las clasificaciones semanticas existentes de `28-script-migration-catalog.csv` (`area`, `risk_tags`, `refactor_direction`) al regenerar metricas y adjuntos. Se valido el ciclo completo scan -> reportes de escena -> script map: 14/14 y 4/4 PASS.
 - Suite Python completa despues de las correcciones: **1239/1239 PASS** (`-W error`); `compileall Tools` y validador StatsRecorder PASS.
 - La auditoria Unity remota `52027858833` no compilo: el job fue omitido al no existir el secreto `UNITY_LICENSE`. La validacion C# sigue pendiente; no se abrio Unity GUI.
+- Re-ejecucion `52029190401`: static full-project audit y `Reconnect credential store behavior` SUCCESS; se completaron los 55 pasos de auditoria estatica. Run `52029190283` reporta SUCCESS con el job de Unity Editor SKIPPED por falta de `UNITY_LICENSE`; no se considera compilacion C#.
