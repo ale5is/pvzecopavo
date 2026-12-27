@@ -45,7 +45,9 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         cls.session_contract = SESSION_CONTRACT_PATH.read_text(encoding="utf-8")
         cls.feedback = FEEDBACK_PATH.read_text(encoding="utf-8")
         cls.feedback_contract = FEEDBACK_CONTRACT_PATH.read_text(encoding="utf-8")
-        cls.ui_manager = UI_MANAGER_PATH.read_text(encoding="utf-8")
+        cls.ui_manager = UI_MANAGER_PATH.read_text(encoding="utf-8") + (
+            ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs"
+        ).read_text(encoding="utf-8")
         cls.log_panel = LOG_PANEL_PATH.read_text(encoding="utf-8")
         cls.log_panel_contract = LOG_PANEL_CONTRACT_PATH.read_text(encoding="utf-8")
         cls.client = CLIENT_PATH.read_text(encoding="utf-8")

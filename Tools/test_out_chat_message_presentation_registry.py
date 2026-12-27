@@ -11,7 +11,7 @@ ASSETS = ROOT / "Assets"
 class OutChatMessagePresentationRegistryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.chat_input = (ASSETS / "Scripts/03_Multiplayer/ChatInput.cs").read_text(encoding="utf-8")
         cls.provider = (ASSETS / "Scripts/03_Multiplayer/OutChatTextGroup.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IOutChatMessagePresentation.cs").read_text(encoding="utf-8")

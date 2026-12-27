@@ -89,7 +89,7 @@ namespace Pavo.EditorAudit
 
             string controller = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs");
-            string uiManager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string uiManager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             if (!controller.Contains("OfType<IChatInputPresentation>()") ||
                 !controller.Contains("presentation = providers[0];") ||
                 !controller.Contains("private InputField InputField =>") ||

@@ -156,7 +156,7 @@ namespace Pavo.EditorAudit
                 typeof(ChooserPresentationAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("UIManager and IChooserPresentation source contract is incomplete or exposes a concrete chooser type.");
 
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string almanacSource = File.ReadAllText("Assets/Scripts/02_StartScene/AlmanacScence.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/ChooserPresentationAdapter.cs");
             if (!managerSource.Contains("OfType<IChooserPresentation>()") ||

@@ -80,7 +80,7 @@ namespace Pavo.EditorAudit
                 !Regex.IsMatch(buttonBlock, @"(?m)^        m_MethodName: Confirm\r?$"))
                 throw new InvalidOperationException("The original Confirm Button persistent event must continue targeting LogPanel.Confirm.");
 
-            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string logPanelSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanel.cs");
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
                 File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs") +

@@ -272,6 +272,8 @@ Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
 Assets/Editor/TimetablePresentationMigration.cs,TimetablePresentationMigration,,18
 Assets/Editor/TimetablePresentationMigration.cs,TimetableWeatherStateFixture,IWeatherStateProvider,254
 Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,17
+Assets/Editor/UIManagerPartialMigration.cs,UIManagerPartialMigration,,9
+Assets/Editor/UIManagerPartialMigration.cs,UIManager,"MonoBehaviour"") && typeof(UIManager).IsSubclassOf(typeof(MonoBehaviour)) && typeof(UIManager).GetField(""Instance"", BindingFlags.Public | BindingFlags.Static) != null, ""UIManager must retain its original MonoBehaviour identity and singleton.""); for (int i = 0; i < ResolutionMethods.Length; i++)",27
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
 Assets/Editor/UIPlantCardNCViewMigration.cs,UIPlantCardNCViewMigration,,14
@@ -470,7 +472,8 @@ Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,10
 Assets/Scripts/00_Core/Sun.cs,Sun,MonoBehaviour,8
 Assets/Scripts/00_Core/SunPlantBase.cs,SunPlantBase,MonoBehaviour,3
 Assets/Scripts/00_Core/TransformUtility.cs,TransformUtility,MonoBehaviour,3
-Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,6
+Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,4
+Assets/Scripts/00_Core/UIManager.PresentationResolution.cs,UIManager,,4
 Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,WeatherPresentationRegistry,,4
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,WeatherWorldPresentationRegistry,,4

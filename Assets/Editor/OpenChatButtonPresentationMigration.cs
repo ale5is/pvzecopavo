@@ -69,7 +69,7 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetMethod("ResolveOpenChatButtonPresentation", flags) == null)
                 throw new InvalidOperationException("UIManager must resolve the OpenChatBtn visibility owner through IOpenChatButtonPresentation, not a serialized GameObject pointer.");
 
-            string manager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string manager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string adapter = File.ReadAllText("Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs");
             string gameManager = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
             if (!manager.Contains("ResolveOpenChatButtonPresentation();") ||

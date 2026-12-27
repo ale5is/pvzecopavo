@@ -20,7 +20,7 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
     def setUpClass(cls):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/ILVStartEffectPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs").read_text(encoding="utf-8")
-        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.effect = (ROOT / "Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.validator = (ROOT / "Assets/Editor/LVStartEffectPresentationMigration.cs").read_text(encoding="utf-8")

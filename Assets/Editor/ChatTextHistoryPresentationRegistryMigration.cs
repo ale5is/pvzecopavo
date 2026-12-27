@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -46,7 +47,7 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("chatTextHistoryPresentationOwner", instanceFlags)?.FieldType != typeof(IChatTextHistoryPresentation))
                 throw new InvalidOperationException("UIManager must own history registration through Awake/OnDestroy only.");
 
-            string managerSource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string chatInputSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs").Replace("\r\n", "\n");
             string providerSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatTextGroup.cs");
             string awakeSource = ExtractMethod(providerSource, "private void Awake()");

@@ -82,7 +82,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
             self.assertRegex(controller, rf"(?m)^  {state}:")
 
     def test_uimanager_resolves_the_inactive_setpanel_without_a_serialized_pointer(self):
-        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         manager = self._block(114, 5764)
         panel_object = self._block(1, 1375)
         self.assertIn("private SetPanel setPanelOwner;", manager_source)
@@ -98,7 +98,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         self.assertNotRegex("\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "Assets/Scripts").rglob("*.cs")), r"UIManager\.Instance\.SetPanel\s*=")
 
     def test_fullscreen_state_has_one_player_level_polling_owner(self):
-        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         self.assertNotRegex(self.controller, r"(?m)^\s*private\s+void\s+Update\s*\(")
         self.assertIn("SetPanel?.SyncFullScreenState();", manager_source)
         self.assertIn("SetPanel can be under an inactive settings root", manager_source)

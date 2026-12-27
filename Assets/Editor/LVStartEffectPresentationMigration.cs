@@ -75,7 +75,7 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("LVStartEF", flags) != null)
                 throw new InvalidOperationException("LVStartEF contract/adapter assignment or UIManager serialized-field removal is incomplete.");
 
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/ILVStartEffectPresentation.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs");
             string effectSource = File.ReadAllText("Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs");

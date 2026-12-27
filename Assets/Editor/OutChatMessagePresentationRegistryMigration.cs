@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -40,7 +41,7 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("OutChatBox", flags) != null)
                 throw new InvalidOperationException("UIManager must own OutChat registration through Awake/OnDestroy without a dead OutChatBox field.");
 
-            string managerSource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string chatInputSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs").Replace("\r\n", "\n");
             string providerSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||

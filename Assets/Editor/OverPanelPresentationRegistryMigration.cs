@@ -76,7 +76,7 @@ namespace Pavo.EditorAudit
             if (!panelObject.Contains("m_Name: OverPanel") || !Regex.IsMatch(panelObject, @"(?m)^  m_IsActive: 0\r?$"))
                 throw new InvalidOperationException("Original OverPanel GameObject 1372 must remain inactive and retain its name.");
 
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string panelSource = File.ReadAllText("Assets/Scripts/05_UI/OverPanel.cs");
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +
                 File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs") +

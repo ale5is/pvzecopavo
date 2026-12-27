@@ -39,6 +39,14 @@ class ScriptMapTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertIn(field, self.rows[0])
 
+    def test_uimanager_resolution_partial_is_mapped_to_the_original_component_contract(self):
+        row = self.by_path["Assets/Scripts/00_Core/UIManager.PresentationResolution.cs"]
+        self.assertEqual("Core/UIManager presentation provider resolution partial", row["area"])
+        self.assertIn("presentation-provider-resolution", row["risk_tags"])
+        for method in ("ResolveSetPanel", "ResolveFrameDisplayVisibility", "ResolveFocusOverlay",
+                       "ResolveBattleEntryPresentation", "ResolveChatTextHistoryPresentation"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_uimanager_serialized_field_candidates_match_current_source_after_panel_ports(self):
         row = self.by_path["Assets/Scripts/00_Core/UIManager.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
@@ -51,9 +59,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("chatInput:ChatInput:SerializeField:39", candidates)
         self.assertNotIn("OpenChatButton:GameObject:SerializeField:40", candidates)
         self.assertNotIn("OutChatBox:GameObject:SerializeField:41", candidates)
-        self.assertIn("SetPanel:SetPanel:public-field-candidate:27", candidates)
-        self.assertIn("BattlePlayerRosterPresentation:IBattlePlayerRosterPresentation:public-field-candidate:21", candidates)
-        self.assertIn("MultiplayerCodePresentation:IMultiplayerCodePresentation:public-field-candidate:23", candidates)
+        self.assertIn("SetPanel:SetPanel:public-field-candidate:25", candidates)
+        self.assertIn("BattlePlayerRosterPresentation:IBattlePlayerRosterPresentation:public-field-candidate:19", candidates)
+        self.assertIn("MultiplayerCodePresentation:IMultiplayerCodePresentation:public-field-candidate:21", candidates)
         self.assertNotIn("SetPanel:SetPanel:SerializeField:38", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):

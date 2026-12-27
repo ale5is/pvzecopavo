@@ -20,7 +20,7 @@ def yaml_block(text, class_id, file_id):
 class OpenChatButtonPresentationMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/05_UI/IOpenChatButtonPresentation.cs").read_text(encoding="utf-8")
         cls.validator = (ROOT / "Assets/Editor/OpenChatButtonPresentationMigration.cs").read_text(encoding="utf-8")

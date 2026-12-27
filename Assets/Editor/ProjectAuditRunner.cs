@@ -236,6 +236,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.BigTitlePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GoOtherMapPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.UIManagerFocusOverlayMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.UIManagerPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalEffectViewMigration.ValidateCurrentProject();
             Pavo.EditorAudit.TimetablePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChooserPanelPresentationMigration.ValidateCurrentProject();

@@ -70,7 +70,7 @@ namespace Pavo.EditorAudit
             ValidateButtonEvent(confirmButton, "Confirm");
             ValidateButtonEvent(cancelButton, "Cancel");
 
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string panelSource = File.ReadAllText("Assets/Scripts/05_UI/ConfirmPanel.cs");
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/IConfirmPanelPresentation.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||

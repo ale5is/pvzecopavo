@@ -2938,3 +2938,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite completa: **1287/1287 PASS** (`-W error`); `compileall Tools` correcto; script map 995 scripts, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; grafo de dependencias de managers: 513 aristas.
 - Unity 2022.3.62f3 batch: **exit 0**, `[CreatePanelSeedBankCommandContextMigration] PASS`, `[CreatePanelPresentationMigration] PASS`, `[CreatePanelPartialMigration] PASS` y `[PvZ Audit] Completed`. Log local: `AuditReports/UnityEditor/2026-12-27-create-panel-batch-clean.log`.
 - No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. Lote CreatePanel publicado en GitHub: commit `8d99489f` (`refactor: split CreatePanel editing responsibilities`), push confirmado de `8124a89c` a `8d99489f` en `refactor/architecture-audit`.
+
+
+## Continuacion de refactorizacion: UIManager provider resolution - 27-12-2026
+
+- Se movieron los 13 metodos `Resolve*Presentation`/`ResolveSetPanel` desde `UIManager.cs` a `UIManager.PresentationResolution.cs` como partial del mismo `UIManager : MonoBehaviour`.
+- Comparacion contra `HEAD` previo: los **13 cuerpos de metodo son byte-por-byte identicos** (SHA-256 comprobado). Se conservaron el singleton, campos/propiedades, `Awake` y el orden exacto de las 13 llamadas; no se crearon componentes adicionales ni referencias serializadas.
+- Se actualizaron los validadores del Editor y pruebas estaticas que leian el archivo monolitico, para inspeccionar el tipo compuesto. Se agrego `UIManagerPartialMigration` al `ProjectAuditRunner` para comprobar en Unity los 13 metodos compilados y el contrato de componente.
+- Suite Python completa: **1291/1291 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: 997 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
+- Unity 2022.3.62f3 batch `ProjectAuditRunner.RunBatch`: **exit 0**, `[UIManagerPartialMigration] PASS`, `[UIManagerFocusOverlayMigration] PASS`, `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-27-uimanager-partial-batch-final.log`.
+- `GameplayUI.unity` y prefabs sin modificaciones; no se abrio Unity GUI ni Play Mode. Este bloque esta validado y pendiente de commit/push.

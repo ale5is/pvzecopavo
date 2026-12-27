@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IUIFocusOverlay.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/UIManagerFocusOverlayMigration.cs").read_text(encoding="utf-8")

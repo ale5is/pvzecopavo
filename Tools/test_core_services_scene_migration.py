@@ -16,7 +16,7 @@ class CoreServicesSceneMigrationTests(unittest.TestCase):
         cls.bootstrap = (ASSETS / "Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/CoreServicesSceneMigration.cs").read_text(encoding="utf-8")
         cls.audio = (ASSETS / "Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
-        cls.ui = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.ui = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.sky = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
         cls.build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
 

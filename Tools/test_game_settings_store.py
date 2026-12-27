@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_MANAGER = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
-UI_MANAGER = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+UI_MANAGER = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
 STORE = (ROOT / "Assets/Scripts/00_Core/GameSettingsStore.cs").read_text(encoding="utf-8")
 SETTINGS = (ROOT / "Assets/Scripts/04_Save/Models/SettingSave.cs").read_text(encoding="utf-8")
 SET_PANEL = (

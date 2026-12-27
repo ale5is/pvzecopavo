@@ -149,7 +149,8 @@ namespace Pavo.EditorAudit
                 typeof(UIFocusOverlayAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("UIManager must own the discovered IUIFocusOverlay contract rather than a serialized MonoBehaviour pointer.");
 
-            string source = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string source = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             if (!source.Contains("ResolveFocusOverlay();") ||
                 !source.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !source.Contains("OfType<IUIFocusOverlay>().ToArray()") ||

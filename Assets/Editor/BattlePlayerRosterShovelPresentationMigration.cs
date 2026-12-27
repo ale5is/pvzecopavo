@@ -81,7 +81,7 @@ namespace Pavo.EditorAudit
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs");
             string shovelSource = File.ReadAllText("Assets/Scripts/05_UI/Shovel.cs").Replace("\r\n", "\n");
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs");
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             MethodInfo adapterOnEnable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnEnable", instanceFlags);
             MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnDisable", instanceFlags);
             if (!contractSource.Contains("void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)") ||

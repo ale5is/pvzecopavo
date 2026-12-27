@@ -10,7 +10,8 @@ ASSETS = ROOT / "Assets"
 class BattleEntryPresentationPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
+        cls.manager_resolution = (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/05_UI/BattleEntryPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IBattleEntryPresentation.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/BattleEntryPresentationMigration.cs").read_text(encoding="utf-8")
@@ -59,9 +60,9 @@ class BattleEntryPresentationPortTests(unittest.TestCase):
 
     def test_editor_preview_without_canvas_adapter_is_not_reported_as_runtime_error(self):
         awake = self.manager[self.manager.index("private void Awake()"):self.manager.index("private void Start()") ]
-        self.assertIn("battleEntryPresentations.Length > 1", awake)
-        self.assertIn("else if (battleEntryPresentations.Length == 1)", awake)
-        self.assertNotIn("Expected exactly one battle-entry presentation provider", awake)
+        self.assertIn("battleEntryPresentations.Length > 1", self.manager_resolution)
+        self.assertIn("else if (battleEntryPresentations.Length == 1)", self.manager_resolution)
+        self.assertNotIn("Expected exactly one battle-entry presentation provider", self.manager_resolution)
         self.assertIn("providers.Length != 1", self.migration)
 
     def test_adapter_preserves_original_null_guards_and_call_order(self):

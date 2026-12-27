@@ -615,6 +615,8 @@ def _responsibility_area(_path):
         return ("UI/CreatePanel entity editing partial", "Keep entity health, status effects, speed and attack editing on the original CreatePanel component; preserve plant/zombie event callbacks and slider semantics.")
     if _p == "05_UI/CreatePanel.Persistence.cs":
         return ("UI/CreatePanel persistence partial", "Keep custom-map save/close, tile, house and fence editing callbacks on the original CreatePanel component; preserve serialized view adapter and save behavior.")
+    if _p == "00_Core/UIManager.PresentationResolution.cs":
+        return ("Core/UIManager presentation provider resolution partial", "Keep all 13 hierarchy-provider discovery methods on the original UIManager MonoBehaviour; preserve inactive-child lookup, exact-one diagnostics, cached interface owners and Awake ordering.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -767,6 +769,8 @@ for _r in script_rows:
         _tags.extend(["sky-manager-wind", "wind-direction", "weatherchange-network-payload", "lightning-presentation", "partial-class"])
     if _path.startswith("Assets/Scripts/05_UI/CreatePanel."):
         _tags.extend(["create-panel", "ui-callbacks", "custom-map-editor", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs":
+        _tags.extend(["ui-manager", "presentation-provider-resolution", "interface-discovery", "partial-class", "awake-order"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

@@ -26,7 +26,7 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.shovel = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")
-        cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.gameplay_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
 

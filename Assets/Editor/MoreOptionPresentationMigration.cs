@@ -151,7 +151,7 @@ namespace Pavo.EditorAudit
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs").Replace("\r\n", "\n");
             string gameManagerSource = (File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
                 File.ReadAllText("Assets/Scripts/00_Core/GameManager.Profile.cs")).Replace("\r\n", "\n");
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs").Replace("\r\n", "\n");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").Replace("\r\n", "\n");
             Match awake = Regex.Match(setPanelSource,
                 @"(?s)private\s+void\s+Awake\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*private\s+GameObject\s+AllMoreOptionPage");
             if (!awake.Success ||

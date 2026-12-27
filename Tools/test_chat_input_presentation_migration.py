@@ -42,7 +42,7 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
         self.assertIn("public void HideInputField()", self.controller)
         self.assertIn("InputField.DeactivateInputField();", self.controller)
         self.assertNotIn("InputField.gameObject.SetActive(false)", self.controller)
-        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         self.assertIn("chatInput.HideInputField()", ui_manager)
 
     def test_no_external_script_reads_the_removed_public_field(self):
@@ -60,7 +60,7 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
         self.assertRegex(adapter, r"(?m)^  inputField: \{fileID: 2015389942\}$")
 
     def test_uimanager_does_not_keep_null_chatbox_serialized_bindings(self):
-        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         self.assertIn("private ChatInput chatInput => ChatInput.Instance;", ui_manager)
         self.assertNotRegex(ui_manager, r"(?m)^\s*\[SerializeField\]\s+public\s+ChatInput\s+chatInput\s*;")
         self.assertNotRegex(ui_manager, r"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;")

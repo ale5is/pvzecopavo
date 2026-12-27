@@ -34,7 +34,7 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
             + read("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")
         )
         cls.seed_bank = read_seed_bank_source(ROOT)
-        cls.ui_manager = read("Assets/Scripts/00_Core/UIManager.cs")
+        cls.ui_manager = read("Assets/Scripts/00_Core/UIManager.cs") + read("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs")
         cls.editor = read("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")

@@ -21,7 +21,7 @@ CALLERS = (
 class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.panel = (ASSETS / "Scripts/05_UI/ConfirmPanel.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IConfirmPanelPresentation.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")

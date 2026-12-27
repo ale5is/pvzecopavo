@@ -37,7 +37,7 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs").read_text(encoding="utf-8")
         cls.manager = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs").read_text(encoding="utf-8")
-        cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ROOT / "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/MultiplayerCodePresentationMigration.cs").read_text(encoding="utf-8")
         cls.project_audit = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.code_ui = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs").read_text(encoding="utf-8")

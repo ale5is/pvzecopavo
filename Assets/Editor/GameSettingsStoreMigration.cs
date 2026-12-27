@@ -49,7 +49,7 @@ public static class GameSettingsStoreMigration
             setPanelSource.Contains("Screen.resolutions") &&
             setPanelSource.Contains("ResolutionUpBtn()") &&
             setPanelSource.Contains("ResolutionDownBtn()"), "Desktop resolution changes must use supported monitor modes and synchronize native Alt+Enter changes.");
-        string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+        string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
         Require(uiManagerSource.Contains("SetPanel?.ApplyStartupResolution()"), "The always-active UIManager must apply resolution when the Settings panel hierarchy is inactive at startup.");
         Require(uiManagerSource.Contains("SetPanel?.SyncFullScreenState()"), "The always-active UIManager must synchronize fullscreen state after native Alt+Enter changes.");
         Require(playerSettings.Contains("defaultScreenWidth: 1920") &&

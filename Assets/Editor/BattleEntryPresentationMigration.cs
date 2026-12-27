@@ -262,7 +262,7 @@ namespace Pavo.EditorAudit
                 typeof(BattleEntryPresentationAdapter).GetField("lastStandButton", flags) == null)
                 throw new InvalidOperationException("Battle-entry command contract/adapter assignment or UIManager GameObject-leak removal is incomplete.");
 
-            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs");
             string interfaceSource = File.ReadAllText("Assets/Scripts/00_Core/IBattleEntryPresentation.cs");
             string lvManagerSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs") +

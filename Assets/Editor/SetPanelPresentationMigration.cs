@@ -143,7 +143,7 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetMethod("ResolveSetPanel", flags) == null)
                 throw new InvalidOperationException("UIManager must resolve the inactive SetPanel controller at runtime instead of serializing a scene pointer.");
 
-            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
             string controller = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
                 File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs") +
                 File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs");
