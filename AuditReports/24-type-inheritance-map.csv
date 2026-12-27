@@ -30,8 +30,12 @@ Assets/Editor/ConfirmPanelPresentationMigration.cs,while,,89
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,ConfirmPanelPresentationRegistryMigration,,16
 Assets/Editor/CoreServicesSceneMigration.cs,CoreServicesSceneMigration,,12
+Assets/Editor/CreatePanelPartialMigration.cs,CreatePanelPartialMigration,,9
+Assets/Editor/CreatePanelPartialMigration.cs,CreatePanel,"MonoBehaviour"") && typeof(CreatePanel).IsSubclassOf(typeof(MonoBehaviour)) && typeof(CreatePanel).GetField(""Instance"", BindingFlags.Public | BindingFlags.Static) != null && typeof(CreatePanel).GetProperty(""IsCustomMode"", Flags) != null && typeof(CreatePanel).GetField(""view"", Flags)?.FieldType == typeof(ICreatePanelView) && typeof(CreatePanel).GetProperty(""View"", Flags) != null && typeof(ICreatePanelView).IsAssignableFrom(typeof(CreatePanelPresentationAdapter)) && contextField != null && Attribute.IsDefined(contextField, typeof(NonSerializedAttribute)), ""CreatePanel component identity, singleton, view adapter, custom-mode or SeedBank context contract changed.""); Require(typeof(CreatePanel).GetMethod(""Awake"", Flags) != null && typeof(CreatePanel).GetMethod(""OnDestroy"", Flags) != null && typeof(CreatePanel).GetMethod(""BindSeedBankCommandContext"", Flags) != null && typeof(CreatePanel).GetMethod(""UnbindSeedBankCommandContext"", Flags) != null && typeof(CreatePanel).GetMethod(""InitializeSelectionNamesWhenReady"", Flags) != null && mainSource.Contains(""BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current)"") && mainSource.Contains(""ResolveView();""), ""CreatePanel lifecycle, view bootstrap or SeedBank context binding moved out of the coordinator.""); MethodInfo[] compiled = typeof(CreatePanel).GetMethods(Flags); string[] allMethods = Combine(NavigationMethods, WorldSettingsMethods, GridEditingMethods, EntityEditingMethods, PersistenceMethods); Require(allMethods.Length == 75, ""CreatePanel migration catalog expected 75 methods.""); for (int i = 0; i < allMethods.Length; i++)",62
+Assets/Editor/CreatePanelPartialMigration.cs,CreatePanel,,115
 Assets/Editor/CreatePanelPresentationMigration.cs,CreatePanelPresentationMigration,,14
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,CreatePanelSeedBankCommandContextMigration,,7
+Assets/Editor/CreatePanelSeedBankContextTestView.cs,CreatePanelSeedBankContextTestView,"MonoBehaviour, ICreatePanelView",7
 Assets/Editor/CustomContentPanelsMigration.cs,CustomContentPanelsMigration,,11
 Assets/Editor/CustomContentPanelsMigration.cs,FakePanels,ICustomContentPanels,177
 Assets/Editor/CustomContentStoreMigration.cs,CustomContentStoreMigration,,13
@@ -561,6 +565,11 @@ Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,ConfirmPanelViewAdapter,"MonoBeh
 Assets/Scripts/05_UI/ConveyorBelt.cs,ConveyorBelt,MonoBehaviour,5
 Assets/Scripts/05_UI/CrazyDave.cs,CrazyDave,MonoBehaviour,5
 Assets/Scripts/05_UI/CreatePanel.cs,CreatePanel,MonoBehaviour,7
+Assets/Scripts/05_UI/CreatePanel.EntityEditing.cs,CreatePanel,,7
+Assets/Scripts/05_UI/CreatePanel.GridEditing.cs,CreatePanel,,7
+Assets/Scripts/05_UI/CreatePanel.Navigation.cs,CreatePanel,,7
+Assets/Scripts/05_UI/CreatePanel.Persistence.cs,CreatePanel,,7
+Assets/Scripts/05_UI/CreatePanel.WorldSettings.cs,CreatePanel,,7
 Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs,CreatePanelPresentationAdapter,"MonoBehaviour, ICreatePanelView",6
 Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs,CustomContentPanelsAdapter,"MonoBehaviour, ICustomContentPanels",4
 Assets/Scripts/05_UI/CustomLevelPanel.cs,CustomLevelPanel,MonoBehaviour,8

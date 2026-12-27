@@ -34,6 +34,7 @@ namespace Pavo.EditorAudit
                 SeedBankCommandContextRegistry.Unregister(previousContext);
                 CreatePanel.Instance = null;
                 SeedBank.Instance = null;
+                panelFirstObject.AddComponent<CreatePanelSeedBankContextTestView>();
                 CreatePanel panelFirst = panelFirstObject.AddComponent<CreatePanel>();
                 panelAwake.Invoke(panelFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
@@ -55,6 +56,7 @@ namespace Pavo.EditorAudit
                 SeedBank.Instance = null;
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankFirst, null);
+                panelSecondObject.AddComponent<CreatePanelSeedBankContextTestView>();
                 CreatePanel panelSecond = panelSecondObject.AddComponent<CreatePanel>();
                 panelAwake.Invoke(panelSecond, null);
                 if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankFirst))

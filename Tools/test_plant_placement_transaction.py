@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard authoritative plant placement preflight and commit ordering."""
 from pathlib import Path
+from create_panel_source import read_create_panel_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 import unittest
@@ -14,6 +15,8 @@ def source(relative):
         return read_seed_bank_source(ROOT)
     if relative == "Assets/Scripts/05_UI/PlantCard.cs":
         return read_plant_card_source(ROOT)
+    if relative == "Assets/Scripts/05_UI/CreatePanel.cs":
+        return read_create_panel_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 

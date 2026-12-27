@@ -2927,3 +2927,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: **exit 0**, `[SkyManagerWorldSystemsPartialMigration] PASS`, `[SkyManagerWeatherPartialMigration] PASS`, `[SkyWeatherPolicyMigration] PASS` y `[PvZ Audit] Completed`. Log local: `AuditReports/UnityEditor/2026-12-27-sky-world-systems-batch.log`.
 - No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. El diagnostico no fatal de UIManager durante su migracion aislada queda registrado para el pase UI.
 - Lote SkyManager time/wind publicado en GitHub: commit `54ada8cd` (`refactor: split SkyManager time and wind systems`), push confirmado de `9a103ae7` a `54ada8cd` en `refactor/architecture-audit`.
+
+
+## Continuacion de refactorizacion: CreatePanel partials - 27-12-2026
+
+- Se distribuyeron 75 metodos de `CreatePanel` en cinco parciales: Navigation (13), WorldSettings (24), GridEditing (19), EntityEditing (10) y Persistence (9). Los 75 cuerpos coinciden con HEAD previo mediante SHA-256; `CreatePanel.cs` conserva el MonoBehaviour, los campos/propiedades, `Awake`/`OnDestroy`, el adaptador `ICreatePanelView` y el contexto runtime de SeedBank.
+- Se mantuvieron los metodos publicos usados por UnityEvents y los tres metodos privados (`PlacePlant`, `RefreshWeatherBox`, `BtnSound`). Se agrego `CreatePanelPartialMigration` para validar en el tipo compilado los 75 metodos, visibilidad, singleton, view adapter y contexto.
+- La migracion de presentacion verifico **31 object bindings**, ambas listas de imagen nulas originales y los **63 persistent UnityEvent callbacks** tras reabrir `GameplayUI`. La migracion de contexto SeedBank paso en ambos ordenes de Awake.
+- Se agrego `CreatePanelSeedBankContextTestView`, fixture solo de Editor para los GameObjects temporales del test SeedBank; evita diagnosticos de view provider ausente sin cambiar la UI real ni adjuntarse a escenas/prefabs.
+- Suite completa: **1287/1287 PASS** (`-W error`); `compileall Tools` correcto; script map 995 scripts, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; grafo de dependencias de managers: 513 aristas.
+- Unity 2022.3.62f3 batch: **exit 0**, `[CreatePanelSeedBankCommandContextMigration] PASS`, `[CreatePanelPresentationMigration] PASS`, `[CreatePanelPartialMigration] PASS` y `[PvZ Audit] Completed`. Log local: `AuditReports/UnityEditor/2026-12-27-create-panel-batch-clean.log`.
+- No se abrio Unity GUI ni Play Mode; no se modificaron escenas/prefabs. Este lote CreatePanel esta validado y pendiente de commit/push.

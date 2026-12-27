@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from create_panel_source import read_create_panel_source
 from seedbank_source import read_seed_bank_source
 
 
@@ -27,11 +28,12 @@ def method_body(source, signature):
 class CreatePanelSeedBankCommandContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.panel = read("Assets/Scripts/05_UI/CreatePanel.cs")
+        cls.panel = read_create_panel_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCommandContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs")
         cls.editor = read("Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs")
+        cls.test_view = read("Assets/Editor/CreatePanelSeedBankContextTestView.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
     def test_panel_context_is_runtime_only_and_resolved_from_registry_in_awake(self):
@@ -71,6 +73,9 @@ class CreatePanelSeedBankCommandContextTests(unittest.TestCase):
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
         self.assertIn("SeedBankCommandContextRegistry.Current", self.editor)
+        self.assertIn("panelFirstObject.AddComponent<CreatePanelSeedBankContextTestView>()", self.editor)
+        self.assertIn("panelSecondObject.AddComponent<CreatePanelSeedBankContextTestView>()", self.editor)
+        self.assertIn("ICreatePanelView", self.test_view)
         self.assertIn("if (ReferenceEquals(seedBankCommandContext, context))", method_body(self.panel, "public void UnbindSeedBankCommandContext("))
 
 

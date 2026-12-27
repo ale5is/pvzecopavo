@@ -605,6 +605,16 @@ def _responsibility_area(_path):
         return ("World/SkyManager time partial", "Keep level clock coroutines, host time synchronization and day/night policy delegation on the original SkyManager component; preserve Time/TimeCoroutine ownership and TimeCmd payloads.")
     if _p == "01_Gameplay/World/SkyManager.Wind.cs":
         return ("World/SkyManager wind and lightning partial", "Keep wind direction/scale, host WeatherChange synchronization, wind audio and lightning presentation on the original SkyManager component; preserve host/client authority and timing.")
+    if _p == "05_UI/CreatePanel.Navigation.cs":
+        return ("UI/CreatePanel navigation partial", "Keep page navigation and battle/custom-mode panel transitions on the original CreatePanel MonoBehaviour; preserve all public UnityEvent callback names and page-state ordering.")
+    if _p == "05_UI/CreatePanel.WorldSettings.cs":
+        return ("UI/CreatePanel world settings partial", "Keep custom-mode cheats, level time, weather and wind controls on the original CreatePanel component; preserve SeedBank command-context usage and WeatherChange/TimeCmd semantics.")
+    if _p == "05_UI/CreatePanel.GridEditing.cs":
+        return ("UI/CreatePanel grid editing partial", "Keep selector drag lifecycle, card selection, plant/zombie placement and grid editing on the original CreatePanel component; preserve placement validation and callback signatures.")
+    if _p == "05_UI/CreatePanel.EntityEditing.cs":
+        return ("UI/CreatePanel entity editing partial", "Keep entity health, status effects, speed and attack editing on the original CreatePanel component; preserve plant/zombie event callbacks and slider semantics.")
+    if _p == "05_UI/CreatePanel.Persistence.cs":
+        return ("UI/CreatePanel persistence partial", "Keep custom-map save/close, tile, house and fence editing callbacks on the original CreatePanel component; preserve serialized view adapter and save behavior.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -755,6 +765,8 @@ for _r in script_rows:
         _tags.extend(["sky-manager-time", "time-callback", "timecmd-network-payload", "day-night-policy", "partial-class"])
     if _path == "Assets/Scripts/01_Gameplay/World/SkyManager.Wind.cs":
         _tags.extend(["sky-manager-wind", "wind-direction", "weatherchange-network-payload", "lightning-presentation", "partial-class"])
+    if _path.startswith("Assets/Scripts/05_UI/CreatePanel."):
+        _tags.extend(["create-panel", "ui-callbacks", "custom-map-editor", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":
