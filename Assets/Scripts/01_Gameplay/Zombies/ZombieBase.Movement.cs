@@ -4,7 +4,7 @@ using UnityEngine;
 
 public abstract partial class ZombieBase
 {
-public void ChangeLine()
+    public void ChangeLine()
 	{
 		if (!GameManager.Instance.isClient && changeLineCoroutine == null)
 		{
@@ -23,7 +23,7 @@ public void ChangeLine()
 		}
 	}
 
-public bool ContainLine(int line)
+    public bool ContainLine(int line)
 	{
 		if (line == CurrLine)
 		{
@@ -32,7 +32,7 @@ public bool ContainLine(int line)
 		return InMoreLines.Contains(line);
 	}
 
-public void DirctInWater()
+    public void DirctInWater()
 	{
 		if (needInWater && !InWater)
 		{
@@ -44,7 +44,7 @@ public void DirctInWater()
 		}
 	}
 
-public void DirctOutWater()
+    public void DirctOutWater()
 	{
 		Shadow.enabled = true;
 		WaterMask.enabled = false;
@@ -52,7 +52,7 @@ public void DirctOutWater()
 		going = false;
 	}
 
-protected virtual void EatEnterCheck()
+    protected virtual void EatEnterCheck()
 	{
 		if (isHypno)
 		{
@@ -104,7 +104,7 @@ protected virtual void EatEnterCheck()
 		}
 	}
 
-protected virtual void EatOutCheck()
+    protected virtual void EatOutCheck()
 	{
 		if (isHypno)
 		{
@@ -142,7 +142,7 @@ protected virtual void EatOutCheck()
 		}
 	}
 
-private void Move()
+    private void Move()
 	{
 		if (Speed == 0f || SpeedRate == 0f || CurrGrid == null)
 		{
@@ -290,7 +290,7 @@ private void Move()
 		}
 	}
 
-private IEnumerator MoveInWater()
+    private IEnumerator MoveInWater()
 	{
 		going = true;
 		Shadow.enabled = false;
@@ -326,7 +326,7 @@ private IEnumerator MoveInWater()
 		going = false;
 	}
 
-private IEnumerator MoveOutWater()
+    private IEnumerator MoveOutWater()
 	{
 		going = true;
 		WaterMask.enabled = false;
@@ -345,7 +345,7 @@ private IEnumerator MoveOutWater()
 		going = false;
 	}
 
-private IEnumerator MovetoLine(int line)
+    private IEnumerator MovetoLine(int line)
 	{
 		Grid grid = null;
 		if (State != ZombieState.Dead)
@@ -406,7 +406,7 @@ private IEnumerator MovetoLine(int line)
 		collider2d.enabled = true;
 	}
 
-protected void ResetMoveTarget()
+    protected void ResetMoveTarget()
 	{
 		if (nextGrid == null)
 		{
@@ -448,7 +448,7 @@ protected void ResetMoveTarget()
 		}
 	}
 
-public void TeleportTo(Vector2 pos, bool synClient = false)
+    public void TeleportTo(Vector2 pos, bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -474,7 +474,7 @@ public void TeleportTo(Vector2 pos, bool synClient = false)
 		}
 	}
 
-private IEnumerator UpLadder()
+    private IEnumerator UpLadder()
 	{
 		State = ZombieState.Walk;
 		dontChangeState = true;

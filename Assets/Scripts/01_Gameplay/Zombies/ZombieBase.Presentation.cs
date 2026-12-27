@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class ZombieBase
 {
-protected void ResetAnimationSpeed()
+    protected void ResetAnimationSpeed()
 	{
 		if (IsOVer)
 		{
@@ -39,7 +39,7 @@ protected void ResetAnimationSpeed()
 		AnimatorSpeedChange(animator.speed);
 	}
 
-protected void ResetColor()
+    protected void ResetColor()
 	{
 		if (FrozenLevel > 0)
 		{
@@ -55,7 +55,7 @@ protected void ResetColor()
 		}
 	}
 
-protected void SetAnimatorChange(int Change)
+    protected void SetAnimatorChange(int Change)
 	{
 		if (Change / 10 == 3 || State != ZombieState.Dead)
 		{
@@ -63,7 +63,7 @@ protected void SetAnimatorChange(int Change)
 		}
 	}
 
-protected void SetAllColor(Color color)
+    protected void SetAllColor(Color color)
 	{
 		Color color2 = Color.white;
 		if (WhiteWater != null)
@@ -80,7 +80,7 @@ protected void SetAllColor(Color color)
 		}
 	}
 
-protected void SetAlpha(float a)
+    protected void SetAlpha(float a)
 	{
 		for (int i = 0; i < sprites.Count; i++)
 		{
@@ -88,7 +88,7 @@ protected void SetAlpha(float a)
 		}
 	}
 
-protected void SetAllBrightness(float color, SpriteRenderer noThis = null)
+    protected void SetAllBrightness(float color, SpriteRenderer noThis = null)
 	{
 		for (int i = 0; i < sprites.Count; i++)
 		{
@@ -99,7 +99,7 @@ protected void SetAllBrightness(float color, SpriteRenderer noThis = null)
 		}
 	}
 
-protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
+    protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
 		if (sprites.Count == 0 || sprites[0] == null || sprites[0].sharedMaterial == null)
 		{
@@ -125,7 +125,7 @@ protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 		BrightCoroutine = null;
 	}
 
-protected IEnumerator DoorBrightnessEffect(float targetBright, UnityAction fun)
+    protected IEnumerator DoorBrightnessEffect(float targetBright, UnityAction fun)
 	{
 		float currBright = DoorRenderer.material.GetFloat("_Brightness");
 		while (currBright < targetBright)
@@ -145,7 +145,7 @@ protected IEnumerator DoorBrightnessEffect(float targetBright, UnityAction fun)
 		DoorBrightCoroutine = null;
 	}
 
-public virtual void AnimFailSound()
+    public virtual void AnimFailSound()
 	{
 		if (Random.Range(1, 3) == 1)
 		{
@@ -157,68 +157,68 @@ public virtual void AnimFailSound()
 		}
 	}
 
-public virtual SpriteRenderer GetEquipSprite(bool needClearEquip)
+    public virtual SpriteRenderer GetEquipSprite(bool needClearEquip)
 	{
 		return null;
 	}
 
-protected virtual void FrameChangeEvent(SwfClip swfClip)
+    protected virtual void FrameChangeEvent(SwfClip swfClip)
 	{
 	}
 
-protected virtual void OnBurnEvent()
+    protected virtual void OnBurnEvent()
 	{
 	}
 
-protected virtual void OnAttackEvent()
+    protected virtual void OnAttackEvent()
 	{
 	}
 
-protected virtual void SpriteChangeEvent(Texture2D nextTexture)
+    protected virtual void SpriteChangeEvent(Texture2D nextTexture)
 	{
 	}
 
-protected virtual void SpriteChangeEvent(Sprite nextSprite)
+    protected virtual void SpriteChangeEvent(Sprite nextSprite)
 	{
 	}
 
-protected virtual void CurrGridChangeEvent(Grid lastGrid)
+    protected virtual void CurrGridChangeEvent(Grid lastGrid)
 	{
 	}
 
-protected virtual void InWaterChangeEvent()
+    protected virtual void InWaterChangeEvent()
 	{
 	}
 
-public virtual void OutInWaterEvent()
+    public virtual void OutInWaterEvent()
 	{
 	}
 
-protected virtual void ChangeFacingEvent()
+    protected virtual void ChangeFacingEvent()
 	{
 	}
 
-public virtual void SpecialAnimEvent1()
+    public virtual void SpecialAnimEvent1()
 	{
 	}
 
-public virtual void SpecialAnimEvent2()
+    public virtual void SpecialAnimEvent2()
 	{
 	}
 
-public virtual void SpecialAnimEvent3()
+    public virtual void SpecialAnimEvent3()
 	{
 	}
 
-public virtual void SpecialAnimEvent4()
+    public virtual void SpecialAnimEvent4()
 	{
 	}
 
-public virtual void SpecialAnimEvent5()
+    public virtual void SpecialAnimEvent5()
 	{
 	}
 
-public virtual void SpecialAnimEvent6()
+    public virtual void SpecialAnimEvent6()
 	{
 	}
 }

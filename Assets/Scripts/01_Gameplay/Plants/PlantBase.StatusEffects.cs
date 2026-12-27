@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class PlantBase
 {
-public void Butter(bool synClient = false)
+    public void Butter(bool synClient = false)
 	{
 		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeInHierarchy)
 		{
@@ -62,7 +62,7 @@ public void Butter(bool synClient = false)
 		}
 	}
 
-private void ClearIce()
+    private void ClearIce()
 	{
 		isIcetrap = false;
 		if (icetrapCoroutine != null)
@@ -75,7 +75,7 @@ private void ClearIce()
 		UnFrozen(1);
 	}
 
-private IEnumerator DeDizzy()
+    private IEnumerator DeDizzy()
 	{
 		while (dizzyTime > 0)
 		{
@@ -89,7 +89,7 @@ private IEnumerator DeDizzy()
 		}
 	}
 
-public void Dizzy(int dizzyTime, bool isSyn = false)
+    public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
 		if (!isSyn && GameManager.Instance != null && GameManager.Instance.isClient)
 			return;
@@ -150,13 +150,13 @@ public void Dizzy(int dizzyTime, bool isSyn = false)
 		}
 	}
 
-protected IEnumerator DoFuncWait(UnityAction fun, float time)
+    protected IEnumerator DoFuncWait(UnityAction fun, float time)
 	{
 		yield return new WaitForSeconds(time);
 		fun?.Invoke();
 	}
 
-public void GameOverFakeDeath()
+    public void GameOverFakeDeath()
 	{
 		SetAnimSpeed(0f);
 		GameOverSpecial();
@@ -164,11 +164,11 @@ public void GameOverFakeDeath()
 		StopAllCoroutines();
 	}
 
-protected virtual void GameOverSpecial()
+    protected virtual void GameOverSpecial()
 	{
 	}
 
-public void GoAwake(bool synClient = false)
+    public void GoAwake(bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -196,11 +196,11 @@ public void GoAwake(bool synClient = false)
 		}
 	}
 
-protected virtual void GoAwakeSpecial()
+    protected virtual void GoAwakeSpecial()
 	{
 	}
 
-public void GoSleep(bool synClient = false)
+    public void GoSleep(bool synClient = false)
 	{
 		if ((PlantManager.Instance == null || !PlantManager.Instance.PlantDontSleep) && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient))
 		{
@@ -224,11 +224,11 @@ public void GoSleep(bool synClient = false)
 		}
 	}
 
-protected virtual void GoSleepSpecial()
+    protected virtual void GoSleepSpecial()
 	{
 	}
 
-public void Hypno(bool synClient = false)
+    public void Hypno(bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -248,7 +248,7 @@ public void Hypno(bool synClient = false)
 		}
 	}
 
-public void Ice(bool isSyn = false)
+    public void Ice(bool isSyn = false)
 	{
 		if ((isSyn || GameManager.Instance == null || !GameManager.Instance.isClient) && canIce)
 		{
@@ -270,11 +270,11 @@ public void Ice(bool isSyn = false)
 		}
 	}
 
-protected virtual void OnIceEvent()
+    protected virtual void OnIceEvent()
 	{
 	}
 
-public void RatThis(bool synClient = false)
+    public void RatThis(bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -284,7 +284,7 @@ public void RatThis(bool synClient = false)
 		}
 	}
 
-private void UnButter()
+    private void UnButter()
 	{
 		isButter = false;
 		ResetAnimationSpeed();
@@ -294,7 +294,7 @@ private void UnButter()
 		}
 	}
 
-private void UnDizzy()
+    private void UnDizzy()
 	{
 		isDizzy = false;
 		ResetAnimationSpeed();
@@ -304,7 +304,7 @@ private void UnDizzy()
 		}
 	}
 
-public void UnFrozen(int UnLvl)
+    public void UnFrozen(int UnLvl)
 	{
 		if (isIcetrap)
 		{
@@ -322,12 +322,12 @@ public void UnFrozen(int UnLvl)
 		}
 	}
 
-private void UnFrozenOne()
+    private void UnFrozenOne()
 	{
 		UnFrozen(1);
 	}
 
-private void UnIce()
+    private void UnIce()
 	{
 		if (SkyManager.Instance != null && currGrid != null && SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0)
 		{
@@ -339,7 +339,7 @@ private void UnIce()
 		}
 	}
 
-private void UnIceTimer()
+    private void UnIceTimer()
 	{
 		if (!(CurrMap == null))
 		{
@@ -368,7 +368,7 @@ private void UnIceTimer()
 		}
 	}
 
-private void hypPlant(bool synClient)
+    private void hypPlant(bool synClient)
 	{
 		GoBack();
 		isHypno = !isHypno;

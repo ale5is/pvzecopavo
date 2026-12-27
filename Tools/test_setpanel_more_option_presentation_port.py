@@ -85,7 +85,10 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
         cls.contract = (ASSETS / "Scripts/05_UI/IMoreOptionPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/05_UI/MoreOptionPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.set_panel_view_adapter = (ASSETS / "Scripts/05_UI/SetPanelViewAdapter.cs").read_text(encoding="utf-8")
-        cls.game_manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.game_manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Profile.cs").read_text(encoding="utf-8")
+        )
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/43-scene-component-fileid-index.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.scene_components = list(csv.DictReader(stream))

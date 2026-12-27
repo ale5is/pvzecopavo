@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class PlantBase
 {
-private void ClearGrid(bool isFlat)
+    private void ClearGrid(bool isFlat)
 	{
 		if (currGrid == null)
 		{
@@ -67,7 +67,7 @@ private void ClearGrid(bool isFlat)
 		OnClearGrid();
 	}
 
-private void CreateFlatDead()
+    private void CreateFlatDead()
 	{
 		if (currGrid == null)
 		{
@@ -97,7 +97,7 @@ private void CreateFlatDead()
 		StartCoroutine(WaitDead(1f));
 	}
 
-public void Dead(bool isFlat = false, float waitTime = 0f, bool synClient = false, bool deadRattle = true)
+    public void Dead(bool isFlat = false, float waitTime = 0f, bool synClient = false, bool deadRattle = true)
 	{
 		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeSelf)
 		{
@@ -146,15 +146,15 @@ public void Dead(bool isFlat = false, float waitTime = 0f, bool synClient = fals
 		}
 	}
 
-protected virtual void DeadEvent()
+    protected virtual void DeadEvent()
 	{
 	}
 
-protected virtual void DeadrattleEvent()
+    protected virtual void DeadrattleEvent()
 	{
 	}
 
-protected virtual float HandleHurt(float hurt, bool isFlat)
+    protected virtual float HandleHurt(float hurt, bool isFlat)
 	{
 		bool hasUncoveredGrid = false;
 		int hailScale = 0;
@@ -167,11 +167,11 @@ protected virtual float HandleHurt(float hurt, bool isFlat)
 			hurt, isSleeping, isIcetrap, hasUncoveredGrid, hailScale);
 	}
 
-protected virtual void HpUpdateEvents(ZombieBase zombie, bool isFlat)
+    protected virtual void HpUpdateEvents(ZombieBase zombie, bool isFlat)
 	{
 	}
 
-public void Hurt(float hurtValue, Vector2 dirction, ZombieBase zombie, bool isFlat = false)
+    public void Hurt(float hurtValue, Vector2 dirction, ZombieBase zombie, bool isFlat = false)
 	{
 		if (!isFlat)
 		{
@@ -237,7 +237,7 @@ public void Hurt(float hurtValue, Vector2 dirction, ZombieBase zombie, bool isFl
 		}
 	}
 
-protected virtual void HurtAudio()
+    protected virtual void HurtAudio()
 	{
 		if (AudioManager.Instance == null || GameManager.Instance == null || GameManager.Instance.AudioConf == null)
 		{
@@ -260,11 +260,11 @@ protected virtual void HurtAudio()
 		});
 	}
 
-protected virtual void OnClearGrid()
+    protected virtual void OnClearGrid()
 	{
 	}
 
-private IEnumerator WaitDead(float waitTime)
+    private IEnumerator WaitDead(float waitTime)
 	{
 		if (waitTime != 0f)
 		{

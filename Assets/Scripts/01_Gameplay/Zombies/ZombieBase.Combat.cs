@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class ZombieBase
 {
-public void AnimAttack(bool isFlat = false)
+    public void AnimAttack(bool isFlat = false)
 	{
 		if (!isDropHead)
 		{
@@ -16,7 +16,7 @@ public void AnimAttack(bool isFlat = false)
 		}
 	}
 
-protected void Attack(bool isFlat = false)
+    protected void Attack(bool isFlat = false)
 	{
 		if (CurrGrid == null)
 		{
@@ -54,15 +54,15 @@ protected void Attack(bool isFlat = false)
 		}
 	}
 
-protected virtual void AttackEvent(PlantBase plant, ZombieBase zombie)
+    protected virtual void AttackEvent(PlantBase plant, ZombieBase zombie)
 	{
 	}
 
-protected virtual void BoomDeadEvent()
+    protected virtual void BoomDeadEvent()
 	{
 	}
 
-public void BoomHurt(int attackValue, bool HitSound = false)
+    public void BoomHurt(int attackValue, bool HitSound = false)
 	{
 		if (invincible)
 		{
@@ -121,7 +121,7 @@ public void BoomHurt(int attackValue, bool HitSound = false)
 		}
 	}
 
-public void CleanerDead(bool synClient = false)
+    public void CleanerDead(bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -150,7 +150,7 @@ public void CleanerDead(bool synClient = false)
 		}
 	}
 
-private void Dead(bool canDropItem = true, float delay = 1f)
+    private void Dead(bool canDropItem = true, float delay = 1f)
 	{
 		if (CreatePanel.Instance != null)
 			CreatePanel.Instance.ZombieDeadEvent(this);
@@ -178,11 +178,11 @@ private void Dead(bool canDropItem = true, float delay = 1f)
 		}
 	}
 
-protected virtual void DeadStateGetStaticBuff()
+    protected virtual void DeadStateGetStaticBuff()
 	{
 	}
 
-private IEnumerator DeadWait(float delay)
+    private IEnumerator DeadWait(float delay)
 	{
 		yield return new WaitForSeconds(delay);
 		if (sprites.Count == 0 || sprites[0] == null)
@@ -200,7 +200,7 @@ private IEnumerator DeadWait(float delay)
 		ReturnToPool();
 	}
 
-public void DirectDead(bool canDropItem = true, float delay = 1f, bool synClient = false)
+    public void DirectDead(bool canDropItem = true, float delay = 1f, bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -219,11 +219,11 @@ public void DirectDead(bool canDropItem = true, float delay = 1f, bool synClient
 		}
 	}
 
-protected virtual void DoorHpReduceEvent()
+    protected virtual void DoorHpReduceEvent()
 	{
 	}
 
-protected void DropArm()
+    protected void DropArm()
 	{
 		if (!isDropArm)
 		{
@@ -250,7 +250,7 @@ protected void DropArm()
 		}
 	}
 
-protected void DropEquip(SpriteRenderer renderer)
+    protected void DropEquip(SpriteRenderer renderer)
 	{
 		if (PerformanceMode.IsMaximumPerformance)
 			return;
@@ -261,7 +261,7 @@ protected void DropEquip(SpriteRenderer renderer)
 			effect.CreateInit(Sorting.sortingOrder, CurrGrid, renderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
 	}
 
-public void DropHead()
+    public void DropHead()
 	{
 		if (!isDropHead)
 		{
@@ -285,12 +285,12 @@ public void DropHead()
 		}
 	}
 
-public int GetAttack()
+    public int GetAttack()
 	{
 		return ZombieDamagePolicy.CalculateAttack(attackValue, customAttack);
 	}
 
-public void HammerHurt(int NAttackValue, Vector2 dirction)
+    public void HammerHurt(int NAttackValue, Vector2 dirction)
 	{
 		if (invincible)
 		{
@@ -341,21 +341,21 @@ public void HammerHurt(int NAttackValue, Vector2 dirction)
 		}
 	}
 
-protected virtual int HandleBoomHurt(int attackValue)
+    protected virtual int HandleBoomHurt(int attackValue)
 	{
 		return attackValue;
 	}
 
-protected virtual int HandleHurt(int attackValue, Vector2 dirction)
+    protected virtual int HandleHurt(int attackValue, Vector2 dirction)
 	{
 		return attackValue;
 	}
 
-protected virtual void HpReduceEvent(bool isHard, bool HitSound)
+    protected virtual void HpReduceEvent(bool isHard, bool HitSound)
 	{
 	}
 
-public void Hurt(int attackValue, Vector2 dirction, bool isHard = true, bool HitSound = true)
+    public void Hurt(int attackValue, Vector2 dirction, bool isHard = true, bool HitSound = true)
 	{
 		if (invincible)
 		{
@@ -412,7 +412,7 @@ public void Hurt(int attackValue, Vector2 dirction, bool isHard = true, bool Hit
 		}
 	}
 
-protected virtual void PlaceCharred()
+    protected virtual void PlaceCharred()
 	{
 		Dead();
 		animator.speed = 0f;
@@ -420,7 +420,7 @@ protected virtual void PlaceCharred()
 		SetAllColor(Color.black);
 	}
 
-private void ReturnToPool()
+    private void ReturnToPool()
 	{
 		GameObject prefab = null;
 		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
@@ -438,7 +438,7 @@ private void ReturnToPool()
 		Object.Destroy(base.gameObject);
 	}
 
-public void TangkleStopAction()
+    public void TangkleStopAction()
 	{
 		animator.speed = 0f;
 		anCanMove = false;
@@ -447,7 +447,7 @@ public void TangkleStopAction()
 		AnimatorSpeedChange(animator.speed);
 	}
 
-protected virtual void TangkleStopActionVirtual()
+    protected virtual void TangkleStopActionVirtual()
 	{
 	}
 }

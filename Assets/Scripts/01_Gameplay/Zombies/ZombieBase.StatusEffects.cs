@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class ZombieBase
 {
-public void Butter(bool isSyn = false)
+    public void Butter(bool isSyn = false)
 	{
 		if ((isSyn || !GameManager.Instance.isClient) && base.gameObject.activeInHierarchy && !BanAllInmobilize && canButter && !isDropHead)
 		{
@@ -40,7 +40,7 @@ public void Butter(bool isSyn = false)
 		}
 	}
 
-private IEnumerator DeDizzy()
+    private IEnumerator DeDizzy()
 	{
 		while (dizzyTime > 0)
 		{
@@ -54,7 +54,7 @@ private IEnumerator DeDizzy()
 		}
 	}
 
-public void Dizzy(int dizzyTime, bool isSyn = false)
+    public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
 		if (GameManager.Instance == null)
 			return;
@@ -108,13 +108,13 @@ public void Dizzy(int dizzyTime, bool isSyn = false)
 		}
 	}
 
-protected IEnumerator DoFuncWait(UnityAction fun, float time)
+    protected IEnumerator DoFuncWait(UnityAction fun, float time)
 	{
 		yield return new WaitForSeconds(time);
 		fun?.Invoke();
 	}
 
-public void Frozen(Vector2 dirct, bool isAudio = true, int frozenLvl = 1)
+    public void Frozen(Vector2 dirct, bool isAudio = true, int frozenLvl = 1)
 	{
 		if (!GameManager.Instance.isClient && State != ZombieState.Dead && canFrozen && (DoorHp <= 0 || !IsFacingLeft || !(dirct.x > 0f)) && (DoorHp <= 0 || IsFacingLeft || !(dirct.x < 0f)))
 		{
@@ -141,7 +141,7 @@ public void Frozen(Vector2 dirct, bool isAudio = true, int frozenLvl = 1)
 		}
 	}
 
-public void GameOverFakeDeath()
+    public void GameOverFakeDeath()
 	{
 		animator.speed = 0f;
 		AnimatorSpeedChange(0f);
@@ -149,7 +149,7 @@ public void GameOverFakeDeath()
 		StopAllCoroutines();
 	}
 
-public void Hypno(bool synClient = false)
+    public void Hypno(bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -160,7 +160,7 @@ public void Hypno(bool synClient = false)
 		}
 	}
 
-public void Ice(bool isSyn = false)
+    public void Ice(bool isSyn = false)
 	{
 		if ((isSyn || !GameManager.Instance.isClient) && State != ZombieState.Dead && !BanAllInmobilize && !IsCriticalState && canIce)
 		{
@@ -206,7 +206,7 @@ public void Ice(bool isSyn = false)
 		}
 	}
 
-public void RatThis(bool synClient = false)
+    public void RatThis(bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -216,7 +216,7 @@ public void RatThis(bool synClient = false)
 		}
 	}
 
-private void UnButter()
+    private void UnButter()
 	{
 		if (butterCoroutine != null)
 		{
@@ -231,7 +231,7 @@ private void UnButter()
 		}
 	}
 
-private void UnDizzy()
+    private void UnDizzy()
 	{
 		isDizzy = false;
 		// Cancel the previous countdown before clearing its handle. Otherwise,
@@ -250,7 +250,7 @@ private void UnDizzy()
 		}
 	}
 
-public void UnFrozen(int UnLvl)
+    public void UnFrozen(int UnLvl)
 	{
 		if (!isIcetrap)
 		{
@@ -262,12 +262,12 @@ public void UnFrozen(int UnLvl)
 		}
 	}
 
-private void UnFrozenOne()
+    private void UnFrozenOne()
 	{
 		UnFrozen(1);
 	}
 
-private void UnIce()
+    private void UnIce()
 	{
 		isIcetrap = false;
 		if (icetrapCoroutine != null)
@@ -280,7 +280,7 @@ private void UnIce()
 		UnFrozen(1);
 	}
 
-public void Yuck()
+    public void Yuck()
 	{
 		if (IsCriticalState || State == ZombieState.Dead)
 		{
@@ -328,7 +328,7 @@ public void Yuck()
 		}, 0.4f));
 	}
 
-private void hypZombie(bool synClient)
+    private void hypZombie(bool synClient)
 	{
 		GoBack();
 		isHypno = !isHypno;

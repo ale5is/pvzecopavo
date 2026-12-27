@@ -6,7 +6,7 @@ using UnityEngine;
 
 public partial class GameManager
 {
-private string GetCustomContentPath(string category)
+    private string GetCustomContentPath(string category)
     {
         string root;
         if (LanNetworkSmokeOptions.Current != null)
@@ -28,17 +28,17 @@ private string GetCustomContentPath(string category)
         return Path.Combine(root, "custom", category);
     }
 
-public bool SaveCustomMapFile(CustomMapSave map)
+    public bool SaveCustomMapFile(CustomMapSave map)
     {
         return CustomContentStore.SaveMap(map, GetCustomContentPath("maps"), keyChars);
     }
 
-public bool SaveCustomLevelFile(CustomLevelSave level)
+    public bool SaveCustomLevelFile(CustomLevelSave level)
     {
         return CustomContentStore.SaveLevel(level, GetCustomContentPath("levels"), keyChars);
     }
 
-private bool DeleteManagedCustomContentFile(
+    private bool DeleteManagedCustomContentFile(
         string file,
         string category,
         string context)
@@ -50,14 +50,14 @@ private bool DeleteManagedCustomContentFile(
             context);
     }
 
-public string GetCustomMapReference(CustomMapSave map)
+    public string GetCustomMapReference(CustomMapSave map)
     {
         return TryGetCustomMapReference(map, out string referencingLevel)
             ? referencingLevel
             : "custom levels could not be verified";
     }
 
-private bool TryGetCustomMapReference(CustomMapSave map, out string referencingLevel)
+    private bool TryGetCustomMapReference(CustomMapSave map, out string referencingLevel)
     {
         return CustomContentStore.TryFindMapReference(
             map,
@@ -67,12 +67,12 @@ private bool TryGetCustomMapReference(CustomMapSave map, out string referencingL
             out referencingLevel);
     }
 
-public bool DeleteCustomMapFile(CustomMapSave map)
+    public bool DeleteCustomMapFile(CustomMapSave map)
     {
         return DeleteCustomMapFile(map, out _);
     }
 
-public bool DeleteCustomMapFile(CustomMapSave map, out string reason)
+    public bool DeleteCustomMapFile(CustomMapSave map, out string reason)
     {
         reason = string.Empty;
         if (map == null)
@@ -112,7 +112,7 @@ public bool DeleteCustomMapFile(CustomMapSave map, out string reason)
         return deleted;
     }
 
-public bool DeleteCustomLevelFile(CustomLevelSave level)
+    public bool DeleteCustomLevelFile(CustomLevelSave level)
     {
         return level != null &&
             DeleteManagedCustomContentFile(
@@ -122,40 +122,40 @@ public bool DeleteCustomLevelFile(CustomLevelSave level)
             );
     }
 
-public List<CustomMapSave> LoadCustomMapFile()
+    public List<CustomMapSave> LoadCustomMapFile()
     {
         return LoadCustomMapFile(true);
     }
 
-public List<CustomMapSave> LoadCustomMapFile(bool createDefault)
+    public List<CustomMapSave> LoadCustomMapFile(bool createDefault)
     {
         return CustomContentStore.LoadMaps(
             GetCustomContentPath("maps"), FixedInfo.FileExtension, keyChars, createDefault, out _);
     }
 
-public void CreateNewCustomMap()
+    public void CreateNewCustomMap()
     {
         if (!CustomContentStore.CreateDefaultMap(
             GetCustomContentPath("maps"), FixedInfo.FileExtension, keyChars))
             Debug.LogError("[GameManager] Could not create a new custom map.");
     }
 
-public List<CustomLevelSave> LoadCustomLevelFile()
+    public List<CustomLevelSave> LoadCustomLevelFile()
     {
         return LoadCustomLevelFileInternal(true);
     }
 
-private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault)
+    private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault)
     {
         return LoadCustomLevelFileInternal(createDefault, out _);
     }
 
-private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault, out bool loadComplete)
+    private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault, out bool loadComplete)
     {
         return CustomContentStore.LoadLevels(GetCustomContentPath("levels"), FixedInfo.FileExtension, keyChars, createDefault, out loadComplete);
     }
 
-public void CreateNewCustomLv()
+    public void CreateNewCustomLv()
     {
         if (!CustomContentStore.CreateDefaultLevel(
             GetCustomContentPath("levels"), FixedInfo.FileExtension, keyChars))

@@ -46,7 +46,8 @@ namespace Pavo.EditorAudit
                     .All(candidate => candidate.Name != method))
                     throw new InvalidOperationException("StartSceneManager public compatibility method disappeared: " + method + ".");
 
-            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/GameManager.Profile.cs");
             string editUserSource = File.ReadAllText("Assets/Scripts/00_Core/EditUser.cs");
             string levelSelectorSource = File.ReadAllText("Assets/Scripts/05_UI/LevelSelector.cs");
             if (!gameManagerSource.Contains("StartSceneManager.Instance.changeUser.NameText.text") ||

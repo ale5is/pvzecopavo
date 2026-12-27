@@ -6,12 +6,12 @@ using UnityEngine.Rendering;
 
 public abstract partial class PlantBase
 {
-protected void ServerSendSyn(int code1, int code2 = 0, int code3 = 0)
+    protected void ServerSendSyn(int code1, int code2 = 0, int code3 = 0)
 	{
 		ServerSendSyn(code1, Vector2.zero, code2, code3);
 	}
 
-protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0, string AName = "")
+    protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0, string AName = "")
 	{
 		if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
@@ -28,11 +28,11 @@ protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 
 		}
 	}
 
-protected virtual void OnlineSyn(SynItem syn)
+    protected virtual void OnlineSyn(SynItem syn)
 	{
 	}
 
-public virtual void OnlineSynPlant(SynItem syn)
+    public virtual void OnlineSynPlant(SynItem syn)
 	{
 		if (syn != null && syn.SynCode != null && syn.SynCode.Length > 0 && syn.SynCode[0] == 0 && GameManager.Instance != null && GameManager.Instance.isClient)
 		{
@@ -111,7 +111,7 @@ public virtual void OnlineSynPlant(SynItem syn)
 		}
 	}
 
-public void CustomHp(int chp, bool synClient = false)
+    public void CustomHp(int chp, bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -129,7 +129,7 @@ public void CustomHp(int chp, bool synClient = false)
 		}
 	}
 
-public void CustomSpeed(float speed, bool synClient = false)
+    public void CustomSpeed(float speed, bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
@@ -148,7 +148,7 @@ public void CustomSpeed(float speed, bool synClient = false)
 		}
 	}
 
-public void CustomAttack(float value, bool synClient = false)
+    public void CustomAttack(float value, bool synClient = false)
 	{
 		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{

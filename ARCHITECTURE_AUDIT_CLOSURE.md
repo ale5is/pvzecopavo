@@ -3339,3 +3339,12 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Suite Python completa despues de las correcciones: **1239/1239 PASS** (`-W error`); `compileall Tools` y validador StatsRecorder PASS.
 - La auditoria Unity remota `52027858833` no compilo: el job fue omitido al no existir el secreto `UNITY_LICENSE`. La validacion C# sigue pendiente; no se abrio Unity GUI.
 - Re-ejecucion `52029190401`: static full-project audit y `Reconnect credential store behavior` SUCCESS; se completaron los 55 pasos de auditoria estatica. Run `52029190283` reporta SUCCESS con el job de Unity Editor SKIPPED por falta de `UNITY_LICENSE`; no se considera compilacion C#.
+
+## 164. Extraccion de perfil y persistencia de GameManager (26-12-2026)
+
+- Se movieron 16 fachadas a `GameManager.Profile.cs`: perfil gestionado, migracion Windows legacy, resolucion de rutas, cifrado, carga/cambio de perfil, guardado de UserSave y estadisticas, y forwarding de cartas seleccionadas. Se conserva la misma identidad del MonoBehaviour, campos serializados y firmas publicas.
+- Los 16 cuerpos se compararon con HEAD anterior y son identicos; la parte importa `StartScene` para conservar la resolucion de `StartSceneManager` usada por la carga de perfil.
+- Se actualizaron validadores y tests de `ProfileStorageService`, `StatsAndAchievementStore`, QuickChat/MoreOption, SeedBank y Windows storage. El nuevo validador Editor comprueba los 16 metodos en el tipo compilado.
+- Tambien se actualizaron los validadores Editor de `LevelDisplay` y `StartSceneManager` para inspeccionar el partial correcto.
+- Suite Python completa: **1241/1241 PASS** (`-W error`); `compileall Tools`, validador StatsRecorder y auditoria estatica completa PASS (948 scripts, 250 prefabs, 13 escenas; 0 GUID `.meta` faltantes; una colision conocida `SwampStone.cs`).
+- Pendiente la compilacion Unity real: 26.7 GB libres localmente (minimo 30 GB) y el job remoto se omite por falta del secreto `UNITY_LICENSE`; no se abrio Unity GUI.

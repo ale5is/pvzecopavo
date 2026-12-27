@@ -27,7 +27,10 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs")
-        cls.game = read("Assets/Scripts/00_Core/GameManager.cs")
+        cls.game = (
+            read("Assets/Scripts/00_Core/GameManager.cs")
+            + read("Assets/Scripts/00_Core/GameManager.Profile.cs")
+        )
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs")
         cls.editor = read("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs")

@@ -2774,3 +2774,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa tras ambas correcciones del pipeline: **1239/1239 PASS** (`-W error`, 153.65 s); `compileall Tools` y validador StatsRecorder PASS.
 - El job Unity remoto de `52027858833` fue omitido correctamente por falta del secreto `UNITY_LICENSE`; no equivale a compilacion. Se mantiene pendiente la validacion C# compilada, sin abrir Unity GUI ni bajar del umbral de espacio.
 - Re-ejecucion tras las correcciones: GitHub Actions `52029190401` (static full-project audit) **SUCCESS**, incluido scan de 946 scripts, regeneracion de reportes, mapa de ownership y todas las pruebas de escenas/dependencias; `Reconnect credential store behavior` tambien SUCCESS. Run `52029190283` (Unity Editor audit) figura SUCCESS pero su job de Editor fue **SKIPPED** por falta de `UNITY_LICENSE`, por lo que no cuenta como compilacion C#.
+
+## Continuacion de refactorizacion: GameManager profile/persistence partial — 2026-12-26
+
+- Se agruparon 16 metodos en `GameManager.Profile.cs`: fachadas de perfil, migracion Windows legacy, path resolution, cifrado, carga/cambio de perfil, persistencia de UserSave y estadisticas y forwarding de SeedBank. Se mantiene la misma clase `GameManager : MonoBehaviour`, los campos serializados y todas las firmas publicas.
+- Los 16 cuerpos se compararon con HEAD anterior: **16/16 identicos**. Los metodos no seleccionados permanecen en el archivo principal; la nueva parte incluye el namespace `StartScene` requerido por `LoadSaveInternal`.
+- Se actualizaron los validadores de `ProfileStorageService`, `StatsAndAchievementStore`, `MoreOptionPresentation`, `LevelDisplay`, `StartSceneManager` y Windows storage, junto con los tests de perfil, seedbank, quick chat y saves. El nuevo `GameManagerProfilePartialMigration` verifica las 16 declaraciones en el tipo compilado.
+- El indice actualizado registra 948 scripts, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas y una colision conocida `SwampStone.cs`. Suite Python completa **1241/1241 PASS** (`-W error`, 76.79 s); `compileall Tools`, validador StatsRecorder y auditoria estatica completa PASS.
+- Unity C# batch sigue bloqueado localmente por 26.8 GB libres (minimo 30 GB); GitHub Unity Editor job sigue omitido por falta de `UNITY_LICENSE`. No se abrio Unity GUI.

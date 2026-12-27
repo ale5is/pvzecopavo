@@ -54,6 +54,8 @@ Assets/Editor/GameManagerCustomContentPartialMigration.cs,GameManagerCustomConte
 Assets/Editor/GameManagerCustomContentPartialMigration.cs,GameManager,"MonoBehaviour"") && contentSource.Contains(""public partial class GameManager""), ""GameManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < ContentMethods.Length; i++)",23
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,GameManagerMapSeriesSelectionMigration,,15
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,FakeContext,IMapSeriesSelectionContext,20
+Assets/Editor/GameManagerProfilePartialMigration.cs,GameManagerProfilePartialMigration,,7
+Assets/Editor/GameManagerProfilePartialMigration.cs,GameManager,"MonoBehaviour"") && profileSource.Contains(""public partial class GameManager""), ""GameManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < ProfileMethods.Length; i++)",23
 Assets/Editor/GameManagerProgressPartialMigration.cs,GameManagerProgressPartialMigration,,7
 Assets/Editor/GameManagerProgressPartialMigration.cs,GameManager,"MonoBehaviour"") && progressSource.Contains(""public partial class GameManager""), ""GameManager must remain the same MonoBehaviour split across partial source files.""); for (int i = 0; i < ProgressMethods.Length; i++)",20
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedBankPersistenceContextMigration,,8
@@ -287,8 +289,9 @@ Assets/Scripts/00_Core/FixedInfo.cs,FixedInfo,,1
 Assets/Scripts/00_Core/FrameRateCatalog.cs,FrameRateCatalog,,2
 Assets/Scripts/00_Core/FrameRateCatalog.cs,FrameRateOption,,26
 Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
-Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
+Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,8
 Assets/Scripts/00_Core/GameManager.CustomContent.cs,GameManager,,7
+Assets/Scripts/00_Core/GameManager.Profile.cs,GameManager,,8
 Assets/Scripts/00_Core/GameManager.Progress.cs,GameManager,,7
 Assets/Scripts/00_Core/GameManager.Startup.cs,GameManager,,9
 Assets/Scripts/00_Core/GameSettingsStore.cs,GameSettingsStore,,9

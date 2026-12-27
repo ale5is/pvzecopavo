@@ -59,13 +59,18 @@ class GlobalLightContextTests(unittest.TestCase):
 
     def test_game_manager_level_manager_and_settings_panel_use_the_registry(self):
         for path in (
-            "Assets/Scripts/00_Core/GameManager.cs",
             "Assets/Scripts/01_Gameplay/World/LVManager.cs",
             "Assets/Scripts/05_UI/SetPanel.cs",
         ):
             source = read(path)
             self.assertNotIn("GobalLight.Instance", source)
             self.assertIn("GlobalLightContextRegistry.Current", source)
+        game_manager = (
+            read("Assets/Scripts/00_Core/GameManager.cs")
+            + read("Assets/Scripts/00_Core/GameManager.Profile.cs")
+        )
+        self.assertNotIn("GobalLight.Instance", game_manager)
+        self.assertIn("GlobalLightContextRegistry.Current", game_manager)
 
     def test_gameplay_world_sky_manager_has_no_serialized_global_light_reference(self):
         block = component_block(self.managers_scene, "9cc84f2eaa7700f6eabf17343878d242")

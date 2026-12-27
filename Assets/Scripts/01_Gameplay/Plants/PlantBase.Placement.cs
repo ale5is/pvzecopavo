@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class PlantBase
 {
-protected void InitForAll()
+    protected void InitForAll()
 	{
 		needFlatDead = true;
 		isFlash = false;
@@ -94,7 +94,7 @@ protected void InitForAll()
 		OnInitForAll();
 	}
 
-public void InitForAlmanac(Vector2 pos)
+    public void InitForAlmanac(Vector2 pos)
 	{
 		InitForAll();
 		if (HaveShadow)
@@ -110,7 +110,7 @@ public void InitForAlmanac(Vector2 pos)
 		OnInitForAlmanac();
 	}
 
-public void InitForCreate(bool inGrid, Grid grid, bool isBlcWhi)
+    public void InitForCreate(bool inGrid, Grid grid, bool isBlcWhi)
 	{
 		InitForAll();
 		if (grid != null)
@@ -139,7 +139,7 @@ public void InitForCreate(bool inGrid, Grid grid, bool isBlcWhi)
 		OnInitForCreate();
 	}
 
-public bool InitForPlace(Grid grid, int orderNum, bool PlaceEff)
+    public bool InitForPlace(Grid grid, int orderNum, bool PlaceEff)
 	{
 			if (!TryResolveMapForGrid(grid, out MapBase targetMap))
 			{
@@ -195,7 +195,7 @@ public bool InitForPlace(Grid grid, int orderNum, bool PlaceEff)
 			return true;
 	}
 
-private bool PlaceOn(Grid grid, MapBase targetMap, int orderNum, bool PlaceEff)
+    private bool PlaceOn(Grid grid, MapBase targetMap, int orderNum, bool PlaceEff)
 	{
 			if (grid == null || targetMap == null || targetMap.GridList == null || !targetMap.GridList.Contains(grid))
 			{
@@ -268,16 +268,16 @@ private bool PlaceOn(Grid grid, MapBase targetMap, int orderNum, bool PlaceEff)
 			return true;
 	}
 
-public void SetPlantType(PlantType plantType)
+    public void SetPlantType(PlantType plantType)
 	{
 		this.plantType = plantType;
 	}
 
-public virtual void SpCheckInitPlace()
+    public virtual void SpCheckInitPlace()
 	{
 	}
 
-private static bool TryResolveMapForGrid(Grid grid, out MapBase map)
+    private static bool TryResolveMapForGrid(Grid grid, out MapBase map)
 		{
 			map = null;
 			if (grid == null || MapManager.Instance == null)
@@ -287,7 +287,7 @@ private static bool TryResolveMapForGrid(Grid grid, out MapBase map)
 			return map != null && map.GridList != null && map.GridList.Contains(grid);
 		}
 
-public void UpdateForCreate(Grid grid)
+    public void UpdateForCreate(Grid grid)
 	{
 		if (grid.CurrPlantBase != null)
 		{

@@ -34,7 +34,8 @@ public static class ProfileStorageServiceMigration
     private static void ValidateFacadeSource()
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
-        string source = File.ReadAllText(sourcePath);
+        string source = File.ReadAllText(sourcePath) + File.ReadAllText(
+            Path.Combine(Path.GetDirectoryName(sourcePath), "GameManager.Profile.cs"));
         Require(source.Contains("return ProfileStorageService.TryWriteFile(path, contents, context);"),
             "GameManager generic save facade no longer delegates to ProfileStorageService.");
         Require(source.Contains("ProfileStorageService.SaveUserProfile(save, profileDirectory, SavePath, keyChars)"),

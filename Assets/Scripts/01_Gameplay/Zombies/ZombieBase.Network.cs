@@ -8,12 +8,12 @@ using UnityEngine.Rendering;
 
 public abstract partial class ZombieBase
 {
-protected void ServerSendSyn(int code1, int code2 = 0, int code3 = 0)
+    protected void ServerSendSyn(int code1, int code2 = 0, int code3 = 0)
 	{
 		ServerSendSyn(code1, Vector2.zero, code2, code3);
 	}
 
-protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0)
+    protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0)
 	{
 		if (GameManager.Instance.isServer)
 		{
@@ -29,11 +29,11 @@ protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 
 		}
 	}
 
-protected virtual void OnlineSyn(SynItem syn)
+    protected virtual void OnlineSyn(SynItem syn)
 	{
 	}
 
-public void OnlineSynZombie(SynItem syn)
+    public void OnlineSynZombie(SynItem syn)
 	{
 		if (syn.SynCode[0] == 0)
 		{
@@ -145,7 +145,7 @@ public void OnlineSynZombie(SynItem syn)
 		}
 	}
 
-public void CustomHp(int chp, bool synClient = false)
+    public void CustomHp(int chp, bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -163,7 +163,7 @@ public void CustomHp(int chp, bool synClient = false)
 		}
 	}
 
-public void CustomSpeed(float speed, bool synClient = false)
+    public void CustomSpeed(float speed, bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{
@@ -182,7 +182,7 @@ public void CustomSpeed(float speed, bool synClient = false)
 		}
 	}
 
-public void CustomAttack(float value, bool synClient = false)
+    public void CustomAttack(float value, bool synClient = false)
 	{
 		if (synClient || !GameManager.Instance.isClient)
 		{

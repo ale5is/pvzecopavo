@@ -6,7 +6,7 @@ using UnityEngine;
 
 public partial class GameManager
 {
-public void AddNewPlant(
+    public void AddNewPlant(
         PlantType plantType)
     {
         PlantUnlockResult result = PlantUnlockService.TryUnlock(LocalPlayerSave, plantType);
@@ -27,7 +27,7 @@ public void AddNewPlant(
         }
     }
 
-public LvSave GetLvSave(int LVid)
+    public LvSave GetLvSave(int LVid)
     {
         if (CurrLvSeries == null)
             return null;
@@ -40,7 +40,7 @@ public LvSave GetLvSave(int LVid)
         return LevelProgressStore.FindSave(CurrLvSeries, LVid);
     }
 
-public void LoadLvInfo(int SeriesId)
+    public void LoadLvInfo(int SeriesId)
     {
         if (!TryGetSelectedSeriesCounts(
                 out int adventure,
@@ -78,7 +78,7 @@ public void LoadLvInfo(int SeriesId)
             LevelProgressStore.Save(file, CurrLvSeries, keyChars, "Migrated level progress");
     }
 
-public bool TryGetSelectedSeriesCounts(
+    public bool TryGetSelectedSeriesCounts(
         out int adventureCount,
         out int miniGameCount,
         out int puzzleCount)
@@ -98,7 +98,7 @@ public bool TryGetSelectedSeriesCounts(
         return false;
     }
 
-public void SaveLvInfo(bool saveCurrLv)
+    public void SaveLvInfo(bool saveCurrLv)
     {
         if (CurrLvSeries == null ||
             LV.Instance == null ||

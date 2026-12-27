@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 public abstract partial class PlantBase
 {
-protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
+    protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
 		if (renderers == null || renderers.Count == 0 || renderers[0] == null || renderers[0].sharedMaterial == null)
 		{
@@ -33,7 +33,7 @@ protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 		BrightCoroutine = null;
 	}
 
-protected IEnumerator BrightnessEffect2(float wantBright, UnityAction fun)
+    protected IEnumerator BrightnessEffect2(float wantBright, UnityAction fun)
 	{
 		float currBright = 1f;
 		while (currBright < wantBright)
@@ -49,7 +49,7 @@ protected IEnumerator BrightnessEffect2(float wantBright, UnityAction fun)
 		fun?.Invoke();
 	}
 
-private IEnumerator CloseEyes()
+    private IEnumerator CloseEyes()
 	{
 		while (true)
 		{
@@ -90,7 +90,7 @@ private IEnumerator CloseEyes()
 		}
 	}
 
-private GameObject GetPooledPlantEffect(GameObject prefab, string effectName)
+    private GameObject GetPooledPlantEffect(GameObject prefab, string effectName)
 	{
 		if (prefab == null)
 		{
@@ -108,7 +108,7 @@ private GameObject GetPooledPlantEffect(GameObject prefab, string effectName)
 		return effect;
 	}
 
-public virtual void OpenBlackAndWhite(bool isOpen)
+    public virtual void OpenBlackAndWhite(bool isOpen)
 	{
 		if (isOpen)
 		{
@@ -126,12 +126,12 @@ public virtual void OpenBlackAndWhite(bool isOpen)
 		}
 	}
 
-protected virtual void PlayAnim(string name, int layer)
+    protected virtual void PlayAnim(string name, int layer)
 	{
 		animator.Play(name, layer, 0f);
 	}
 
-protected void ResetAnimationSpeed(bool s = false)
+    protected void ResetAnimationSpeed(bool s = false)
 	{
 		if (Hp <= 0f)
 		{
@@ -184,7 +184,7 @@ protected void ResetAnimationSpeed(bool s = false)
 		SetAnimSpeed(animator.speed);
 	}
 
-protected void ResetColor()
+    protected void ResetColor()
 	{
 		float a = renderers[0].color.a;
 		if (FrozenLevel > 0)
@@ -205,7 +205,7 @@ protected void ResetColor()
 		}
 	}
 
-private void SetAllBrightness(float value)
+    private void SetAllBrightness(float value)
 	{
 		if (renderers != null)
 		{
@@ -220,13 +220,13 @@ private void SetAllBrightness(float value)
 		OwnerSetBrightness(value);
 	}
 
-private void SetAlpha(float a)
+    private void SetAlpha(float a)
 	{
 		Color color = renderers[0].color;
 		SetColor(new Color(color.r, color.g, color.b, a));
 	}
 
-protected void SetAnimChange(int Integ)
+    protected void SetAnimChange(int Integ)
 	{
 		animator.SetInteger("Change", Integ);
 		for (int i = 0; i < PaperSwfClips.Count; i++)
@@ -236,7 +236,7 @@ protected void SetAnimChange(int Integ)
 		WaitAnim();
 	}
 
-private void SetAnimSpeed(float speed)
+    private void SetAnimSpeed(float speed)
 	{
 		animator.speed = speed;
 		for (int i = 0; i < PaperSwfClips.Count; i++)
@@ -246,7 +246,7 @@ private void SetAnimSpeed(float speed)
 		ResetAnimSpeedEvent(speed);
 	}
 
-private void SetColor(Color color)
+    private void SetColor(Color color)
 	{
 		for (int i = 0; i < renderers.Count; i++)
 		{
@@ -255,11 +255,11 @@ private void SetColor(Color color)
 		OwnerSetColor(color);
 	}
 
-protected virtual void SetEyeTex(int EyeType)
+    protected virtual void SetEyeTex(int EyeType)
 	{
 	}
 
-private void SetPaper()
+    private void SetPaper()
 	{
 		if (PaperSwfClips.Count > 0)
 		{
@@ -295,7 +295,7 @@ private void SetPaper()
 		ResetAnimationSpeed();
 	}
 
-protected void SetSprite(string name, Sprite sprite)
+    protected void SetSprite(string name, Sprite sprite)
 	{
 		for (int i = 0; i < PaperSwfClips.Count; i++)
 		{
@@ -303,7 +303,7 @@ protected void SetSprite(string name, Sprite sprite)
 		}
 	}
 
-protected void SetSpriteEnable(string name, bool enable)
+    protected void SetSpriteEnable(string name, bool enable)
 	{
 		for (int i = 0; i < PaperSwfClips.Count; i++)
 		{
@@ -311,7 +311,7 @@ protected void SetSpriteEnable(string name, bool enable)
 		}
 	}
 
-public void StartFlash()
+    public void StartFlash()
 	{
 		if (!(CarryPlant != null))
 		{
@@ -320,7 +320,7 @@ public void StartFlash()
 		}
 	}
 
-public void StopFlash()
+    public void StopFlash()
 	{
 		if (FlashCoroutine != null)
 		{
@@ -333,7 +333,7 @@ public void StopFlash()
 		}
 	}
 
-public void WaitAnim()
+    public void WaitAnim()
 	{
 		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
@@ -345,7 +345,7 @@ public void WaitAnim()
 		}
 	}
 
-private IEnumerator flash()
+    private IEnumerator flash()
 	{
 		float a = 1f;
 		while (isFlash)
@@ -387,7 +387,7 @@ private IEnumerator flash()
 		}
 	}
 
-private IEnumerator sss()
+    private IEnumerator sss()
 	{
 		if (animator == null)
 		{

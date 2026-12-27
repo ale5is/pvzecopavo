@@ -50,7 +50,8 @@ namespace Pavo.EditorAudit
             if (!levelDisplaySource.Contains("UIManager.Instance.ChooserPresentation") ||
                 levelDisplaySource.Contains("SeedChooser.Instance.GetCardInfo(lv.BootyPlant)"))
                 throw new InvalidOperationException("LevelDisPlay must resolve reward cards through the active chooser presentation owner.");
-            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/GameManager.Progress.cs");
             if (!gameManagerSource.Contains("UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType)"))
                 throw new InvalidOperationException("GameManager.AddNewPlant must immediately refresh the newly unlocked plant card.");
 

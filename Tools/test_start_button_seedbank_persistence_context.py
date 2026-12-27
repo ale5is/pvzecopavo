@@ -27,7 +27,10 @@ class StartButtonSeedBankPersistenceContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.button = read("Assets/Scripts/05_UI/StartButton.cs")
-        cls.game_manager = read("Assets/Scripts/00_Core/GameManager.cs")
+        cls.game_manager = (
+            read("Assets/Scripts/00_Core/GameManager.cs")
+            + read("Assets/Scripts/00_Core/GameManager.Profile.cs")
+        )
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs")
         cls.editor = read("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs")
         cls.page_button = read("Assets/Scripts/05_UI/SeedCChangePage.cs")
