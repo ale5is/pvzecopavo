@@ -3,10 +3,10 @@
 from pathlib import Path
 import json
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 UI = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs"
 SERVICES = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs"
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
@@ -30,7 +30,7 @@ def method_body(source: str, signature: str) -> str:
 class OnlineNetworkLifecycleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = SERVER.read_text(encoding="utf-8")
+        cls.server = read_online_network_server_source(ROOT)
         cls.ui = UI.read_text(encoding="utf-8")
         cls.services = SERVICES.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")

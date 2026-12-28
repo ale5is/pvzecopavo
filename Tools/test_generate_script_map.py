@@ -241,6 +241,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("StartDiscovery", "DiscoveryLoop", "EscapeJson", "StopDiscovery"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_online_network_server_outbound_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkServer outbound message partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkServer outbound message compatibility partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkServer", row["types_and_bases"])
+        self.assertIn("server-outbound-messages", row["risk_tags"])
+        for method in ("SendFailConnectMsg", "LoadLv", "SendSynBooty", "SendCommandBag"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_battle_player_list_presentation_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs"]
         self.assertEqual("Multiplayer / BattlePlayerList presentation partial", row["area"])

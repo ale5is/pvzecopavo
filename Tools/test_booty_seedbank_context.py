@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
 from chat_input_source import read_chat_input_source
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,7 +109,7 @@ class BootySeedBankContextTests(unittest.TestCase):
         self.assertIn("LVManager.Instance.OnlyBooty?", world)
         self.assertIn(".CollectBooty()", world)
 
-        server = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
+        server = read_online_network_server_source(ROOT)
         send = method_body(server, "public void SendSynBooty(")
         self.assertIn("SendJson(3, 8, booty)", send)
 

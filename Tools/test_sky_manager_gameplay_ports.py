@@ -4,6 +4,7 @@
 import csv
 from pathlib import Path
 from skymanager_source import read_sky_manager_source
+from online_network_server_source import read_online_network_server_source
 import re
 import unittest
 
@@ -31,7 +32,7 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         cls.pvp_port = (ROOT / "Assets/Scripts/00_Core/IPvpTeamResolver.cs").read_text(encoding="utf-8")
         cls.network_port = (ROOT / "Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs").read_text(encoding="utf-8")
         cls.spectator_port = (ROOT / "Assets/Scripts/00_Core/ISkySpectatorState.cs").read_text(encoding="utf-8")
-        cls.network_server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.network_server = read_online_network_server_source(ROOT)
         cls.spectator_list = (ROOT / "Assets/Scripts/03_Multiplayer/SpectatorList.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/SkyManagerGameplayPortsMigration.cs").read_text(encoding="utf-8")
         cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")

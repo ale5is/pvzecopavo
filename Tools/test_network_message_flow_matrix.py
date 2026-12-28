@@ -1,12 +1,12 @@
 from pathlib import Path
 import re
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "Assets/Scripts"
 CLIENT = SCRIPTS / "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
-SERVER = SCRIPTS / "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 MATRIX = ROOT / "NETWORK_MESSAGE_FLOW_MATRIX.md"
 
 
@@ -105,7 +105,7 @@ class NetworkMessageFlowMatrixTests(unittest.TestCase):
         self.assertIn("18 active client send pairs", self.matrix)
 
     def test_all_server_send_pairs_match_the_documented_matrix(self):
-        source = SERVER.read_text(encoding="utf-8", errors="replace")
+        source = read_online_network_server_source(ROOT)
         method_names = (
             "SendJson", "SendJsonToClient", "SendJsonExcept",
             "SendMessage", "SendMessageToClient", "SendMessageExcept",

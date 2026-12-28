@@ -609,6 +609,10 @@ def _responsibility_area(_path):
         return ("Gameplay world / MapManager zombie-spawning partial", "Keep grave/water zombie spawn orchestration on the original MapManager MonoBehaviour partial; preserve dependency guards, lazy spawn-request order, RNG interleaving and ZombieManager.OutGround ownership.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs":
         return ("Multiplayer / OnlineNetworkServer UDP discovery partial", "Keep the existing UDP LAN discovery socket/thread lifecycle, request/response envelope, JSON escaping and shutdown behavior on the original OnlineNetworkServer NetworkBehaviour partial.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs":
+        return ("Multiplayer / OnlineNetworkServer outbound message partial", "Keep the existing 43 public server-to-client message facades on the original OnlineNetworkServer NetworkBehaviour; preserve message IDs, DTO payloads, client targeting, host loopback and reconnect-token delivery.")
+    if _p == "Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the 43 outbound message methods remain on the original compiled OnlineNetworkServer component and preserve their public API contract.")
     if _p == "03_Multiplayer/BattlePlayerList.Presentation.cs":
         return ("Multiplayer / BattlePlayerList presentation partial", "Keep map-sprite updates, plant/zombie previews, grid selection and shovel/hammer presentation on the original BattlePlayerList MonoBehaviour while preserving its serialized view references and input ownership.")
     if _p == "Editor/MapManagerZombieSpawningPartialMigration.cs":
@@ -799,6 +803,10 @@ for _r in script_rows:
         _tags.extend(["zombie-spawn-orchestration", "map-spawn-query-service", "rng-order", "partial-class"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs":
         _tags.extend(["lan-udp-discovery", "network-thread-lifecycle", "wire-compatibility", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs":
+        _tags.extend(["server-outbound-messages", "wire-message-ids", "dto-payloads", "host-loopback", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
+        _tags.extend(["editor-only", "server-outbound-messages", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs":
         _tags.extend(["battle-player-presentation", "plant-zombie-preview", "grid-selector", "shovel-animation", "partial-class"])
     if _path == "Assets/Editor/MapManagerZombieSpawningPartialMigration.cs":

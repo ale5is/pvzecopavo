@@ -1,6 +1,7 @@
 """Pin the explicit legacy/current multiplayer authentication compatibility policy."""
 from pathlib import Path
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.protocol = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs").read_text(encoding="utf-8")
         cls.player_info = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs").read_text(encoding="utf-8")
-        cls.server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.server = read_online_network_server_source(ROOT)
         cls.reconnect_store = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs").read_text(encoding="utf-8")
         cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         cls.document = (ROOT / "MULTIPLAYER_AUTH_PROTOCOL.md").read_text(encoding="utf-8")

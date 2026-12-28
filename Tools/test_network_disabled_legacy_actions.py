@@ -2,6 +2,7 @@
 """Ensure clients do not emit actions that the authoritative server rejects."""
 from pathlib import Path
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ class DisabledLegacyNetworkActionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
-        cls.server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.server = read_online_network_server_source(ROOT)
         cls.slot_machine = (ROOT / "Assets/Scripts/05_UI/SlotMachine.cs").read_text(encoding="utf-8")
 
     def test_client_no_longer_has_legacy_cooldown_or_slot_result_emitters(self):

@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
-        cls.server = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
+        cls.server = read_online_network_server_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
