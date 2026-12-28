@@ -223,6 +223,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("GetCurrMap", "GetGridByWorldPos", "GetFarestGrid", "GetMinDisPlant", "GetWaterGrid", "GetAllPlant", "GetMapYHighest", "GetMapPos"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_map_manager_zombie_spawning_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/MapManager.ZombieSpawning.cs"]
+        self.assertEqual("Gameplay world / MapManager zombie-spawning partial", row["area"])
+        self.assertEqual("GameplayWorld / original MapManager grave-and-water spawn orchestration partial", row["destination_candidate"])
+        self.assertIn("MapManager", row["types_and_bases"])
+        self.assertIn("zombie-spawn-orchestration", row["risk_tags"])
+        for method in ("AllGraveOutZombie", "AllMapWaterOutZombie"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))

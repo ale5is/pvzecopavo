@@ -95,7 +95,8 @@
 "Assets/Editor/MapFocusRegistryMigration.cs",5199,3,3,0,0,0,0
 "Assets/Editor/MapGridSelectorPresenterMigration.cs",3846,1,2,0,0,0,0
 "Assets/Editor/MapLightPresenterMigration.cs",3465,2,9,0,0,0,0
-"Assets/Editor/MapManagerSource.cs",370,1,1,0,0,0,0
+"Assets/Editor/MapManagerSource.cs",561,1,1,0,0,0,0
+"Assets/Editor/MapManagerZombieSpawningPartialMigration.cs",2628,3,2,0,2,0,0
 "Assets/Editor/MapSceneCleanupServiceMigration.cs",7036,1,3,0,3,0,0
 "Assets/Editor/MapSpatialQueryServiceMigration.cs",6372,3,2,0,0,0,0
 "Assets/Editor/MapSpawnLinePolicyMigration.cs",4299,1,3,0,0,0,0
@@ -152,7 +153,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8554,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",119767,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",119847,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
@@ -579,8 +580,9 @@
 "Assets/Scripts/01_Gameplay/World/MapGridSelectorPresenter.cs",2893,1,3,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs",402,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapLightPresenter.cs",1233,1,1,0,0,0,0
-"Assets/Scripts/01_Gameplay/World/MapManager.cs",14528,1,28,2,0,0,0
+"Assets/Scripts/01_Gameplay/World/MapManager.cs",13310,1,26,2,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapManager.SpatialQueries.cs",5569,1,33,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/MapManager.ZombieSpawning.cs",1259,1,2,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapSceneCleanupService.cs",2034,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapSpatialQueryService.cs",2740,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapSpawnLinePolicy.cs",1323,1,1,0,0,0,0

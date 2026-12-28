@@ -161,6 +161,7 @@ public static class ProjectAuditRunner
             CardDistributionServiceMigration.ValidateCurrentProject();
             MapCatalogMigration.ValidateCurrentProject();
             MapSpatialQueryServiceMigration.ValidateCurrentProject();
+            MapManagerZombieSpawningPartialMigration.ValidateCurrentProject();
             GridSpatialQueryServiceMigration.ValidateCurrentProject();
             PlantSpatialQueryServiceMigration.ValidateCurrentProject();
             GridSelectionServiceMigration.ValidateCurrentProject();
