@@ -12,9 +12,10 @@ public static class AudioServiceMigration
     {
         string corePath = Path.Combine(Application.dataPath, "Scripts/00_Core");
         string managerSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.cs"));
+        string musicSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Music.cs"));
         string weatherSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Weather.cs"));
         string effectsSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Effects.cs"));
-        managerSource += "\n" + weatherSource + "\n" + effectsSource;
+        managerSource += "\n" + musicSource + "\n" + weatherSource + "\n" + effectsSource;
         string serviceSource = File.ReadAllText(Path.Combine(corePath, "AudioService.cs"));
         string settingsSource = File.ReadAllText(Path.Combine(corePath, "AudioSettingsAdapter.cs"));
         string catalogSource = File.ReadAllText(Path.Combine(corePath, "AudioClipCatalog.cs"));
@@ -85,6 +86,27 @@ public static class AudioServiceMigration
             !managerSource.Contains("private IEnumerator FadeBg("),
             "AudioManager must preserve the music configuration guard and delegate fade ownership.");
 
+        Require(musicSource.Contains("public partial class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
+            musicSource.Contains("private AudioClip GetMusic(BgmType type)") &&
+            musicSource.Contains("public void SetVolume(float sound, float bgm)") &&
+            musicSource.Contains("public void SetBgmSpeed(float speed)") &&
+            musicSource.Contains("public void PlayBgAudio(BgmType type)") &&
+            musicSource.Contains("public void ResumeBgAudio()") &&
+            musicSource.Contains("public void FadeBgAndPlayNew(") &&
+            musicSource.Contains("public void StopBgAudio()"),
+            "BGM facade and volume routing must remain in the original AudioManager music partial.");
+
+        Require(typeof(AudioManager).GetMethod("SetVolume", Flags, null,
+                new[] { typeof(float), typeof(float) }, null) != null &&
+            typeof(AudioManager).GetMethod("SetBgmSpeed", Flags, null, new[] { typeof(float) }, null) != null &&
+            typeof(AudioManager).GetMethod("PlayBgAudio", Flags, null, new[] { typeof(BgmType) }, null) != null &&
+            typeof(AudioManager).GetMethod("ResumeBgAudio", Flags, null, Type.EmptyTypes, null) != null &&
+            typeof(AudioManager).GetMethod("FadeBgAndPlayNew", Flags, null,
+                new[] { typeof(BgmType), typeof(bool) }, null) != null &&
+            typeof(AudioManager).GetMethod("StopBgAudio", Flags, null, Type.EmptyTypes, null) != null &&
+            typeof(AudioManager).GetMethod("GetMusic", Flags, null, new[] { typeof(BgmType) }, null)?.ReturnType == typeof(AudioClip),
+            "The compiled AudioManager partial type must preserve BGM facade and volume method signatures.");
+
         Require(!typeof(AudioService).IsSubclassOf(typeof(MonoBehaviour)) &&
             typeof(AudioService).GetMethod("SetBgmSpeed", Flags, null, new[] { typeof(float) }, null) != null &&
             typeof(AudioService).GetMethod("PlayBgAudio", Flags, null, new[] { typeof(AudioClip) }, null) != null &&
@@ -122,7 +144,7 @@ public static class AudioServiceMigration
         Require(catalogSource.Contains("public static AudioClip GetMusic(AudioConf config, BgmType type)"),
             "AudioClipCatalog remains the single music lookup source.");
 
-        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade/weather/effects partials, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
+        Debug.Log("[AudioServiceMigration] PASS: AudioManager music/weather/effects partials, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
     }
 
     private static void Require(bool condition, string message)

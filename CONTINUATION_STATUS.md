@@ -3052,3 +3052,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1329/1329 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1016 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map. El unico basename duplicado sigue siendo `SwampStone.cs` en dos rutas distintas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-effects-partial-batch-final.log`.
 - No se modificaron escenas, prefabs, UnityEvents, configuraciones ni datos de usuario. Unity GUI sigue cerrado; no se ha completado aun la refactorizacion integral ni la validacion PlayMode independiente.
+
+
+## Continuacion de refactorizacion: AudioManager music partial - 28-12-2026
+
+- Se movieron `GetMusic`, `SetVolume`, `SetBgmSpeed`, `PlayBgAudio`, `ResumeBgAudio`, `FadeBgAndPlayNew` y `StopBgAudio` desde `AudioManager.cs` a `AudioManager.Music.cs`.
+- Comparacion contra `HEAD` anterior: los **7 cuerpos de metodo son byte-por-byte identicos**; SHA-256 verificado individualmente. El parcial conserva la fachada publica, el lookup de `AudioClipCatalog`, el delegado `AudioService` y el enrutamiento de volumen. Los campos serializados y el ciclo de vida permanecen en el componente original.
+- `AudioServiceMigration` comprueba ahora las firmas compiladas de los metodos Music, Weather y Effects sobre el mismo `AudioManager`. El helper de pruebas agrupa automaticamente todos los archivos parciales.
+- Suite Python completa: **1331/1331 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1017 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-music-partial-batch-final.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni datos de usuario. `AudioManager.cs` queda como nucleo de componente/ciclo de vida y sus responsabilidades de musica, clima/viento y efectos estan separadas en tres partials del mismo MonoBehaviour. Unity GUI sigue cerrado.

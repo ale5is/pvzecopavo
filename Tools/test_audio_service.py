@@ -50,6 +50,13 @@ class AudioServiceTests(unittest.TestCase):
         self.assertIn("AudioManager.Effects.cs", self.migration)
         self.assertIn("typeof(AudioManager).GetMethod(\"PlayEFAudio\"", self.migration)
 
+    def test_music_facade_and_volume_routing_remain_on_the_original_component(self):
+        for method in ("GetMusic(BgmType type)", "SetVolume(float sound, float bgm)", "SetBgmSpeed(float speed)",
+                       "PlayBgAudio(BgmType type)", "ResumeBgAudio()", "FadeBgAndPlayNew(", "StopBgAudio()"):
+            self.assertIn(method, self.manager)
+        self.assertIn("AudioManager.Music.cs", self.migration)
+        self.assertIn("typeof(AudioManager).GetMethod(\"SetVolume\"", self.migration)
+
     def test_bgm_service_preserves_playback_fade_and_pause_semantics(self):
         self.assertIn("public sealed class AudioService", self.service)
         self.assertIn("private readonly MonoBehaviour coroutineHost", self.service)
