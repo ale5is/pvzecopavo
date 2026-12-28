@@ -13,13 +13,19 @@ class MapZombieSpawnQueryServiceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.service = (ASSETS / "Scripts/01_Gameplay/World/MapZombieSpawnQueryService.cs").read_text(encoding="utf-8")
         cls.manager = read_map_manager_source(ROOT)
+        cls.spawn_partial = (ASSETS / "Scripts/01_Gameplay/World/MapManager.ZombieSpawning.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/MapZombieSpawnQueryServiceMigration.cs").read_text(encoding="utf-8")
+        cls.partial_migration = (ASSETS / "Editor/MapManagerZombieSpawningPartialMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
     def test_manager_keeps_grave_and_water_spawn_owners(self):
         self.assertIn("MapZombieSpawnQueryService.GetGraveStoneSpawnRequests(mapList, level.GraveZombie)", self.manager)
         self.assertIn("MapZombieSpawnQueryService.GetWaterSpawnRequests(mapList, level.WaterZombieNum, level.WaterZombie)", self.manager)
         self.assertIn("zombieManager.OutGround", self.manager)
+        self.assertIn("public partial class MapManager : MonoBehaviour", self.spawn_partial)
+        self.assertIn("AllGraveOutZombie()", self.spawn_partial)
+        self.assertIn("AllMapWaterOutZombie()", self.spawn_partial)
+        self.assertIn("typeof(MapManager).GetMethod(\"AllGraveOutZombie\"", self.partial_migration)
 
     def test_service_preserves_candidate_filters_and_order(self):
         self.assertIn("grid.HaveGraveStone", self.service)
