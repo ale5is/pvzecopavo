@@ -75,6 +75,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         self.assertEqual(513, len(self.dependencies))
         partial_sources = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertTrue({"LVManager.Startup", "LVManager.Waves", "LVManager.GameOver", "LVManager.Lifecycle", "SkyManager.Suns", "SkyManager.Weather", "SkyManager.Time", "SkyManager.Wind", "ZombieManager.SpatialQueries", "ZombieManager.Spawning", "ZombieManager.Lifecycle"}.issubset(partial_sources))
+        self.assertIn("PlayerManager.Resources", partial_sources)
         self.assertFalse(any(stem.startswith("LVLevels_") for stem in partial_sources))
         self.assertFalse(any("BattlePlayerRosterPresentationRegistry" in row["source_script"] or
                              "BattlePlayerRosterPresentationRegistry" in row["target_script"]

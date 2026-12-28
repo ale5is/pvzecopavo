@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
+from player_manager_source import read_player_manager_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,7 @@ class ZombieManagerSeedBankCardInventoryContextTests(unittest.TestCase):
             + read("Assets/Scripts/00_Core/ZombieManager.Lifecycle.cs")
         )
         cls.seed_bank = read_seed_bank_source(ROOT)
-        cls.player_manager = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
+        cls.player_manager = read_player_manager_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs")
 
     def test_izombie_completion_uses_the_bound_card_inventory_context(self):

@@ -18,7 +18,7 @@ MANAGER_SCRIPTS = {
 }
 # These manager types were split into named partial files. Include their
 # method-level dependencies while excluding the LV content-definition files.
-MANAGER_PARTIAL_TYPES = {"LVManager", "SkyManager", "ZombieManager"}
+MANAGER_PARTIAL_TYPES = {"LVManager", "SkyManager", "ZombieManager", "PlayerManager"}
 FIELDS = [
     "source_scene", "source_root", "source_gameobject_path", "source_gameobject_file_id",
     "source_component_type", "source_component_file_id", "source_component_local_file_id",
@@ -190,7 +190,7 @@ def main():
     print("Managers exact serialized bindings:", len(manager))
     print("Persistent GameManager exact serialized bindings:", len(game_manager))
     print("Canvas-owned ChooseSave presentation bindings:", len(choose_save))
-    print("Nine Managers scripts code dependency edges:", len(dependencies))
+    print("Nine manager components code dependency edges:", len(dependencies))
 
 
 if __name__ == "__main__":

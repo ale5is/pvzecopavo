@@ -211,6 +211,7 @@ public static class ProjectAuditRunner
             LVManagerWavesPartialMigration.ValidateCurrentProject();
             PoolRegistryMigration.ValidateCurrentProject();
             PlayerResourceLedgerMigration.ValidateCurrentProject();
+            PlayerManagerResourcesPartialMigration.ValidateCurrentProject();
             PlantDamagePolicyMigration.ValidateCurrentProject();
             GameManagerStartupPartialMigration.ValidateCurrentProject();
             GameManagerCustomContentPartialMigration.ValidateCurrentProject();

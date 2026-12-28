@@ -2,6 +2,7 @@
 """Guards the pure resource ledger behind PlayerManager's compatibility API."""
 from pathlib import Path
 import unittest
+from player_manager_source import read_player_manager_source
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAYER = ROOT / "Assets/Scripts/03_Multiplayer/PlayerManager.cs"
@@ -11,7 +12,7 @@ LEDGER = ROOT / "Assets/Scripts/00_Core/PlayerResourceLedger.cs"
 class PlayerResourceLedgerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.player = PLAYER.read_text(encoding="utf-8")
+        cls.player = read_player_manager_source(ROOT)
         cls.ledger = LEDGER.read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/PlayerResourceLedgerMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

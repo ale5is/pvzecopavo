@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_player_manager_resources_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/PlayerManager.Resources.cs"]
+        self.assertEqual("Multiplayer / PlayerManager resource facade partial", row["area"])
+        self.assertEqual("Multiplayer/PlayerManager resource facade partial", row["destination_candidate"])
+        self.assertIn("PlayerManager", row["types_and_bases"])
+        self.assertIn("player-resource-facade", row["risk_tags"])
+        for method in ("SetMoney", "GetSunNum", "AddSunNum", "SetSunNum", "ClientUpdateSunNum", "ClearMoney", "LvReset"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_network_client_transport_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkClient transport partial", row["area"])
@@ -753,6 +762,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs": "GameplayWorld/runtime scene parenting",
             "Assets/Editor/PoolRegistryMigration.cs": "Editor/pool registry validation",
             "Assets/Scripts/00_Core/PlayerResourceLedger.cs": "Core/player resource ledger",
+            "Assets/Scripts/03_Multiplayer/PlayerManager.Resources.cs": "Multiplayer / PlayerManager resource facade partial",
+            "Assets/Editor/PlayerManagerResourcesPartialMigration.cs": "Editor tooling",
             "Assets/Editor/PlayerResourceLedgerMigration.cs": "Editor/player resource ledger validation",
             "Assets/Scripts/01_Gameplay/Plants/PlantDamagePolicy.cs": "Gameplay/plants/environmental damage policy",
             "Assets/Editor/PlantDamagePolicyMigration.cs": "Editor/plant damage policy validation",

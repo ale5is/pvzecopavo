@@ -235,6 +235,8 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContex
 Assets/Editor/PlantSpatialQueryServiceMigration.cs,PlantSpatialQueryServiceMigration,,5
 Assets/Editor/PlantUnlockServiceMigration.cs,PlantUnlockServiceMigration,,7
 Assets/Editor/PlayerAuthenticatorMigration.cs,PlayerAuthenticatorMigration,,7
+Assets/Editor/PlayerManagerResourcesPartialMigration.cs,PlayerManagerResourcesPartialMigration,,5
+Assets/Editor/PlayerManagerResourcesPartialMigration.cs,PlayerManager,"MonoBehaviour""; Require(main.Contains(declaration) && partial.Contains(declaration), ""Resource APIs must remain on the original PlayerManager MonoBehaviour.""); Require(main.Contains(""private readonly PlayerResourceLedger resourceLedger"") && main.Contains(""private UnityAction SunNumUpdateAction"") && main.Contains(""[System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation"") && main.Contains(""[System.NonSerialized] private ISeedBankCardInventoryContext seedBankCardInventoryContext""), ""Ledger, listeners and nonserialized context fields must remain on the original PlayerManager component.""); Require(main.Contains(""private void Awake("") && main.Contains(""private void OnDestroy("") && main.Contains(""public bool EnableCreate""), ""Unity lifecycle and creative-mode API must remain on the main PlayerManager component.""); BindingFlags declared = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly; int count = 0; MethodInfo[] methods = typeof(PlayerManager).GetMethods(declared); foreach (MethodInfo method in methods)",16
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
 Assets/Editor/PlayerResourceLedgerMigration.cs,PlayerResourceLedgerMigration,,5
 Assets/Editor/PlayerShowPresentationMigration.cs,PlayerShowPresentationMigration,,18
@@ -599,6 +601,7 @@ Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,OnlineSeedBank,MonoBehaviour,4
 Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,OutChatTextGroup,"MonoBehaviour, IOutChatMessagePresentation",4
 Assets/Scripts/03_Multiplayer/PlayerList.cs,PlayerList,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,PlayerManager,MonoBehaviour,8
+Assets/Scripts/03_Multiplayer/PlayerManager.Resources.cs,PlayerManager,MonoBehaviour,8
 Assets/Scripts/03_Multiplayer/PlayerShow.cs,PlayerShow,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler",5
 Assets/Scripts/03_Multiplayer/PvPButton.cs,PvPButton,MonoBehaviour,3
 Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,MonoBehaviour,7

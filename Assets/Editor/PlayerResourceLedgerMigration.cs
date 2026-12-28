@@ -7,7 +7,8 @@ public static class PlayerResourceLedgerMigration
     public static void ValidateCurrentProject()
     {
         string playerPath = Path.Combine(Application.dataPath, "Scripts/03_Multiplayer/PlayerManager.cs");
-        string playerSource = File.ReadAllText(playerPath);
+        string playerSource = File.ReadAllText(playerPath) + File.ReadAllText(
+            Path.Combine(Path.GetDirectoryName(playerPath), "PlayerManager.Resources.cs"));
         string ledgerSource = File.ReadAllText(Path.Combine(Application.dataPath, "Scripts/00_Core/PlayerResourceLedger.cs"));
 
         Require(playerSource.Contains("private readonly PlayerResourceLedger resourceLedger") &&

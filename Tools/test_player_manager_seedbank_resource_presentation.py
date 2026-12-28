@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
+from player_manager_source import read_player_manager_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ def method_body(source, signature):
 class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.player = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
+        cls.player = read_player_manager_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.composite = read("Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs")
