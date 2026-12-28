@@ -29,6 +29,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
+        cls.placement_contract = read("Assets/Scripts/00_Core/IOnlinePlacementContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
         cls.server = read_online_network_server_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
@@ -40,31 +41,36 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
             "bool IsNoCooldown { get; set; }",
             "bool CheckPlant(",
             "bool PlantConfirm(",
-            "void PlaceLikeColumn(",
             "bool CheckZombie(",
             "bool ZombieConfirm(",
             "void SynDropCard(SynItem syn)",
-            "IPlantPlacementContext, IZombiePlacementContext",
+            ": IOnlinePlacementContext",
         ):
             with self.subTest(member=member):
                 self.assertIn(member, self.contract)
+        self.assertIn("IPlantPlacementContext, IZombiePlacementContext", self.placement_contract)
+        self.assertIn("void PlaceLikeColumn(", self.placement_contract)
 
     def test_server_resolves_seedbank_network_context_from_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext", self.server)
+        self.assertIn("[NonSerialized] private IOnlinePlacementContext placementContext", self.server)
         awake = method_body(self.server, "private void Awake()")
         self.assertIn("BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current)", awake)
         self.assertNotIn("SeedBank.Instance", self.server)
         self.assertIn("ReferenceEquals(Current, context)", self.registry)
-        self.assertIn("if (ReferenceEquals(seedBankNetworkContext, context))", method_body(self.server, "public void UnbindSeedBankNetworkContext("))
+        unbind = method_body(self.server, "public void UnbindSeedBankNetworkContext(")
+        self.assertIn("if (ReferenceEquals(seedBankNetworkContext, context))", unbind)
+        self.assertIn("placementContext = null", unbind)
         destroy = method_body(self.server, "public override void OnDestroy()")
         self.assertIn("seedBankNetworkContext = null", destroy)
+        self.assertIn("placementContext = null", destroy)
         self.assertIn("Instance = null", destroy)
 
     def test_seedbank_adapts_existing_authoritative_operations_without_changing_their_facades(self):
         self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public partial class SeedBank", 1)[1].split("{", 1)[0])
         for member in (
             "ISeedBankNetworkContext.CheckPlant", "ISeedBankNetworkContext.PlantConfirm",
-            "ISeedBankNetworkContext.PlaceLikeColumn", "ISeedBankNetworkContext.CheckZombie",
+            "IOnlinePlacementContext.PlaceLikeColumn", "ISeedBankNetworkContext.CheckZombie",
             "ISeedBankNetworkContext.ZombieConfirm", "public void SynDropCard(SynItem syn)",
         ):
             with self.subTest(member=member):
@@ -78,9 +84,9 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
 
     def test_placement_authority_and_wire_actions_remain_in_the_server(self):
         for member in (
-            "seedBankNetworkContext.CheckPlant(", "seedBankNetworkContext.ResolvePlantCost(",
-            "seedBankNetworkContext.PlantConfirm(", "seedBankNetworkContext.PlaceLikeColumn(",
-            "seedBankNetworkContext.CheckZombie(", "seedBankNetworkContext.ZombieConfirm(",
+            "PlantPlacementService.CanPlacePlant(", "placementContext.ResolvePlantCost(",
+            "PlantPlacementService.TryPlacePlant(", "placementContext.PlaceLikeColumn(",
+            "ZombiePlacementService.CanPlaceZombie(", "ZombiePlacementService.TryPlaceZombie(",
             "seedBankNetworkContext?.SynDropCard(syn)", "CdCle = seedBankNetworkContext.IsNoCooldown",
             "SendJson(2, 4, cd)", "SendJsonToClient(",
         ):

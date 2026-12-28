@@ -9,9 +9,6 @@ public static class OnlineNetworkServerGameplayMessagesPartialMigration
     private static readonly string[] MethodNames =
     {
         "ProcessGameMessage",
-        "TryResolveServerPlacementGrid",
-        "PlacePlant",
-        "PlaceZombie",
         "IsFinitePosition",
         "ReversePvP",
         "ApplyTool",
@@ -23,7 +20,6 @@ public static class OnlineNetworkServerGameplayMessagesPartialMigration
 
     private static readonly string[] StaticMethodNames =
     {
-        "TryResolveServerPlacementGrid",
         "IsFinitePosition",
     };
 
@@ -50,7 +46,7 @@ public static class OnlineNetworkServerGameplayMessagesPartialMigration
                 method.Name + " must retain its original private/static component signature.");
         }
         Require(compiledCount == MethodNames.Length,
-            "The compiled OnlineNetworkServer must preserve all 11 private gameplay message handlers.");
+            "The compiled OnlineNetworkServer must preserve all 8 remaining gameplay/chat message handlers.");
 
         foreach (string methodName in MethodNames)
         {
@@ -59,7 +55,7 @@ public static class OnlineNetworkServerGameplayMessagesPartialMigration
             Require(!Regex.IsMatch(serverSource, pattern), methodName + " must not remain declared in the main server source.");
         }
 
-        Debug.Log("[OnlineNetworkServerGameplayMessagesPartialMigration] PASS: all 11 private authoritative gameplay message handlers remain on the original compiled OnlineNetworkServer component.");
+        Debug.Log("[OnlineNetworkServerGameplayMessagesPartialMigration] PASS: all 8 remaining private gameplay/chat handlers remain on the original compiled OnlineNetworkServer component.");
     }
 
     private static void Require(bool condition, string message)

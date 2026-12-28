@@ -123,6 +123,7 @@ public static class ProjectAuditRunner
             OnlineNetworkServerDiscoveryPartialMigration.ValidateCurrentProject();
             OnlineNetworkServerOutboundMessagesPartialMigration.ValidateCurrentProject();
             OnlineNetworkServerGameplayMessagesPartialMigration.ValidateCurrentProject();
+            OnlineNetworkServerAuthoritativePlacementPartialMigration.ValidateCurrentProject();
             OnlineNetworkServerIngressPartialMigration.ValidateCurrentProject();
             NetworkMessageRateServiceMigration.ValidateCurrentProject();
             PlayerAuthenticatorMigration.ValidateCurrentProject();

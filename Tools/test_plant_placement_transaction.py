@@ -5,6 +5,7 @@ from chat_input_source import read_chat_input_source
 from create_panel_source import read_create_panel_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
+from online_network_server_source import read_online_network_server_source
 import unittest
 
 
@@ -25,6 +26,8 @@ def source(relative):
         )
     if relative == "Assets/Scripts/03_Multiplayer/ChatInput.cs":
         return read_chat_input_source(ROOT)
+    if relative == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs":
+        return read_online_network_server_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
@@ -104,7 +107,7 @@ class PlantPlacementTransactionTests(unittest.TestCase):
             "Assets/Scripts/03_Multiplayer/ChatInput.cs": "if (seedBankCommandContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs": "bool placed = seedBankContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs": "!seedBankNetworkContext.PlantConfirm(",
-            "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs": "!seedBankNetworkContext.PlantConfirm(",
+            "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs": "!PlantPlacementService.TryPlacePlant(",
             "Assets/Scripts/05_UI/CreatePanel.cs": "bool placed =",
             "Assets/Scripts/05_UI/PlantCard.cs": "!ConfirmPlant(",
             "Assets/Scripts/05_UI/SeedBank.cs": "if (!PlantConfirm(",

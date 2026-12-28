@@ -120,12 +120,13 @@
 "Assets/Editor/OnlineNetworkClientDuplicateDestroyTests.cs",371,1,1,0,0,0,0
 "Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs",5518,1,2,0,4,6,0
 "Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs",8398,1,12,0,8,0,0
+"Assets/Editor/OnlineNetworkServerAuthoritativePlacementPartialMigration.cs",7589,2,3,0,1,0,0
 "Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs",3815,3,2,0,4,0,0
 "Assets/Editor/OnlineNetworkServerDuplicateDestroyTests.cs",369,1,1,0,0,0,0
-"Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs",3097,2,2,0,0,0,0
+"Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs",2968,2,2,0,0,0,0
 "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs",2427,2,3,0,0,0,0
 "Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs",3658,2,2,0,0,0,0
-"Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs",5617,1,3,0,4,5,0
+"Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs",6221,1,3,0,5,5,0
 "Assets/Editor/OnlineSeedBankPresentationMigration.cs",13565,2,10,0,6,0,1
 "Assets/Editor/OpenChatButtonPresentationMigration.cs",10871,1,6,0,6,1,1
 "Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs",3439,1,2,0,0,0,0
@@ -159,7 +160,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8554,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",118293,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",118389,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/ReconnectServiceMigration.cs",5374,1,2,0,3,0,0
@@ -310,6 +311,7 @@
 "Assets/Scripts/00_Core/IMultiplayerScenePresentation.cs",269,1,0,0,0,0,0
 "Assets/Scripts/00_Core/IMultiplayerSessionService.cs",1557,2,2,0,0,0,0
 "Assets/Scripts/00_Core/InputCompat.cs",14792,1,13,0,0,0,0
+"Assets/Scripts/00_Core/IOnlinePlacementContext.cs",375,1,0,0,0,0,0
 "Assets/Scripts/00_Core/IOutChatMessagePresentation.cs",265,1,0,0,0,0,0
 "Assets/Scripts/00_Core/IOverPanelPresentation.cs",177,1,0,0,0,0,0
 "Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs",258,1,0,0,0,0,0
@@ -326,7 +328,7 @@
 "Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs",566,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankCommandContext.cs",447,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankCooldownContext.cs",188,1,0,0,0,0,0
-"Assets/Scripts/00_Core/ISeedBankNetworkContext.cs",1151,1,0,0,0,0,0
+"Assets/Scripts/00_Core/ISeedBankNetworkContext.cs",971,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs",394,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs",588,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs",249,1,0,0,0,0,0
@@ -825,9 +827,10 @@
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs",1558,3,3,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs",582,1,0,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs",60184,1,60,3,0,11,0
-"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",40777,1,59,3,10,7,2
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs",7619,1,3,0,0,0,0
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",40977,1,59,3,10,7,2
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs",3428,1,4,1,0,0,0
-"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs",24069,2,11,0,0,0,0
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs",17136,2,8,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs",5932,1,4,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs",9461,1,43,0,0,2,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs",2111,1,2,2,0,0,3

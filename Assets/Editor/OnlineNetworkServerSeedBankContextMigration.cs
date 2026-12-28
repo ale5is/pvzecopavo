@@ -12,13 +12,18 @@ namespace Pavo.EditorAudit
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
             FieldInfo contextField = typeof(OnlineNetworkServer).GetField(
                 "seedBankNetworkContext", privateInstance);
+            FieldInfo placementField = typeof(OnlineNetworkServer).GetField(
+                "placementContext", privateInstance);
             MethodInfo serverAwake = typeof(OnlineNetworkServer).GetMethod("Awake", privateInstance);
             MethodInfo seedBankAwake = typeof(SeedBank).GetMethod("Awake", privateInstance);
             MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod("OnDestroy", privateInstance);
 
-            if (contextField == null || !contextField.IsNotSerialized || serverAwake == null ||
-                seedBankAwake == null || seedBankOnDestroy == null ||
-                !typeof(ISeedBankNetworkContext).IsAssignableFrom(typeof(SeedBank)))
+            if (contextField == null || !contextField.IsNotSerialized ||
+                placementField == null || !placementField.IsNotSerialized ||
+                placementField.FieldType != typeof(IOnlinePlacementContext) ||
+                serverAwake == null || seedBankAwake == null || seedBankOnDestroy == null ||
+                !typeof(ISeedBankNetworkContext).IsAssignableFrom(typeof(SeedBank)) ||
+                !typeof(IOnlinePlacementContext).IsAssignableFrom(typeof(ISeedBankNetworkContext)))
                 throw new InvalidOperationException("OnlineNetworkServer/SeedBank network context contract is incomplete.");
 
             GameObject serverFirstObject = new GameObject("OnlineNetworkServer SeedBank Server First");
@@ -35,12 +40,12 @@ namespace Pavo.EditorAudit
                 seedBankAwake.Invoke(bankSecond, null);
                 if (!ReferenceEquals(SeedBankNetworkContextRegistry.Current, bankSecond))
                     throw new InvalidOperationException("SeedBank did not register the server network context.");
-                AssertBoundContext(contextField, serverFirst, bankSecond,
+                AssertBoundContext(contextField, placementField, serverFirst, bankSecond,
                     "OnlineNetworkServer Awake before SeedBank Awake");
 
                 seedBankOnDestroy.Invoke(bankSecond, null);
-                if (contextField.GetValue(serverFirst) != null)
-                    throw new InvalidOperationException("OnlineNetworkServer retained the destroyed SeedBank context.");
+                if (contextField.GetValue(serverFirst) != null || placementField.GetValue(serverFirst) != null)
+                    throw new InvalidOperationException("OnlineNetworkServer retained the destroyed SeedBank context or placement capability.");
                 if (SeedBankNetworkContextRegistry.Current != null)
                     throw new InvalidOperationException("SeedBank did not unregister the server network context on destruction.");
 
@@ -52,12 +57,12 @@ namespace Pavo.EditorAudit
                 if (!ReferenceEquals(SeedBankNetworkContextRegistry.Current, bankFirst))
                     throw new InvalidOperationException("SeedBank-first Awake did not register the server network context.");
                 OnlineNetworkServer serverSecond = CreateServer(serverSecondObject, serverAwake);
-                AssertBoundContext(contextField, serverSecond, bankFirst,
+                AssertBoundContext(contextField, placementField, serverSecond, bankFirst,
                     "SeedBank Awake before OnlineNetworkServer Awake");
 
                 seedBankOnDestroy.Invoke(bankFirst, null);
-                if (contextField.GetValue(serverSecond) != null)
-                    throw new InvalidOperationException("OnlineNetworkServer did not unbind the matching SeedBank context.");
+                if (contextField.GetValue(serverSecond) != null || placementField.GetValue(serverSecond) != null)
+                    throw new InvalidOperationException("OnlineNetworkServer did not unbind the matching SeedBank context and placement capability.");
 
                 Debug.Log("[OnlineNetworkServerSeedBankContextMigration] PASS: authoritative network context binds in either Awake order and unbinds the matching SeedBank.");
             }
@@ -85,12 +90,14 @@ namespace Pavo.EditorAudit
 
         private static void AssertBoundContext(
             FieldInfo contextField,
+            FieldInfo placementField,
             OnlineNetworkServer server,
             SeedBank seedBank,
             string order)
         {
-            if (!ReferenceEquals(contextField.GetValue(server), seedBank))
-                throw new InvalidOperationException("SeedBank network context was not injected for " + order + ".");
+            if (!ReferenceEquals(contextField.GetValue(server), seedBank) ||
+                !ReferenceEquals(placementField.GetValue(server), seedBank))
+                throw new InvalidOperationException("SeedBank network and placement contexts were not injected for " + order + ".");
         }
     }
 }

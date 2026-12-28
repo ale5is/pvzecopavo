@@ -22,6 +22,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     public static OnlineNetworkServer Instance;
 
     [NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext;
+    [NonSerialized] private IOnlinePlacementContext placementContext;
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
@@ -110,12 +111,16 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     public void BindSeedBankNetworkContext(ISeedBankNetworkContext context)
     {
         seedBankNetworkContext = context;
+        placementContext = context;
     }
 
     public void UnbindSeedBankNetworkContext(ISeedBankNetworkContext context)
     {
         if (ReferenceEquals(seedBankNetworkContext, context))
+        {
             seedBankNetworkContext = null;
+            placementContext = null;
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -692,6 +697,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         finally
         {
             seedBankNetworkContext = null;
+            placementContext = null;
             if (Instance == this)
                 Instance = null;
 

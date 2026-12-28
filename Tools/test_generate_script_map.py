@@ -247,17 +247,24 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual("Multiplayer/OnlineNetworkServer authoritative gameplay message partial", row["destination_candidate"])
         self.assertIn("OnlineNetworkServer", row["types_and_bases"])
         self.assertIn("server-gameplay-message-handlers", row["risk_tags"])
-        for method in ("ProcessGameMessage", "PlacePlant", "PlaceZombie", "ApplyTool", "HandleChatMessage"):
+        for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
-    def test_reconnect_service_has_explicit_orchestration_ownership(self):
-        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs"]
-        self.assertEqual("Multiplayer / reconnect service", row["area"])
-        self.assertEqual("Multiplayer/ReconnectService", row["destination_candidate"])
-        self.assertIn("ReconnectService", row["types_and_bases"])
-        self.assertIn("reconnect-service", row["risk_tags"])
-        for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
+    def test_online_network_server_authoritative_placement_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkServer authoritative placement partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkServer authoritative plant-zombie placement partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkServer", row["types_and_bases"])
+        self.assertIn("authoritative-placement-handlers", row["risk_tags"])
+        for method in ("TryResolveServerPlacementGrid", "PlacePlant", "PlaceZombie"):
             self.assertIn(method, row["method_signatures_and_lines"])
+
+    def test_online_placement_context_has_explicit_narrow_contract_ownership(self):
+        row = self.by_path["Assets/Scripts/00_Core/IOnlinePlacementContext.cs"]
+        self.assertEqual("Core / online placement context", row["area"])
+        self.assertEqual("Core/IOnlinePlacementContext", row["destination_candidate"])
+        self.assertIn("IOnlinePlacementContext", row["types_and_bases"])
+        self.assertIn("online-placement-context", row["risk_tags"])
 
     def test_reconnect_service_has_explicit_orchestration_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs"]

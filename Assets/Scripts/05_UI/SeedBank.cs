@@ -110,7 +110,7 @@ public partial class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevel
     bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun,
         int spCode, string playerName) =>
         PlantConfirm(plant, grid, needSun, spCode, playerName);
-    void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantType,
+    void IOnlinePlacementContext.PlaceLikeColumn(Grid grid, PlantType plantType,
         ZombieType zombieType, int spCode, string playerName, bool isRat) =>
         LikeColumnPlace(grid, plantType, zombieType, spCode, playerName, isRat);
     bool ISeedBankNetworkContext.CheckZombie(ZombieType type, Grid grid, int needMoon, string playerName) =>

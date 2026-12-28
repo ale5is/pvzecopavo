@@ -12,7 +12,6 @@ from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
 SEED_BANK_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
 RECONNECT_STORE_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs")
 
@@ -105,14 +104,14 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("(spawn.SPcode!=0&&spawn.SPcode!=2)", body)
         self.assertIn("BattlePlayerList.Instance.CanUsePlantCard(player.Name,spawn.CardId,spawn.plantType,isImitater)", body)
         self.assertIn("TryResolveServerPlacementGrid(spawn.GridPos,outGridgrid)", body)
-        self.assertIn("seedBankNetworkContext.CheckPlant(plant,grid,-1,player.Name)", body)
-        self.assertIn("seedBankNetworkContext.PlantConfirm(plant,grid,needSun,spawn.SPcode,player.Name)", body)
+        self.assertIn("PlantPlacementService.CanPlacePlant(plant,grid,-1,player.Name,placementContext)", body)
+        self.assertIn("PlantPlacementService.TryPlacePlant(plant,grid,needSun,spawn.SPcode,player.Name,placementContext)", body)
         self.assertLess(body.index("CanUsePlantCard("), body.index("TryResolveServerPlacementGrid("))
-        self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CheckPlant("))
-        self.assertLess(body.index("CheckPlant("), body.index("PlantConfirm("))
-        self.assertLess(body.index("PlantConfirm("), body.index("SendJson(2,4,cd)"))
+        self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CanPlacePlant("))
+        self.assertLess(body.index("CanPlacePlant("), body.index("TryPlacePlant("))
+        self.assertLess(body.index("TryPlacePlant("), body.index("SendJson(2,4,cd)"))
 
-        failed_confirm = body[body.index("if(!seedBankNetworkContext.PlantConfirm("):body.index("SendJson(2,4,cd)")]
+        failed_confirm = body[body.index("if(!PlantPlacementService.TryPlacePlant("):body.index("SendJson(2,4,cd)")]
         self.assertIn("Destroy(plant.gameObject)", failed_confirm)
         self.assertIn("SendJsonToClient(clientId,2,4,cd)", failed_confirm)
 
@@ -121,12 +120,12 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("!IsFinitePosition(spawn.GridPos)", body)
         self.assertIn("BattlePlayerList.Instance.CanUseZombieCard(player.Name,spawn.CardId,spawn.Type)", body)
         self.assertIn("TryResolveServerPlacementGrid(spawn.GridPos,outGridgrid)", body)
-        self.assertIn("seedBankNetworkContext.CheckZombie(spawn.Type,grid,-1,player.Name)", body)
-        self.assertIn("seedBankNetworkContext.ZombieConfirm(spawn.Type,zombie,grid,-1,player.Name,spawn.isRat)", body)
+        self.assertIn("ZombiePlacementService.CanPlaceZombie(spawn.Type,grid,-1,player.Name,placementContext)", body)
+        self.assertIn("ZombiePlacementService.TryPlaceZombie(spawn.Type,zombie,grid,-1,player.Name,spawn.isRat,placementContext)", body)
         self.assertLess(body.index("CanUseZombieCard("), body.index("TryResolveServerPlacementGrid("))
-        self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CheckZombie("))
-        self.assertLess(body.index("CheckZombie("), body.index("ZombieConfirm("))
-        self.assertLess(body.index("ZombieConfirm("), body.index("SendJson(2,4,cd)"))
+        self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CanPlaceZombie("))
+        self.assertLess(body.index("CanPlaceZombie("), body.index("TryPlaceZombie("))
+        self.assertLess(body.index("TryPlaceZombie("), body.index("SendJson(2,4,cd)"))
 
     def test_local_card_ids_resolve_to_selected_remote_slots_and_authoritative_cooldowns(self):
         plant = compact(method_body(self.seed_bank, "public bool CanUsePlantCard("))

@@ -14,9 +14,6 @@ MIGRATION_PATH = ROOT / "Assets/Editor/OnlineNetworkServerGameplayMessagesPartia
 
 METHOD_NAMES = (
     "ProcessGameMessage",
-    "TryResolveServerPlacementGrid",
-    "PlacePlant",
-    "PlaceZombie",
     "IsFinitePosition",
     "ReversePvP",
     "ApplyTool",
@@ -25,8 +22,8 @@ METHOD_NAMES = (
     "SelectPrepare",
     "HandleChatMessage",
 )
-STATIC_METHOD_NAMES = ("TryResolveServerPlacementGrid", "IsFinitePosition")
-EXPECTED_BLOCK_SHA256 = "e8c8a61c20ba7df8bdd87d11cde873f4847b59f5dfecc22b8b765810fc3bb286"
+STATIC_METHOD_NAMES = ("IsFinitePosition",)
+EXPECTED_BLOCK_SHA256 = "5cee572018cbf97f6f4578d06cc2c8bf6f8cc6d6ca46d7dc17703a853422581f"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -49,6 +46,7 @@ class OnlineNetworkServerGameplayMessagesPartialTests(unittest.TestCase):
         cls.server = SERVER_PATH.read_text(encoding="utf-8")
         cls.ingress = (SERVER_DIR / "OnlineNetworkServer.Ingress.cs").read_text(encoding="utf-8")
         cls.partial = PARTIAL_PATH.read_text(encoding="utf-8")
+        cls.authoritative_placement = (SERVER_DIR / "OnlineNetworkServer.AuthoritativePlacement.cs").read_text(encoding="utf-8")
         cls.migration = MIGRATION_PATH.read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
@@ -80,12 +78,16 @@ class OnlineNetworkServerGameplayMessagesPartialTests(unittest.TestCase):
         process = method_body(self.partial, "private void ProcessGameMessage(")
         for handler in ("PlacePlant(", "PlaceZombie(", "ApplyTool(", "ChangeMap(", "SelectCard(", "SelectPrepare("):
             self.assertIn(handler, process)
-        plant = method_body(self.partial, "private void PlacePlant(")
+        plant = method_body(self.authoritative_placement, "private void PlacePlant(")
         self.assertIn("!IsFinitePosition(spawn.GridPos)", plant)
         self.assertIn("TryResolveServerPlacementGrid(", plant)
-        zombie = method_body(self.partial, "private void PlaceZombie(")
+        self.assertIn("PlantPlacementService.CanPlacePlant(", plant)
+        self.assertIn("PlantPlacementService.TryPlacePlant(", plant)
+        zombie = method_body(self.authoritative_placement, "private void PlaceZombie(")
         self.assertIn("!IsFinitePosition(spawn.GridPos)", zombie)
         self.assertIn("TryResolveServerPlacementGrid(", zombie)
+        self.assertIn("ZombiePlacementService.CanPlaceZombie(", zombie)
+        self.assertIn("ZombiePlacementService.TryPlaceZombie(", zombie)
         tool = method_body(self.partial, "private void ApplyTool(")
         self.assertIn("float.IsNaN(apply.GridPos.x)", tool)
         self.assertIn("float.IsInfinity(apply.GridPos.y)", tool)
