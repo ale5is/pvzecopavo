@@ -2999,3 +2999,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1313/1313 PASS** con `-W error`. Auditoria estatica: **1008 scripts**, 0 GUID faltantes, 0 GUID duplicados y 0 filas de catalogo faltantes/obsoletas. Inventario y propiedad de migracion actualizados.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerGameplayPartialsMigration] PASS`, `[GuestPlayerManagerAutoAssignmentPartialMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-gameplay-batch.log`.
 - Unity GUI/Play Mode permanecieron cerrados; no se modificaron datos de usuario, partidas, escenas ni prefabs.
+
+
+## Continuacion de refactorizacion: GuestPlayerManager slot configuration/roster partials - 28-12-2026
+
+- Se movieron 14 metodos de configuracion de slots (`CreatePlayer1..4`, `EnsureFourSlots`, `ResetControlsToDefaults`, setters de teclado/gamepad/raton, `DisablePlayer`, `ApplyKeyboardPreset`, `GetSlot`, `IsPlayer1MouseMode` y `ResolveControls`) a `GuestPlayerManager.SlotConfiguration.cs`.
+- Se movieron `BuildPlayers`, `RemovePlayerFromSlot` y `ProfilesMatch` a `GuestPlayerManager.PlayerRoster.cs`. Los **17 cuerpos son identicos** a `HEAD` previo; SHA-256 verificado por metodo.
+- El archivo principal conserva el mismo `GuestPlayerManager : MonoBehaviour`, campos serializados, lista/defaults de slots, `Awake`, `Update`, contexto SeedBank y `OnDestroy`. Las firmas publicas permanecen en el tipo compilado.
+- Se agrego `GuestPlayerManagerRosterPartialsMigration` al `ProjectAuditRunner`; valida 14 metodos de configuracion, 3 de roster, defaults de control, callbacks y orden de reconstruccion.
+- Suite Python completa: **1319/1319 PASS** con `-W error`. Auditoria estatica: **1011 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerRosterPartialsMigration] PASS`, `[GuestPlayerManagerGameplayPartialsMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-roster-batch.log`.
+- No se modificaron escenas, prefabs, datos serializados ni eventos persistentes. Unity GUI/Play Mode permanecieron cerrados.

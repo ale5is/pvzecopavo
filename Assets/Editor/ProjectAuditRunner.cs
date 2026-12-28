@@ -130,6 +130,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.GuestPlayerManagerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GuestPlayerManagerAutoAssignmentPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GuestPlayerManagerGameplayPartialsMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GuestPlayerManagerRosterPartialsMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerSeedBankPersistenceContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalLightContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CustomContentPanelsMigration.ValidateCurrentProject();

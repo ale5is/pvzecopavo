@@ -66,6 +66,7 @@ Assets/Editor/GridSelectionServiceMigration.cs,2391,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GridSpatialQueryServiceMigration.cs,6669,1,2,0,0,0,0,0,4,0,0,0,0
 Assets/Editor/GuestPlayerManagerAutoAssignmentPartialMigration.cs,4424,3,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GuestPlayerManagerGameplayPartialsMigration.cs,5069,4,3,2,0,1,0,0,1,0,0,0,0
+Assets/Editor/GuestPlayerManagerRosterPartialsMigration.cs,5559,4,3,2,0,0,0,0,0,0,0,0,0
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,5906,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/IZombieMapSetupServiceMigration.cs,2980,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,3429,1,4,0,0,0,0,0,0,0,1,0,0
@@ -149,7 +150,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,117430,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,117527,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
@@ -900,8 +901,10 @@ Assets/Scripts/03_Multiplayer/lan/LeaveGameButton.cs,1437,1,4,4,0,0,0,0,0,2,0,1,
 Assets/Scripts/03_Multiplayer/local/GuestPlayer.cs,11610,1,13,0,0,1,0,0,0,0,0,5,0
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.AutoAssignment.cs,6445,1,8,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Collection.cs,1766,1,1,1,0,0,0,0,0,0,0,2,0
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,25124,4,26,3,0,0,0,0,0,0,0,2,4
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,12840,4,9,3,0,0,0,0,0,0,0,2,4
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Placement.cs,2666,1,2,0,0,1,0,0,1,0,0,0,0
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.PlayerRoster.cs,3679,1,3,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.SlotConfiguration.cs,9152,1,14,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/AddCardBag.cs,149,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs,239,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/ClickedSun.cs,171,1,0,0,0,0,0,0,0,0,0,0,0
