@@ -621,6 +621,8 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineNetworkClient outbound message partial", "Keep the fifteen public client-to-server message facades on the original OnlineNetworkClient MonoBehaviour; preserve every numeric category/subtype, DTO payload, public signature and SendMsg host loopback path.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionLifecycle.cs":
         return ("Multiplayer / OnlineNetworkClient connection lifecycle partial", "Keep join, Relay allocation, handshake, timeout, disconnect and reconnect lifecycle methods on the original OnlineNetworkClient MonoBehaviour; preserve public API, protocol/token behavior, callback order, UDP transport and cancellation generations.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs":
+        return ("Multiplayer / OnlineNetworkClient connection response partial", "Keep type-0 connection response handling and deferred online player-list delivery on the original OnlineNetworkClient MonoBehaviour; preserve reconnect token handling, both player-list updates and pending-state cleanup.")
     if _p == "00_Core/IOnlinePlacementContext.cs":
         return ("Core / online placement context", "Expose only plant/zombie cost/order and card-column operations needed by authoritative placement; keep the broad SeedBank network/UI context out of the server placement boundary.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -643,6 +645,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate all fifteen compiled public client outbound APIs and the unchanged SendMsg/host-loopback facade without scene mutation.")
     if _p == "Editor/OnlineNetworkClientConnectionLifecyclePartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the nineteen compiled client join/reconnect/timeout methods, public return types, handshake and callback lifecycle without scene mutation.")
+    if _p == "Editor/OnlineNetworkClientConnectionMessagesPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the three compiled connection response/player-list handlers, type-0 dispatch and deferred dual-list delivery without scene mutation.")
     if _p == "Editor/OnlineNetworkServerIngressPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the four ingress, rate-limit and authentication methods remain private compiled instance methods on the original OnlineNetworkServer component.")
     if _p == "Editor/NetworkMessageRateServiceMigration.cs":
@@ -857,6 +861,8 @@ for _r in script_rows:
         _tags.extend(["client-outbound-messages", "client-to-server-api", "wire-compatibility", "dto-serialization", "partial-class"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionLifecycle.cs":
         _tags.extend(["client-connection-lifecycle", "join-relay", "reconnect", "timeouts", "callback-lifecycle", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs":
+        _tags.extend(["client-connection-responses", "reconnect-handshake", "player-list-sync", "pending-state", "partial-class"])
     if _path == "Assets/Scripts/00_Core/IOnlinePlacementContext.cs":
         _tags.extend(["online-placement-context", "plant-placement", "zombie-placement", "narrow-capability", "interface-contract"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -879,6 +885,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "client-outbound-messages", "public-api-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkClientConnectionLifecyclePartialMigration.cs":
         _tags.extend(["editor-only", "client-connection-lifecycle", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/OnlineNetworkClientConnectionMessagesPartialMigration.cs":
+        _tags.extend(["editor-only", "client-connection-responses", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs":
         _tags.extend(["editor-only", "server-ingress", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Editor/NetworkMessageRateServiceMigration.cs":

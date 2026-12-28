@@ -90,6 +90,8 @@ class ReConnectPresentationMigrationTests(unittest.TestCase):
 
     def test_editor_validator_is_registered_and_reopens_scene(self):
         self.assertIn("ReConnectPresentationMigration.ValidateCurrentProject();", self.runner)
+        self.assertIn('Directory.GetFiles(', self.migration)
+        self.assertIn('"OnlineNetworkClient.*.cs"', self.migration)
         validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
         self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
         self.assertIn("scene.isDirty", validate)

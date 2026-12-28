@@ -101,7 +101,13 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("ReConnect commands must delegate to a lifecycle-free same-object adapter while preserving player-list and animation operations.");
 
             string seedBank = File.ReadAllText("Assets/Scripts/05_UI/SeedBank.cs");
-            string client = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs");
+            string clientPath = "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs";
+            string client = File.ReadAllText(clientPath);
+            string[] clientPartials = Directory.GetFiles(
+                Path.GetDirectoryName(clientPath), "OnlineNetworkClient.*.cs");
+            Array.Sort(clientPartials, StringComparer.Ordinal);
+            foreach (string partialPath in clientPartials)
+                client += File.ReadAllText(partialPath);
             string server = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs");
             if (!seedBank.Contains("ReConnect.Instance.BindSeedBankContext(this)") ||
                 !seedBank.Contains("ReConnect.Instance.UnbindSeedBankContext(this)") ||

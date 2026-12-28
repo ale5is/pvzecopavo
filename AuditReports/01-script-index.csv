@@ -117,7 +117,8 @@ Assets/Editor/NetworkMessageRateServiceMigration.cs,4641,1,2,0,2,0,0,0,0,0,0,0,0
 Assets/Editor/NormalSpriteCatalogMigration.cs,19965,2,15,3,3,0,0,0,0,0,8,0,0
 Assets/Editor/ObstacleQueryServiceMigration.cs,3401,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ObstacleRegistryServiceMigration.cs,2756,1,2,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/OnlineNetworkClientConnectionLifecyclePartialMigration.cs,5106,2,3,2,0,0,0,0,0,0,0,0,0
+Assets/Editor/OnlineNetworkClientConnectionLifecyclePartialMigration.cs,5147,2,3,2,0,0,0,0,0,0,0,0,0
+Assets/Editor/OnlineNetworkClientConnectionMessagesPartialMigration.cs,4555,2,3,1,0,0,0,0,0,0,1,0,0
 Assets/Editor/OnlineNetworkClientDuplicateDestroyTests.cs,358,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkClientGameplayMessagesPartialMigration.cs,4623,2,3,0,0,0,0,0,1,0,3,0,0
 Assets/Editor/OnlineNetworkClientOutboundMessagesPartialMigration.cs,2817,2,2,0,0,0,0,0,0,0,0,0,0
@@ -163,9 +164,9 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,118662,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,118754,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
-Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
+Assets/Editor/ReConnectPresentationMigration.cs,12971,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ReconnectServiceMigration.cs,5374,1,2,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20813,1,13,0,3,2,0,0,0,0,7,10,0
@@ -991,7 +992,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1939
 Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,1558,3,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionLifecycle.cs,18264,1,19,0,0,12,0,17,0,0,1,1,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,15484,1,18,3,0,1,0,13,0,0,4,1,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs,3758,1,3,0,0,1,0,0,0,0,4,0,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,12098,1,15,3,0,0,0,13,0,0,0,1,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs,22558,1,8,0,0,0,0,0,8,0,44,1,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.OutboundMessages.cs,2866,1,15,0,0,0,0,0,0,0,14,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs,7619,1,3,0,0,0,0,0,4,0,0,0,0
