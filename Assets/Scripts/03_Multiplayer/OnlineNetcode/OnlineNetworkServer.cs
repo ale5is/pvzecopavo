@@ -75,17 +75,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         }
     }
 
-    private sealed class MessageRateWindow
-    {
-        public float WindowStarted;
-        public int Count;
-    }
-
-    private readonly Dictionary<ulong, MessageRateWindow> connectionMessageRates = new();
-    private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
-    private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
-    private readonly Dictionary<ulong, MessageRateWindow> toolMessageRates = new();
-    private readonly Dictionary<ulong, MessageRateWindow> itemMessageRates = new();
+    private readonly NetworkMessageRateService rateLimitService = new();
 
     private int itemId;
 
@@ -309,11 +299,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         discoveryPasswordRequired = false;
 
         reconnectCredentialStore?.Clear();
-        connectionMessageRates.Clear();
-        gameMessageRates.Clear();
-        chatMessageRates.Clear();
-        toolMessageRates.Clear();
-        itemMessageRates.Clear();
+        rateLimitService.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -1059,11 +1045,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
             return;
 
         clientPlayers.Remove(clientId);
-        connectionMessageRates.Remove(clientId);
-        gameMessageRates.Remove(clientId);
-        chatMessageRates.Remove(clientId);
-        toolMessageRates.Remove(clientId);
-        itemMessageRates.Remove(clientId);
+        rateLimitService.RemoveClient(clientId);
 
         int index =
             players.FindIndex(
@@ -1138,11 +1120,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
             "[OnlineNetworkServer] NGO desconectó al cliente: " +
             clientId);
 
-        connectionMessageRates.Remove(clientId);
-        gameMessageRates.Remove(clientId);
-        chatMessageRates.Remove(clientId);
-        toolMessageRates.Remove(clientId);
-        itemMessageRates.Remove(clientId);
+        rateLimitService.RemoveClient(clientId);
 
         RemovePlayerOnDisconnect(
             clientId);

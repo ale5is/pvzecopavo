@@ -3464,3 +3464,24 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - El bloque extraido coincide byte-por-byte con HEAD previo (SHA-256 `c0327706d72f439533ea6a002701d2de5469de5364eff6c63d3a6463b72196db`). El validador Editor confirma las 43 firmas compiladas.
 - Suite Python 1351/1351 PASS; auditoria 1026 scripts, 7166 metas, 0 GUID duplicados, 0 AnimationEvent candidatos sin metodo y 0 UnityEvents sin metodo. Unity Batch exit 0 y EditMode aislado 55/55 PASS.
 - Commit `ec8e1207`. `OnlineNetworkServer.cs` aun conserva 2827 lineas y otros dominios pendientes; esto no cierra la refactorizacion integral.
+
+## 184. OnlineNetworkServer gameplay-message handlers partial (28-12-2026)
+
+- Se movieron 11 handlers privados de gameplay (`ProcessGameMessage`, colocacion autoritativa de plantas/zombis, herramientas, chat y seleccion de cartas) a `OnlineNetworkServer.GameplayMessages.cs`, manteniendo el mismo `OnlineNetworkServer : NetworkBehaviour` y todas las firmas privadas.
+- Los cuerpos extraidos se verifican con hash; se conserva el orden de validacion, ownership autenticado, coordenadas finitas, confirmacion de placement, cooldowns, chat y handoff a los managers. No se modificaron IDs, DTO, serializacion ni transporte.
+- Suite Python completa: **1358/1358 PASS**; Unity 2022.3.62f3 batch exit 0; `OnlineNetworkServerGameplayMessagesPartialMigration` PASS. Commit `8ad5012b`.
+
+## 185. OnlineNetworkServer ingress/authentication partial (28-12-2026)
+
+- Se movieron `HandleClientMessage`, `ConsumeMessageRate`, `HandleConnectionMessage` y `ValidatePlayer` a `OnlineNetworkServer.Ingress.cs`. El mismo componente conserva callbacks/transportes NGO, UDP y Relay, roster, lifecycle y token store.
+- Se preservan limites, orden de dispatch, protocol-version gate, validacion de nombre/contrase?a y compuerta de token de reconexion. El validador Editor confirma las cuatro firmas privadas compiladas en el componente original.
+- Suite Python completa: **1364/1364 PASS**; Unity Batch exit 0; `OnlineNetworkServerIngressPartialMigration` PASS. Commit `5f9668ef`.
+
+## 186. NetworkMessageRateService extrae el estado de rate limits (28-12-2026)
+
+- Se creo `NetworkMessageRateService`, servicio C# puro sin dependencia de Unity, que posee ventanas fijas independientes por cliente y canal (`Connection`, `Game`, `Chat`, `Tool`, `Item`). `OnlineNetworkServer` conserva una fachada fina que suministra `Time.unscaledTime`.
+- Se conservaron exactamente los limites: conexion 30/10 s, juego 90/1 s, chat 8/10 s, herramienta 6/1 s e item 6/1 s. Se mantiene refill en el limite exacto, reset ante retroceso de reloj, rechazo antes de incrementar y limpieza de todos los canales al desconectar/reiniciar.
+- `NetworkMessageRateServiceMigration` ejecuta pruebas C# de canales independientes, clientes, limites temporales, rollback, `RemoveClient` y `Clear`; el validador queda registrado en `ProjectAuditRunner`.
+- Suite Python completa: **1371/1371 PASS** con `-W error`; `compileall Tools`: PASS. Auditoria estatica: **1032 scripts**, 7172 archivos `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas de catalogo/script map. Se mantiene la colision conocida `SwampStone.cs` en dos rutas.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `NetworkMessageRateServiceMigration`, los cuatro validadores parciales del servidor y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-network-rate-service-batch-final.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Este bloque extrae RateLimitService, pero ServerMessageRouter, PlayerAuthenticator, AuthoritativePlant/ZombieHandlers y ReconnectService siguen pendientes; no se declara completa la refactorizacion de red ni la refactorizacion integral.

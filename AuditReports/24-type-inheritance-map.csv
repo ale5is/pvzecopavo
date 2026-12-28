@@ -161,6 +161,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,87
 Assets/Editor/NetworkManagerSingletonGuardMigration.cs,NetworkManagerSingletonGuardMigration,,11
 Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs,NetworkManagerSingletonGuardMigrationTests,,5
+Assets/Editor/NetworkMessageRateServiceMigration.cs,NetworkMessageRateServiceMigration,,6
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,14
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ObstacleQueryServiceMigration.cs,ObstacleQueryServiceMigration,,6
@@ -1088,10 +1089,11 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeRunner.cs,LanNetworkS
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,MultiplayerSessionService,"MonoBehaviour, IMultiplayerSessionService",14
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,NetworkManagerSingletonGuard,MonoBehaviour,11
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,NetworkMessageRateService,,13
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,Window,,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,78
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",9
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20

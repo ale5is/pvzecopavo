@@ -121,7 +121,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         {
             // Dropped-card requests instantiate and validate world entities; keep
             // their interaction budget separate from general gameplay traffic.
-            if (!ConsumeMessageRate(itemMessageRates, clientId, 6, 1f))
+            if (!ConsumeMessageRate(NetworkMessageRateChannel.Item, clientId, 6, 1f))
                 return;
 
             SynItem item = null;
@@ -657,7 +657,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         // budget than the general gameplay-message limit to reduce rapid
         // repeated shovel/glove operations.
         if (!ConsumeMessageRate(
-                toolMessageRates,
+                NetworkMessageRateChannel.Tool,
                 clientId,
                 6,
                 1f))

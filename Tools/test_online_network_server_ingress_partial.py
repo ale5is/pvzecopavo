@@ -12,7 +12,7 @@ MAIN = SERVER_DIR / "OnlineNetworkServer.cs"
 PARTIAL = SERVER_DIR / "OnlineNetworkServer.Ingress.cs"
 MIGRATION = ROOT / "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs"
 METHODS = ("HandleClientMessage", "ConsumeMessageRate", "HandleConnectionMessage", "ValidatePlayer")
-EXPECTED_BLOCK_SHA256 = "5be2ea4057153987d08bbc82df8f467dd8abfb71355bd38f02505e09076609cf"
+EXPECTED_BLOCK_SHA256 = "22b658bd79eb6c1cdfe5d5bd57bfe3b2bb3539dfe214250209f1f646c37038e2"
 
 
 def body(source: str, signature: str) -> str:
@@ -33,9 +33,10 @@ class OnlineNetworkServerIngressPartialTests(unittest.TestCase):
         cls.main = MAIN.read_text(encoding="utf-8")
         cls.partial = PARTIAL.read_text(encoding="utf-8")
         cls.migration = MIGRATION.read_text(encoding="utf-8")
+        cls.rate_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
-    def test_original_ingress_block_is_byte_identical(self):
+    def test_ingress_block_matches_the_frozen_rate_service_facade_contract(self):
         start = self.partial.index("    private void HandleClientMessage(")
         end = self.partial.rindex("}\n")
         block = self.partial[start:end]
@@ -53,12 +54,15 @@ class OnlineNetworkServerIngressPartialTests(unittest.TestCase):
 
     def test_rate_limits_and_connection_guards_keep_their_order(self):
         dispatch = body(self.partial, "private void HandleClientMessage(")
-        self.assertLess(dispatch.index("ConsumeMessageRate(connectionMessageRates"), dispatch.index("HandleConnectionMessage("))
-        self.assertLess(dispatch.index("gameMessageRates"), dispatch.index("ProcessGameMessage("))
-        self.assertLess(dispatch.index("content.Length > MaxChatPayloadCharacters"), dispatch.index("chatMessageRates"))
+        self.assertLess(dispatch.index("NetworkMessageRateChannel.Connection"), dispatch.index("HandleConnectionMessage("))
+        self.assertLess(dispatch.index("NetworkMessageRateChannel.Game"), dispatch.index("ProcessGameMessage("))
+        self.assertLess(dispatch.index("content.Length > MaxChatPayloadCharacters"), dispatch.index("NetworkMessageRateChannel.Chat"))
         rate = body(self.partial, "private bool ConsumeMessageRate(")
+        self.assertIn("rateLimitService.TryConsume(", rate)
         self.assertIn("Time.unscaledTime", rate)
-        self.assertIn("window.Count >= limit", rate)
+        service = body(self.rate_service, "public bool TryConsume(")
+        self.assertIn("window.Count >= limit", service)
+        self.assertLess(service.index("window.Count >= limit"), service.index("window.Count++"))
 
     def test_authentication_checks_protocol_identity_reconnect_and_password(self):
         validate = body(self.partial, "private bool ValidatePlayer(")

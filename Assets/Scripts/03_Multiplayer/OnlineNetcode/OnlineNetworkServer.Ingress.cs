@@ -29,7 +29,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         {
             // Connection/authentication packets are also client-controlled. Keep
             // heartbeats working while bounding repeated JSON validation attempts.
-            if (!ConsumeMessageRate(connectionMessageRates, clientId, 30, 10f))
+            if (!ConsumeMessageRate(NetworkMessageRateChannel.Connection, clientId, 30, 10f))
                 return;
 
             HandleConnectionMessage(
@@ -59,7 +59,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         // scene lookups, entity operations, or chat fan-out.
         if (type1 == 1 &&
             !ConsumeMessageRate(
-                gameMessageRates,
+                NetworkMessageRateChannel.Game,
                 clientId,
                 90,
                 1f))
@@ -76,7 +76,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
 
         if (type1 == 2 &&
             !ConsumeMessageRate(
-                chatMessageRates,
+                NetworkMessageRateChannel.Chat,
                 clientId,
                 8,
                 10f))
@@ -111,34 +111,17 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     }
 
     private bool ConsumeMessageRate(
-        Dictionary<ulong, MessageRateWindow> windows,
+        NetworkMessageRateChannel channel,
         ulong clientId,
         int limit,
         float windowSeconds)
     {
-        float now = Time.unscaledTime;
-
-        if (!windows.TryGetValue(
-                clientId,
-                out var window) ||
-            now - window.WindowStarted >= windowSeconds ||
-            now < window.WindowStarted)
-        {
-            window = new MessageRateWindow
-            {
-                WindowStarted = now,
-                Count = 0
-            };
-            windows[clientId] = window;
-        }
-
-        if (window.Count >= limit)
-        {
-            return false;
-        }
-
-        window.Count++;
-        return true;
+        return rateLimitService.TryConsume(
+            channel,
+            clientId,
+            limit,
+            windowSeconds,
+            Time.unscaledTime);
     }
 
     private void HandleConnectionMessage(

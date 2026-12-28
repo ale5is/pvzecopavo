@@ -113,6 +113,7 @@
 "Assets/Editor/MultiplayerSessionServiceTestDouble.cs",3939,3,17,0,0,4,0
 "Assets/Editor/NetworkManagerSingletonGuardMigration.cs",5533,1,5,0,0,0,0
 "Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs",347,1,1,0,0,0,0
+"Assets/Editor/NetworkMessageRateServiceMigration.cs",4641,1,2,0,2,0,0
 "Assets/Editor/NormalSpriteCatalogMigration.cs",20341,2,15,3,3,0,0
 "Assets/Editor/ObstacleQueryServiceMigration.cs",3401,1,2,0,0,0,0
 "Assets/Editor/ObstacleRegistryServiceMigration.cs",2756,1,2,0,0,0,0
@@ -157,7 +158,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8554,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",118022,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",118095,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
@@ -818,12 +819,13 @@
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs",15262,1,19,3,0,6,2
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs",19296,1,34,4,0,2,3
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs",1992,1,2,2,0,0,2
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs",1558,3,3,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs",582,1,0,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs",60184,1,60,3,0,11,0
-"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",41986,2,59,3,10,7,2
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",41029,1,59,3,10,7,2
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs",3428,1,4,1,0,0,0
-"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs",24041,2,11,0,0,0,0
-"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs",9557,1,4,0,0,0,0
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs",24069,2,11,0,0,0,0
+"Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs",9196,1,4,0,0,0,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs",9461,1,43,0,0,2,0
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs",2111,1,2,2,0,0,3
 "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs",8386,2,15,0,0,0,0

@@ -26,7 +26,7 @@ METHOD_NAMES = (
     "HandleChatMessage",
 )
 STATIC_METHOD_NAMES = ("TryResolveServerPlacementGrid", "IsFinitePosition")
-EXPECTED_BLOCK_SHA256 = "611f28ece67bad37e822455f1e339010ad10df69b7c21e41d5dc89f0f5f149df"
+EXPECTED_BLOCK_SHA256 = "e8c8a61c20ba7df8bdd87d11cde873f4847b59f5dfecc22b8b765810fc3bb286"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -52,7 +52,7 @@ class OnlineNetworkServerGameplayMessagesPartialTests(unittest.TestCase):
         cls.migration = MIGRATION_PATH.read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
-    def test_original_gameplay_handler_block_is_byte_identical(self):
+    def test_gameplay_handler_block_matches_the_frozen_rate_service_facade_contract(self):
         start = self.partial.index("    private void ProcessGameMessage(")
         end = self.partial.rindex("}\n")
         block = self.partial[start:end]

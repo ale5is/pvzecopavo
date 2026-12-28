@@ -113,6 +113,7 @@ Assets/Editor/MultiplayerSceneMigration.cs,14985,2,12,0,5,0,0,4,0,0,3,9,0
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,3840,3,17,0,0,4,0,0,0,0,0,0,0
 Assets/Editor/NetworkManagerSingletonGuardMigration.cs,5420,1,5,0,0,0,0,8,0,0,1,10,0
 Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs,334,1,1,0,0,0,0,0,0,0,0,0,0
+Assets/Editor/NetworkMessageRateServiceMigration.cs,4459,1,2,0,2,0,0,0,0,0,0,0,0
 Assets/Editor/NormalSpriteCatalogMigration.cs,19965,2,15,3,3,0,0,0,0,0,8,0,0
 Assets/Editor/ObstacleQueryServiceMigration.cs,3401,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ObstacleRegistryServiceMigration.cs,2756,1,2,0,0,0,0,0,0,0,0,0,0
@@ -157,7 +158,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,118022,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,118095,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
@@ -979,12 +980,13 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeRunner.cs,31927,1,18,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,14878,1,19,3,0,6,0,11,0,0,0,0,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,18722,1,34,4,0,2,0,0,0,0,0,0,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1939,1,2,2,0,0,0,7,0,0,0,1,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,1558,3,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,57893,1,60,3,0,13,0,30,8,0,63,3,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,41986,2,59,3,10,13,0,30,0,0,6,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,41029,1,59,3,10,13,0,30,0,0,6,2,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,3428,1,4,1,0,0,0,0,0,0,0,0,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs,24041,2,11,0,0,0,0,1,8,0,14,0,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs,9557,1,4,0,0,0,0,3,0,0,1,0,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs,24069,2,11,0,0,0,0,1,8,0,14,0,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs,9196,1,4,0,0,0,0,3,0,0,1,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,9461,1,43,0,0,2,0,3,0,0,6,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,2056,1,2,2,0,0,0,0,0,0,0,1,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,8133,2,15,0,0,0,0,0,0,0,0,0,0

@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "PlacePlant", "PlaceZombie", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_network_message_rate_service_has_explicit_service_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs"]
+        self.assertEqual("Multiplayer / network message rate-limit service", row["area"])
+        self.assertEqual("Multiplayer/NetworkMessageRateService", row["destination_candidate"])
+        self.assertIn("NetworkMessageRateService", row["types_and_bases"])
+        self.assertIn("network-rate-limit-service", row["risk_tags"])
+        for method in ("TryConsume", "RemoveClient", "Clear"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_network_server_ingress_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkServer ingress partial", row["area"])

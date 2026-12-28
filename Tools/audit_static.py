@@ -615,10 +615,14 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineNetworkServer gameplay message partial", "Keep the 11 private authoritative gameplay message handlers on the original OnlineNetworkServer NetworkBehaviour; preserve validation order, server authority, finite-position guards, placement transactions and chat routing.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
         return ("Multiplayer / OnlineNetworkServer ingress partial", "Keep client message dispatch, per-client rate limiting, connection-message handling and player authentication on the original OnlineNetworkServer NetworkBehaviour; preserve all guards, ordering and wire compatibility.")
+    if _p == "03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs":
+        return ("Multiplayer / network message rate-limit service", "Own independent per-client fixed-window state for connection, gameplay, chat, tool and item message channels; preserve exact thresholds, unscaled-time boundary/rollback semantics and disconnect/reset cleanup.")
     if _p == "Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the 11 private gameplay message handlers remain on the original compiled OnlineNetworkServer component with the same static/instance signatures.")
     if _p == "Editor/OnlineNetworkServerIngressPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the four ingress, rate-limit and authentication methods remain private compiled instance methods on the original OnlineNetworkServer component.")
+    if _p == "Editor/NetworkMessageRateServiceMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the rate-limit service composition, five channel thresholds, fixed-window boundaries and cleanup behavior without mutating scenes.")
     if _p == "Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the 43 outbound message methods remain on the original compiled OnlineNetworkServer component and preserve their public API contract.")
     if _p == "03_Multiplayer/BattlePlayerList.Presentation.cs":
@@ -817,10 +821,14 @@ for _r in script_rows:
         _tags.extend(["server-gameplay-message-handlers", "authoritative-placement", "finite-position-guards", "chat-routing", "partial-class", "wire-compatibility"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
         _tags.extend(["server-ingress", "message-dispatch", "per-client-rate-limit", "player-authentication", "partial-class", "network-compatibility"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs":
+        _tags.extend(["network-rate-limit-service", "per-client-state", "fixed-window", "independent-channels", "disconnect-cleanup", "pure-service"])
     if _path == "Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "server-gameplay-message-handlers", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs":
         _tags.extend(["editor-only", "server-ingress", "compiled-api-compatibility", "partial-class-validator"])
+    if _path == "Assets/Editor/NetworkMessageRateServiceMigration.cs":
+        _tags.extend(["editor-only", "network-rate-limit-service", "runtime-behavior-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "server-outbound-messages", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs":

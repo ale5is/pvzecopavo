@@ -2359,6 +2359,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,sessionServiceCompo
     [SerializeField]"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,connectionFeedbackComponent,MonoBehaviour,private,,SerializeField,16,"[Header(""Connection feedback"")]
     [SerializeField]"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,WindowStarted,float,public,,public-field-candidate,17,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs,Count,int,public,,public-field-candidate,18,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type1,byte,public,,public-field-candidate,5,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type2,byte,public,,public-field-candidate,6,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Content,string,public,,public-field-candidate,7,
@@ -2366,10 +2368,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,battlePlayerL
     [SerializeField]"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,playerList,PlayerList,private,,SerializeField,37,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,isServerOpen,bool,public,,public-field-candidate,39,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,WindowStarted,float,public,,public-field-candidate,80,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Count,int,public,,public-field-candidate,81,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,92,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,93,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,82,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,83,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,TokenHash,string,public,,public-field-candidate,17,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ExpiresAt,float,public,,public-field-candidate,18,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,IsAuthenticated,bool,public,,public-field-candidate,13,

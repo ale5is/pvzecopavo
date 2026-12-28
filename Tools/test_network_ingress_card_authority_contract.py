@@ -8,6 +8,7 @@ protection; the current wire envelope has no general request sequence/nonce.
 from pathlib import Path
 import re
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +38,8 @@ def compact(source: str) -> str:
 class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = (ROOT / SERVER_PATH).read_text(encoding="utf-8")
+        cls.server = read_online_network_server_source(ROOT)
+        cls.rate_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs").read_text(encoding="utf-8")
         cls.seed_bank = (ROOT / SEED_BANK_PATH).read_text(encoding="utf-8")
         cls.reconnect_store = (ROOT / RECONNECT_STORE_PATH).read_text(encoding="utf-8")
 
@@ -51,33 +53,29 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
 
     def test_connection_game_and_chat_limits_precede_message_handlers(self):
         body = compact(method_body(self.server, "private void HandleClientMessage("))
-        self.assertIn("ConsumeMessageRate(connectionMessageRates,clientId,30,10f)", body)
-        self.assertIn("ConsumeMessageRate(gameMessageRates,clientId,90,1f)", body)
+        self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Connection,clientId,30,10f)", body)
+        self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Game,clientId,90,1f)", body)
         self.assertIn("content.Length>MaxChatPayloadCharacters", body)
-        self.assertIn("ConsumeMessageRate(chatMessageRates,clientId,8,10f)", body)
-        self.assertLess(body.index("ConsumeMessageRate(connectionMessageRates"), body.index("HandleConnectionMessage("))
-        self.assertLess(body.index("ConsumeMessageRate(gameMessageRates"), body.index("ProcessGameMessage("))
+        self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Chat,clientId,8,10f)", body)
+        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Connection"), body.index("HandleConnectionMessage("))
+        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Game"), body.index("ProcessGameMessage("))
         self.assertLess(body.index("content.Length>MaxChatPayloadCharacters"), body.index("HandleChatMessage("))
-        self.assertLess(body.index("ConsumeMessageRate(chatMessageRates"), body.index("HandleChatMessage("))
+        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Chat"), body.index("HandleChatMessage("))
         self.assertIn("private const int MaxChatPayloadCharacters = 8192", self.server)
         self.assertIn("private const int MaxChatCharacters = 512", self.server)
 
     def test_rate_windows_refill_and_server_reset_clears_all_connection_state(self):
-        consume = method_body(self.server, "private bool ConsumeMessageRate(")
+        consume = method_body(self.rate_service, "public bool TryConsume(")
         self.assertIn("now - window.WindowStarted >= windowSeconds", consume)
         self.assertIn("now < window.WindowStarted", consume)
         self.assertLess(consume.index("window.Count >= limit"), consume.index("window.Count++"))
 
         clear = method_body(self.server, "private void ClearServerState(")
-        for name in (
-            "connectionMessageRates",
-            "gameMessageRates",
-            "chatMessageRates",
-            "toolMessageRates",
-            "itemMessageRates",
-        ):
-            with self.subTest(state=name):
-                self.assertIn(f"{name}.Clear()", clear)
+        self.assertIn("rateLimitService.Clear()", clear)
+        remove = method_body(self.server, "private void RemovePlayer(")
+        disconnect = method_body(self.server, "public void HandleClientDisconnected(")
+        self.assertIn("rateLimitService.RemoveClient(clientId)", remove)
+        self.assertIn("rateLimitService.RemoveClient(clientId)", disconnect)
         self.assertIn("reconnectCredentialStore?.Clear()", clear)
 
     def test_dropped_card_ingress_is_rate_limited_and_binds_authenticated_owner(self):
@@ -86,7 +84,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         end = process.index("if (type == 7)", start)
         branch = compact(process[start:end])
 
-        self.assertLess(branch.index("ConsumeMessageRate(itemMessageRates,clientId,6,1f)"),
+        self.assertLess(branch.index("ConsumeMessageRate(NetworkMessageRateChannel.Item,clientId,6,1f)"),
                         branch.index("JsonUtility.FromJson<SynItem>(msg)"))
         for guard in (
             "item==null",
@@ -169,10 +167,10 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("float.IsInfinity(apply.GridPos.y)", body)
         self.assertIn("apply.Sound!=1&&apply.Sound!=2", body)
         self.assertIn("apply.OnlineId<=0", body)
-        self.assertIn("ConsumeMessageRate(toolMessageRates,clientId,6,1f)", body)
+        self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Tool,clientId,6,1f)", body)
         self.assertLess(body.index("apply.type!=ToolType.Shovel"), body.index("GetGridByWorldPos("))
         self.assertLess(body.index("float.IsNaN(apply.GridPos.x)"), body.index("GetGridByWorldPos("))
-        self.assertLess(body.index("ConsumeMessageRate(toolMessageRates"), body.index("GetGridByWorldPos("))
+        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Tool"), body.index("GetGridByWorldPos("))
 
     def test_chat_sender_identity_comes_from_authenticated_player(self):
         body = compact(method_body(self.server, "private void HandleChatMessage("))
