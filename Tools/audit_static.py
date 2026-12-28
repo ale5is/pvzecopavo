@@ -611,6 +611,10 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineNetworkServer UDP discovery partial", "Keep the existing UDP LAN discovery socket/thread lifecycle, request/response envelope, JSON escaping and shutdown behavior on the original OnlineNetworkServer NetworkBehaviour partial.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs":
         return ("Multiplayer / OnlineNetworkServer outbound message partial", "Keep the existing 43 public server-to-client message facades on the original OnlineNetworkServer NetworkBehaviour; preserve message IDs, DTO payloads, client targeting, host loopback and reconnect-token delivery.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs":
+        return ("Multiplayer / OnlineNetworkServer gameplay message partial", "Keep the 11 private authoritative gameplay message handlers on the original OnlineNetworkServer NetworkBehaviour; preserve validation order, server authority, finite-position guards, placement transactions and chat routing.")
+    if _p == "Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the 11 private gameplay message handlers remain on the original compiled OnlineNetworkServer component with the same static/instance signatures.")
     if _p == "Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the 43 outbound message methods remain on the original compiled OnlineNetworkServer component and preserve their public API contract.")
     if _p == "03_Multiplayer/BattlePlayerList.Presentation.cs":
@@ -805,6 +809,10 @@ for _r in script_rows:
         _tags.extend(["lan-udp-discovery", "network-thread-lifecycle", "wire-compatibility", "partial-class"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs":
         _tags.extend(["server-outbound-messages", "wire-message-ids", "dto-payloads", "host-loopback", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs":
+        _tags.extend(["server-gameplay-message-handlers", "authoritative-placement", "finite-position-guards", "chat-routing", "partial-class", "wire-compatibility"])
+    if _path == "Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
+        _tags.extend(["editor-only", "server-gameplay-message-handlers", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "server-outbound-messages", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs":
