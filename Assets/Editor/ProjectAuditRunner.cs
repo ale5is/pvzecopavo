@@ -233,6 +233,7 @@ public static class ProjectAuditRunner
             SetPanelDisplaySettingsPartialMigration.ValidateCurrentProject();
             SetPanelMoreOptionsPartialMigration.ValidateCurrentProject();
             SetPanelBattleFlowPartialMigration.ValidateCurrentProject();
+            SetPanelQuickChatPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.FlagMeterPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BigTitlePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GoOtherMapPresentationMigration.ValidateCurrentProject();

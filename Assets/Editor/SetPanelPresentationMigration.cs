@@ -147,7 +147,8 @@ namespace Pavo.EditorAudit
             string controller = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
                 File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs") +
                 File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs") +
-                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.BattleFlow.cs");
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.BattleFlow.cs") +
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.QuickChat.cs");
             string adapter = File.ReadAllText("Assets/Scripts/05_UI/SetPanelViewAdapter.cs");
             if (!uiManagerSource.Contains("ResolveSetPanel();") ||
                 !uiManagerSource.Contains("ResolveFrameDisplayVisibility();") ||

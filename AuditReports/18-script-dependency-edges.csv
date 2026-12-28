@@ -1546,6 +1546,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelMoreOptionsPartialMigr
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,type-reference,SetPanelMoreOptionsPartialMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelPresentationMigration.cs,static-type-call,SetPanelPresentationMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelPresentationMigration.cs,type-reference,SetPanelPresentationMigration,1,
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelQuickChatPartialMigration.cs,static-type-call,SetPanelQuickChatPartialMigration.ValidateCurrentProject,1,71
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelQuickChatPartialMigration.cs,type-reference,SetPanelQuickChatPartialMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,static-type-call,SetPanelSeedBankSettingsContextMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,type-reference,SetPanelSeedBankSettingsContextMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ShovelViewPresentationMigration.cs,static-type-call,ShovelViewPresentationMigration.ValidateCurrentProject,1,71
@@ -1633,7 +1635,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieRegistryServiceMigration
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,static-type-call,ZombieSpatialQueryServiceMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,type-reference,ZombieSpatialQueryServiceMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,660
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,661
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,LegacyWindowsStorageMigrator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,MigrationResult,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
@@ -1671,7 +1673,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/VaseS
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,type-reference,WaitReconnectBag,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,type-reference,OnlineNetworkClient,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,type-reference,OnlineNetworkServer,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,588
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,589
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,type-reference,LoadLVBagValidator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BankType.cs,type-reference,BankType,2,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BgmType.cs,type-reference,BgmType,1,
@@ -1681,8 +1683,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/MapType.cs,type-refe
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/VaseType.cs,type-reference,VaseType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/ZombieType.cs,type-reference,ZombieType,2,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,948
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,948
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,949
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,949
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Sequence,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,SwfClipAsset,1,
@@ -1947,12 +1949,12 @@ Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,Assets/Scripts/03_Multiplay
 Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,type-reference,PlayerManager,1,
 Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,Assets/Scripts/05_UI/IMoreOptionPresentation.cs,type-reference,IMoreOptionPresentation,1,
 Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,Assets/Scripts/05_UI/SetPanel.cs,type-reference,SetPanel,1,
-Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.Build,2,96;170
-Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.FindClosestIndex,2,96;170
-Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.FindIndex,1,170
-Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.TryCycle,2,96;170
+Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.Build,2,96;171
+Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.FindClosestIndex,2,96;171
+Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.FindIndex,1,171
+Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,static-type-call,DisplayResolutionOptionsCatalog.TryCycle,2,96;171
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs,type-reference,DisplayResolutionOptionsCatalog,2,
-Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/FrameRateCatalog.cs,static-type-call,FrameRateCatalog.Resolve,1,224
+Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/FrameRateCatalog.cs,static-type-call,FrameRateCatalog.Resolve,1,225
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/FrameRateCatalog.cs,type-reference,FrameRateCatalog,1,
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/FrameRateCatalog.cs,type-reference,FrameRateOption,1,
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,3,
@@ -1963,6 +1965,9 @@ Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/05_UI/ISetPanelVie
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/05_UI/SetPanel.cs,type-reference,SetPanel,7,
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/05_UI/SetPanelViewAdapter.cs,type-reference,SetPanelViewAdapter,3,
 Assets/Editor/SetPanelPresentationMigration.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
+Assets/Editor/SetPanelQuickChatPartialMigration.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,singleton-reference,ChatInput,1,15
+Assets/Editor/SetPanelQuickChatPartialMigration.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,1,
+Assets/Editor/SetPanelQuickChatPartialMigration.cs,Assets/Scripts/05_UI/SetPanel.cs,type-reference,SetPanel,1,
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,type-reference,ISeedBankSettingsContext,1,
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,static-type-call,SeedBankSettingsContextRegistry.Register,1,9
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,static-type-call,SeedBankSettingsContextRegistry.Unregister,1,9
@@ -8433,6 +8438,8 @@ Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,Assets/Scripts/01_Gameplay/World/Sk
 Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,type-reference,SkyManager,3,
 Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,singleton-reference,PlayerManager,3,67;126;135
 Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,type-reference,PlayerManager,3,
+Assets/Scripts/05_UI/SetPanel.QuickChat.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,singleton-reference,ChatInput,1,22
+Assets/Scripts/05_UI/SetPanel.QuickChat.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,1,
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,1,
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,3,181;223;236
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/00_Core/AudioManager.cs,type-reference,AudioManager,3,
@@ -8446,8 +8453,6 @@ Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/00_Core/UIManager.cs,singleton-r
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,1,
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,singleton-reference,SkyManager,1,236
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,type-reference,SkyManager,1,
-Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,singleton-reference,ChatInput,1,331
-Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,1,
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/05_UI/IMoreOptionPresentation.cs,type-reference,IMoreOptionPresentation,1,
 Assets/Scripts/05_UI/SetPanel.cs,Assets/Scripts/05_UI/ISetPanelView.cs,type-reference,ISetPanelView,1,
 Assets/Scripts/05_UI/Shovel.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,1,

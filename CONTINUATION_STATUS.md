@@ -2959,3 +2959,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1295/1295 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **999 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. `Assets/SCRIPT_MAP.csv` actualizado.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: completado; `[SetPanelBattleFlowPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-setpanel-battleflow-batch.log`.
 - `git diff --check` de los archivos propios del bloque sin errores. Se conservaron sin stagear los cambios locales ajenos (metadatos de audio, partidas/configuracion, evidencias y validaciones previas). Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Continuacion de refactorizacion: SetPanel quick-chat partial - 28-12-2026
+
+- Se movieron `QuickChat1Btn`, `QuickChat2Btn`, `QuickChat3Btn`, `SendQuickChat`, `WaitLimit` y `OpenQuickChatBtn` a `SetPanel.QuickChat.cs`. Se conservaron en el archivo principal `QuickChatLimit`, `QuickChatWait`, `TryGetQuickChatText` y `SetQuickChatGroupActive`, porque son estado/puentes usados por persistencia y composicion de UI.
+- Comparacion contra `HEAD` previo: los **6 cuerpos de metodo son identicos**; SHA-256 de cada cuerpo verificado. Los 31 UnityEvents persistentes siguen apuntando al componente `SetPanel` original; no se modificaron escenas ni prefabs.
+- Se agrego `SetPanelQuickChatPartialMigration` al `ProjectAuditRunner`, con comprobacion de declaraciones unicas, metodos compilados, throttle y dispatch. Los validadores y pruebas que inspeccionan el tipo compuesto ahora incluyen el nuevo partial.
+- Suite Python completa: **1299/1299 PASS** con `-W error`. Auditoria estatica: **1001 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. `Assets/SCRIPT_MAP.csv` y reportes regenerados.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[SetPanelQuickChatPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-setpanel-quickchat-batch.log`. No se detectaron errores C# en el log.
+- Para respetar el umbral de espacio antes del batch se eliminaron solo cach?s regenerables de `Library/Bee`, `Library/PlayerDataCache`, `Library/BurstCache` y `Library/ScriptAssemblies`; se conservaron `Library/Artifacts`, `Library/PackageCache`, APK de validaci?n, logs, backups y partidas. Unity GUI/Play Mode permanecieron cerrados.

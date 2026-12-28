@@ -147,7 +147,9 @@ namespace Pavo.EditorAudit
 
             string setPanelSource = (File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs") +
                 File.ReadAllText("Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs") +
-                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs")).Replace("\r\n", "\n");
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.MoreOptions.cs") +
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.BattleFlow.cs") +
+                File.ReadAllText("Assets/Scripts/05_UI/SetPanel.QuickChat.cs")).Replace("\r\n", "\n");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs").Replace("\r\n", "\n");
             string gameManagerSource = (File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
                 File.ReadAllText("Assets/Scripts/00_Core/GameManager.Profile.cs")).Replace("\r\n", "\n");
