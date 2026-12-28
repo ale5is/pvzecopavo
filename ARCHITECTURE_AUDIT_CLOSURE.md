@@ -3447,3 +3447,20 @@ Se movieron 14 metodos de configuracion de slots a `GuestPlayerManager.SlotConfi
 ## 180. ChatInput command-handler partials (2026-12-28)
 
 Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos handlers de mensajes privados/kick a `ChatInput.MultiplayerCommands.cs`. Se conservaron el dispatch del parser, error boundary, transporte, contexto SeedBank, permisos y routing server/client. Suite Python 1325/1325 y Unity batch exit 0; `ChatInputCommandPartialsMigration` PASS.
+
+## 181. BattlePlayerList presentation partial (2026-12-28)
+
+- Se movieron las responsabilidades de presentacion de `BattlePlayerList` a `BattlePlayerList.Presentation.cs`, conservando el mismo MonoBehaviour, campos serializados y API publica. El validador Editor comprueba 17 firmas compiladas; las pruebas verifican los cuerpos extraidos contra el origen previo.
+- Suite Python completa: 1345/1345 PASS; Unity Batch exit 0; la copia funcional aislada paso 55/55 EditMode. Sin cambios de escenas ni prefabs. Commit `0589e14c`.
+
+## 182. OnlineNetworkServer UDP discovery partial (2026-12-28)
+
+- Se movieron `StartDiscovery`, `DiscoveryLoop`, `EscapeJson` y `StopDiscovery` a `OnlineNetworkServer.Discovery.cs`. El socket, hilo y puntos de entrada permanecen en el mismo componente; no se cambio el protocolo UDP ni el transporte LAN/Relay.
+- `OnlineNetworkServerDiscoveryPartialMigration` valida el tipo compilado. La validacion batch del bloque 181/182 termino exit 0 y EditMode aislado 55/55 PASS. Commit `0589e14c`.
+
+## 183. OnlineNetworkServer outbound-message API partial (2026-12-28)
+
+- Se movieron 43 metodos publicos de envio server-to-client a `OnlineNetworkServer.OutboundMessages.cs`, conservando el mismo `OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands`. Se preservaron firmas, IDs, DTOs, client targeting, host loopback y entrega privada de reconnect tokens.
+- El bloque extraido coincide byte-por-byte con HEAD previo (SHA-256 `c0327706d72f439533ea6a002701d2de5469de5364eff6c63d3a6463b72196db`). El validador Editor confirma las 43 firmas compiladas.
+- Suite Python 1351/1351 PASS; auditoria 1026 scripts, 7166 metas, 0 GUID duplicados, 0 AnimationEvent candidatos sin metodo y 0 UnityEvents sin metodo. Unity Batch exit 0 y EditMode aislado 55/55 PASS.
+- Commit `ec8e1207`. `OnlineNetworkServer.cs` aun conserva 2827 lineas y otros dominios pendientes; esto no cierra la refactorizacion integral.
