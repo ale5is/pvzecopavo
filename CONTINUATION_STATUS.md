@@ -3185,3 +3185,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1406/1406 PASS** con `-W error` (125.420 s); `compileall Tools`: PASS. Auditoria estatica: **1043 scripts**, 7183 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida de `SwampStone.cs` permanece en sus dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS; `[OnlineNetworkClientGameplayMessagesPartialMigration] PASS`, `[OnlineNetworkServerAuthoritativePlacementPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-client-gameplay-partial-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservaron los cambios locales ajenos. Unity batch termino sin proceso activo; Unity GUI sigue cerrado hasta completar la refactorizacion integral.
+
+## 191. OnlineNetworkClient outbound message API partial (28-12-2026)
+
+- Se movieron quince metodos publicos de envio cliente-a-servidor a `OnlineNetworkClient.OutboundMessages.cs`, conservando el mismo MonoBehaviour y las quince firmas/overloads publicas. Los cuerpos se comparan por SHA-256 contra el origen previo.
+- Se preservan exactamente las parejas numericas de mensajes: chat `(2,0)/(2,1)`; gameplay `(1,0..13)` en los subtipos usados; DTOs y `JsonUtility.ToJson` sin cambios. `SendMsg` permanece como fachada de transporte en el archivo principal, incluido el loopback local via `OnlineNetworkServer.ReceiveClientMessage` y el envio NGO `SendNamedMessage`.
+- Se agrego `OnlineNetworkClientOutboundMessagesPartialMigration`, con reflection de las quince APIs compiladas, y su test de cuerpos/wire pairs; quedo registrado en `ProjectAuditRunner`.
+- Suite Python completa: **1411/1411 PASS** con `-W error` (124.868 s); `compileall Tools`: PASS. Auditoria estatica: **1045 scripts**, 7185 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS; `OnlineNetworkClientGameplayMessagesPartialMigration`, `OnlineNetworkClientOutboundMessagesPartialMigration` y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-client-outbound-partial-batch.log`.
+- Sin cambios de escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

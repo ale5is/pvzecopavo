@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_online_network_client_outbound_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.OutboundMessages.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkClient outbound message partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkClient outbound message partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkClient", row["types_and_bases"])
+        self.assertIn("client-outbound-messages", row["risk_tags"])
+        for method in ("SendChatMsg", "SendPrivateChatMsg", "ChangeMap", "SelectCard", "ApplyPlacePlant", "SendSynBag"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_network_client_gameplay_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkClient gameplay message partial", row["area"])
