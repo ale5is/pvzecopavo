@@ -3146,3 +3146,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1379/1379 PASS** con `-W error` (139.539 s); `compileall Tools`: PASS. Auditoria: **1034 scripts**, 7174 `.meta`, 0 GUID duplicados y 0 filas faltantes/obsoletas; se mantienen 111 GUID no-built-in unicos sin resolver y la colision conocida de basename `SwampStone.cs`.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-player-authenticator-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservan los cambios locales ajenos. `ServerMessageRouter`, servicios de handlers autoritativos y `ReconnectService` siguen pendientes; Unity GUI permanece cerrado.
+
+
+## Continuacion de refactorizacion: ServerMessageRouter pure envelope routing service - 28-12-2026
+
+- Se creo `ServerMessageRouter.TryRoute` para categorias de mensaje 0 connection, 1 gameplay y 2 chat. El servidor conserva los handlers y sus limites; no se cambiaron IDs de wire, DTO, serializacion ni transporte.
+- Se preservaron connection-rate-limit antes de player lookup, player binding para gameplay/chat, game-rate-limit y chat byte-cap/rate-limit antes del handler, ademas de los catch/log originales. Categorias desconocidas, jugador nulo o handler ausente no invocan callbacks.
+- `ServerMessageRouterMigration` ejecuta pruebas C# reales de las tres rutas y fallos cerrados, y verifica el orden de guardas; quedo registrado en `ProjectAuditRunner`.
+- Suite Python completa: **1386/1386 PASS** con `-W error` (150.482 s); `compileall Tools`: PASS. Auditoria: **1036 scripts**, 7176 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos sin resolver preservados.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; `ServerMessageRouterMigration`, PlayerAuthenticator, NetworkMessageRateService y los cuatro validadores parciales del servidor PASS; `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-server-message-router-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservan los cambios locales ajenos. Pendientes: handlers autoritativos como servicios y `ReconnectService`; Unity GUI sigue cerrado.

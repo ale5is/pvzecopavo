@@ -12,7 +12,7 @@ MAIN = SERVER_DIR / "OnlineNetworkServer.cs"
 PARTIAL = SERVER_DIR / "OnlineNetworkServer.Ingress.cs"
 MIGRATION = ROOT / "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs"
 METHODS = ("HandleClientMessage", "ConsumeMessageRate", "HandleConnectionMessage", "ValidatePlayer")
-EXPECTED_BLOCK_SHA256 = "ef420306a9e328699535c33d57d0074570bd50e485ef1c3934c493547ff3e599"
+EXPECTED_BLOCK_SHA256 = "a87d2a621793b10f974b743680cb0d93f783a1864f884b7867e5222853c0e9d0"
 
 
 def body(source: str, signature: str) -> str:
@@ -55,7 +55,7 @@ class OnlineNetworkServerIngressPartialTests(unittest.TestCase):
 
     def test_rate_limits_and_connection_guards_keep_their_order(self):
         dispatch = body(self.partial, "private void HandleClientMessage(")
-        self.assertLess(dispatch.index("NetworkMessageRateChannel.Connection"), dispatch.index("HandleConnectionMessage("))
+        self.assertLess(dispatch.index("NetworkMessageRateChannel.Connection"), dispatch.index("HandleConnectionMessage,"))
         self.assertLess(dispatch.index("NetworkMessageRateChannel.Game"), dispatch.index("ProcessGameMessage("))
         self.assertLess(dispatch.index("content.Length > MaxChatPayloadCharacters"), dispatch.index("NetworkMessageRateChannel.Chat"))
         rate = body(self.partial, "private bool ConsumeMessageRate(")

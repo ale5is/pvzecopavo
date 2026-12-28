@@ -2368,8 +2368,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,battlePlayerL
     [SerializeField]"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,playerList,PlayerList,private,,SerializeField,37,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,isServerOpen,bool,public,,public-field-candidate,39,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,83,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,84,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,84,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,85,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,TokenHash,string,public,,public-field-candidate,17,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ExpiresAt,float,public,,public-field-candidate,18,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,IsAuthenticated,bool,public,,public-field-candidate,13,

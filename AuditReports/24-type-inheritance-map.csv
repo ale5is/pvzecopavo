@@ -265,6 +265,7 @@ Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersiste
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SeedCChangePagePresentationMigration,,15
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SceneBinding,,21
+Assets/Editor/ServerMessageRouterMigration.cs,ServerMessageRouterMigration,,6
 Assets/Editor/SetPanelBattleFlowPartialMigration.cs,SetPanelBattleFlowPartialMigration,,7
 Assets/Editor/SetPanelBattleFlowPartialMigration.cs,SetPanel,"MonoBehaviour"") && partialSource.Contains(""public partial class SetPanel"") && typeof(SetPanel).IsSubclassOf(typeof(MonoBehaviour)), ""Battle-flow extraction must preserve the original SetPanel MonoBehaviour identity.""); for (int i = 0; i < BattleFlowMethods.Length; i++)",21
 Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs,SetPanelDisplaySettingsPartialMigration,,7
@@ -1104,6 +1105,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs,PlayerAuthent
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ReconnectCredentialStore,,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,Credential,,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/RelayNetworkSmokeRunner.cs,RelayNetworkSmokeRunner,MonoBehaviour,15
+Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs,ServerMessageRouter,,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,LoadLVBagValidator,,9
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,GuestControlProfile,,13

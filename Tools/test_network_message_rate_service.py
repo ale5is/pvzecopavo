@@ -74,7 +74,7 @@ class NetworkMessageRateServiceTests(unittest.TestCase):
             "NetworkMessageRateChannel.Game,",
             "NetworkMessageRateChannel.Chat,",
         ): self.assertIn(contract, dispatch)
-        self.assertLess(dispatch.index("NetworkMessageRateChannel.Connection"), dispatch.index("HandleConnectionMessage("))
+        self.assertLess(dispatch.index("NetworkMessageRateChannel.Connection"), dispatch.index("HandleConnectionMessage,"))
         self.assertLess(dispatch.index("NetworkMessageRateChannel.Game"), dispatch.index("ProcessGameMessage("))
         self.assertLess(dispatch.index("content.Length > MaxChatPayloadCharacters"), dispatch.index("NetworkMessageRateChannel.Chat"))
         self.assertIn("NetworkMessageRateChannel.Item, clientId, 6, 1f", self.gameplay)

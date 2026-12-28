@@ -57,7 +57,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Game,clientId,90,1f)", body)
         self.assertIn("content.Length>MaxChatPayloadCharacters", body)
         self.assertIn("ConsumeMessageRate(NetworkMessageRateChannel.Chat,clientId,8,10f)", body)
-        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Connection"), body.index("HandleConnectionMessage("))
+        self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Connection"), body.index("HandleConnectionMessage,"))
         self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Game"), body.index("ProcessGameMessage("))
         self.assertLess(body.index("content.Length>MaxChatPayloadCharacters"), body.index("HandleChatMessage("))
         self.assertLess(body.index("ConsumeMessageRate(NetworkMessageRateChannel.Chat"), body.index("HandleChatMessage("))

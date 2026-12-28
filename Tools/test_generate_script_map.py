@@ -250,6 +250,14 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "PlacePlant", "PlaceZombie", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_server_message_router_has_explicit_service_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs"]
+        self.assertEqual("Multiplayer / server message router", row["area"])
+        self.assertEqual("Multiplayer/ServerMessageRouter", row["destination_candidate"])
+        self.assertIn("ServerMessageRouter", row["types_and_bases"])
+        self.assertIn("server-message-router", row["risk_tags"])
+        self.assertIn("TryRoute", row["method_signatures_and_lines"])
+
     def test_player_authenticator_has_explicit_service_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs"]
         self.assertEqual("Multiplayer / player authentication service", row["area"])

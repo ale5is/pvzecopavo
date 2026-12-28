@@ -3495,3 +3495,13 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - Suite Python completa: **1379/1379 PASS** con `-W error` (139.539 s); `compileall Tools`: PASS. Auditoria estatica: **1034 scripts**, 7174 `.meta`, 0 GUID duplicados, 0 filas faltantes/obsoletas de catalogo/script map; 111 GUID no-built-in unicos siguen sin resolver dentro de Assets (inventario existente, no se borraron ni sustituyeron).
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `PlayerAuthenticatorMigration` y `NetworkMessageRateServiceMigration` PASS, junto con los cuatro validadores parciales del servidor; `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-player-authenticator-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Quedan pendientes `ServerMessageRouter`, servicios de handlers autoritativos y `ReconnectService`; por tanto la refactorizacion de red y la integral siguen abiertas.
+
+
+## 188. ServerMessageRouter pure envelope routing service (28-12-2026)
+
+- Se extrajo el despacho de categorias de mensaje a `ServerMessageRouter.TryRoute`: connection=0, gameplay=1 y chat=2. El servicio es C# puro; `OnlineNetworkServer` conserva los handlers, los callbacks y las fronteras de excepcion.
+- Se preservo el orden: connection se limita y enruta antes de buscar un jugador; gameplay/chat requieren jugador autenticado; gameplay se limita antes de ejecutar el handler; chat conserva el limite de bytes y su rate limit antes del handler. Las categorias desconocidas y rutas sin identidad/handler fallan cerradas.
+- `ServerMessageRouterMigration` valida el tipo compilado y ejecuta callbacks reales para las tres categorias, identidad, payload, clientId, rutas desconocidas y rutas no autenticadas. Valida tambien el orden de guardas del ingress.
+- Suite Python completa: **1386/1386 PASS** con `-W error` (150.482 s); `compileall Tools`: PASS. Auditoria estatica: **1036 scripts**, 7176 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas del catalogo/script map; 111 GUID no-built-in unicos siguen sin resolver y se conservan.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `ServerMessageRouterMigration`, `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-server-message-router-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Permanecen pendientes los handlers autoritativos como servicios y `ReconnectService`; la refactorizacion de red y la integral siguen abiertas.

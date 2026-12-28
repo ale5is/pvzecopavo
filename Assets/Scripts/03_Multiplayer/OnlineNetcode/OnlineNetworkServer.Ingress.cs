@@ -32,10 +32,15 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
             if (!ConsumeMessageRate(NetworkMessageRateChannel.Connection, clientId, 30, 10f))
                 return;
 
-            HandleConnectionMessage(
-                clientId,
+            serverMessageRouter.TryRoute(
+                type1,
                 type2,
-                content);
+                content,
+                clientId,
+                null,
+                HandleConnectionMessage,
+                null,
+                null);
 
             return;
         }
@@ -84,30 +89,35 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
             return;
         }
 
-        if (type1 == 1)
-        {
-            try
+        serverMessageRouter.TryRoute(
+            type1,
+            type2,
+            content,
+            clientId,
+            player,
+            null,
+            (messageSubtype, payload, authenticatedPlayer, authenticatedClientId) =>
             {
-                ProcessGameMessage(type2, content, player, clientId);
-            }
-            catch (Exception exception)
+                try
+                {
+                    ProcessGameMessage(messageSubtype, payload, authenticatedPlayer, authenticatedClientId);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning("[OnlineNetworkServer] Rejected malformed game message: " + exception.Message);
+                }
+            },
+            (messageSubtype, payload, authenticatedPlayer, authenticatedClientId) =>
             {
-                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed game message: " + exception.Message);
-            }
-            return;
-        }
-
-        if (type1 == 2)
-        {
-            try
-            {
-                HandleChatMessage(type2, content, player, clientId);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed chat message: " + exception.Message);
-            }
-        }
+                try
+                {
+                    HandleChatMessage(messageSubtype, payload, authenticatedPlayer, authenticatedClientId);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning("[OnlineNetworkServer] Rejected malformed chat message: " + exception.Message);
+                }
+            });
     }
 
     private bool ConsumeMessageRate(
