@@ -26,7 +26,13 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
         cls.contract = (ASSETS / "Scripts/00_Core/IConfirmPanelPresentation.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/ConfirmPanelPresentationRegistryMigration.cs").read_text(encoding="utf-8")
-        cls.callers = {path: (ASSETS / path).read_text(encoding="utf-8") for path in CALLERS}
+        cls.callers = {
+            path: (ASSETS / path).read_text(encoding="utf-8") + (
+                (ASSETS / "Scripts/05_UI/SetPanel.BattleFlow.cs").read_text(encoding="utf-8")
+                if path.endswith("SetPanel.cs") else ""
+            )
+            for path in CALLERS
+        }
         cls.scene_migration_path = ROOT / "Tools/migrate_confirm_panel_registry_scene_field.py"
         cls.scene_migration_source = cls.scene_migration_path.read_text(encoding="utf-8")
         spec = importlib.util.spec_from_file_location("confirm_panel_scene_migration", cls.scene_migration_path)

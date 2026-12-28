@@ -18,7 +18,7 @@ Assets/Editor/CardDistributionServiceMigration.cs,CardDistributionServiceMigrati
 Assets/Editor/ChatInputPresentationMigration.cs,ChatInputPresentationMigration,,17
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankCommandContextMigration,,7
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPresentationPlayModeSmokeTest,,13
-Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,14
+Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,15
 Assets/Editor/ChooserPanelPresentationMigration.cs,ChooserPanelPresentationMigration,,18
 Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
 Assets/Editor/ChooseSavePresentationMigration.cs,ChooseSavePresentationMigration,,18
@@ -159,7 +159,7 @@ Assets/Editor/OnlineSeedBankPresentationMigration.cs,OnlineSeedBankPresentationM
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,Binding,,20
 Assets/Editor/OpenChatButtonPresentationMigration.cs,OpenChatButtonPresentationMigration,,17
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,OutChatMessagePresentationPlayModeSmokeTest,,12
-Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,OutChatMessagePresentationRegistryMigration,,13
+Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,OutChatMessagePresentationRegistryMigration,,14
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,OverPanelPresentationRegistryMigration,,15
 Assets/Editor/PlantBaseCombatPartialMigration.cs,PlantBaseCombatPartialMigration,,8
@@ -240,6 +240,8 @@ Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersiste
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SeedCChangePagePresentationMigration,,15
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SceneBinding,,21
+Assets/Editor/SetPanelBattleFlowPartialMigration.cs,SetPanelBattleFlowPartialMigration,,7
+Assets/Editor/SetPanelBattleFlowPartialMigration.cs,SetPanel,"MonoBehaviour"") && partialSource.Contains(""public partial class SetPanel"") && typeof(SetPanel).IsSubclassOf(typeof(MonoBehaviour)), ""Battle-flow extraction must preserve the original SetPanel MonoBehaviour identity.""); for (int i = 0; i < BattleFlowMethods.Length; i++)",21
 Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs,SetPanelDisplaySettingsPartialMigration,,7
 Assets/Editor/SetPanelDisplaySettingsPartialMigration.cs,SetPanel,"MonoBehaviour"") && displaySource.Contains(""public partial class SetPanel""), ""SetPanel must remain the same MonoBehaviour across its partial source files.""); MethodInfo[] methods = typeof(SetPanel).GetMethods( BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < DisplayMethods.Length; i++)",24
 Assets/Editor/SetPanelMoreOptionsPartialMigration.cs,SetPanelMoreOptionsPartialMigration,,7
@@ -472,7 +474,7 @@ Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,10
 Assets/Scripts/00_Core/Sun.cs,Sun,MonoBehaviour,8
 Assets/Scripts/00_Core/SunPlantBase.cs,SunPlantBase,MonoBehaviour,3
 Assets/Scripts/00_Core/TransformUtility.cs,TransformUtility,MonoBehaviour,3
-Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,4
+Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,5
 Assets/Scripts/00_Core/UIManager.PresentationResolution.cs,UIManager,,4
 Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,WeatherPresentationRegistry,,4
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
@@ -648,6 +650,7 @@ Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPr
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",4
 Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,SeedCChangePageViewAdapter,"MonoBehaviour, ISeedCChangePageView",5
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,7
+Assets/Scripts/05_UI/SetPanel.BattleFlow.cs,SetPanel,,3
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,8
 Assets/Scripts/05_UI/SetPanel.DisplaySettings.cs,SetPanel,,5
 Assets/Scripts/05_UI/SetPanel.MoreOptions.cs,SetPanel,,5

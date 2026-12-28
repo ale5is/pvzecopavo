@@ -101,6 +101,8 @@ namespace Pavo.EditorAudit
             foreach (string path in callers)
             {
                 string source = File.ReadAllText(path);
+                if (path.EndsWith("/SetPanel.cs", StringComparison.Ordinal))
+                    source += File.ReadAllText("Assets/Scripts/05_UI/SetPanel.BattleFlow.cs");
                 if (!source.Contains("ConfirmPanelPresentation") || source.Contains("UIManager.Instance.ConfirmPanel."))
                     throw new InvalidOperationException("ConfirmPanel caller has not migrated to IConfirmPanelPresentation: " + path);
             }

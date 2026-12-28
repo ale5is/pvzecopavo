@@ -2948,3 +2948,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1291/1291 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: 997 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
 - Unity 2022.3.62f3 batch `ProjectAuditRunner.RunBatch`: **exit 0**, `[UIManagerPartialMigration] PASS`, `[UIManagerFocusOverlayMigration] PASS`, `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-27-uimanager-partial-batch-final.log`.
 - `GameplayUI.unity` y prefabs sin modificaciones; no se abrio Unity GUI ni Play Mode. Lote UIManager publicado en GitHub: commit `e6372cee` (`refactor: split UIManager presentation resolution`), push confirmado de `1b440551` a `e6372cee` en `refactor/architecture-audit`.
+
+
+## Continuacion de refactorizacion: SetPanel battle-flow partial - 28-12-2026
+
+- Se movieron `SetGameSpeed`, `ShowPanel`, `LvReset`, `RestartScene`, `BackMainScene`, `DoClientQuit`, `CloseSetPanel` y `XSpeedButton` a `SetPanel.BattleFlow.cs`, conservando el mismo `SetPanel : MonoBehaviour` parcial y las firmas publicas/privadas existentes.
+- Comparacion contra `HEAD` previo: los **8 cuerpos de metodo son identicos**; SHA-256 de cada cuerpo verificado. No se tocaron escenas, prefabs, UnityEvents ni campos serializados.
+- Se preservaron las rutas de confirmacion, guardas de cliente/online, salida de cliente, pause/resume, `Time.timeScale` y transiciones de audio. Se actualizo `ConfirmPanelPresentationRegistryMigration` y `SetPanelPresentationMigration` para inspeccionar el tipo compuesto.
+- Se agrego `SetPanelBattleFlowPartialMigration` al `ProjectAuditRunner`, con verificacion de declaraciones unicas y metodos compilados, y pruebas estaticas para el contrato y el inventario.
+- Suite Python completa: **1295/1295 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **999 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. `Assets/SCRIPT_MAP.csv` actualizado.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: completado; `[SetPanelBattleFlowPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-setpanel-battleflow-batch.log`.
+- `git diff --check` de los archivos propios del bloque sin errores. Se conservaron sin stagear los cambios locales ajenos (metadatos de audio, partidas/configuracion, evidencias y validaciones previas). Unity GUI/Play Mode permanecieron cerrados.

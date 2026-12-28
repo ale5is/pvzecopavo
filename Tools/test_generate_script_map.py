@@ -59,9 +59,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("chatInput:ChatInput:SerializeField:39", candidates)
         self.assertNotIn("OpenChatButton:GameObject:SerializeField:40", candidates)
         self.assertNotIn("OutChatBox:GameObject:SerializeField:41", candidates)
-        self.assertIn("SetPanel:SetPanel:public-field-candidate:25", candidates)
-        self.assertIn("BattlePlayerRosterPresentation:IBattlePlayerRosterPresentation:public-field-candidate:19", candidates)
-        self.assertIn("MultiplayerCodePresentation:IMultiplayerCodePresentation:public-field-candidate:21", candidates)
+        self.assertIn("SetPanel:SetPanel:public-field-candidate:26", candidates)
+        self.assertIn("BattlePlayerRosterPresentation:IBattlePlayerRosterPresentation:public-field-candidate:20", candidates)
+        self.assertIn("MultiplayerCodePresentation:IMultiplayerCodePresentation:public-field-candidate:22", candidates)
         self.assertNotIn("SetPanel:SetPanel:SerializeField:38", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):
@@ -97,6 +97,15 @@ class ScriptMapTests(unittest.TestCase):
         adapter = self.by_path["Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs"]
         adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
         self.assertEqual(22, len(adapter_fields))
+
+    def test_setpanel_battle_flow_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/05_UI/SetPanel.BattleFlow.cs"]
+        self.assertEqual("UI/presentation", row["area"])
+        self.assertEqual("UI/SetPanel.BattleFlow partial", row["destination_candidate"])
+        self.assertIn("SetPanel", row["types_and_bases"])
+        self.assertIn("battle-flow", row["risk_tags"])
+        for method in ("ShowPanel", "RestartScene", "BackMainScene", "DoClientQuit"):
+            self.assertIn(method, row["method_signatures_and_lines"])
 
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
