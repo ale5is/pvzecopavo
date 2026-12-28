@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guards ordered MapManager world-scene cleanup extraction."""
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,7 +11,7 @@ ASSETS = ROOT / "Assets"
 class MapSceneCleanupServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_map_manager_source(ROOT)
         cls.service = (ASSETS / "Scripts/01_Gameplay/World/MapSceneCleanupService.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/MapSceneCleanupServiceMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

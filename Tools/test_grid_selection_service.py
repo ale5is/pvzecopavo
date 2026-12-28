@@ -1,6 +1,7 @@
 ﻿#!/usr/bin/env python3
 """Guards random and directional grid selection extraction."""
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import unittest
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
@@ -9,7 +10,7 @@ class GridSelectionServiceTests(unittest.TestCase):
     def setUpClass(cls):
         p=ASSETS / "Scripts/01_Gameplay/World/GridSelectionService.cs"
         cls.service=p.read_text(encoding="utf-8") if p.exists() else ""
-        cls.manager=(ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.manager=read_map_manager_source(ROOT)
         p=ASSETS / "Editor/GridSelectionServiceMigration.cs"
         cls.migration=p.read_text(encoding="utf-8") if p.exists() else ""
         cls.runner=(ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

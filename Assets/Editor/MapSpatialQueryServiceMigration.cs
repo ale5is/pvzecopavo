@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using UnityEngine;
 
 public static class MapSpatialQueryServiceMigration
@@ -8,7 +9,29 @@ public static class MapSpatialQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
+        string spatialPath = Path.Combine(Path.GetDirectoryName(managerPath), "MapManager.SpatialQueries.cs");
+        string spatialSource = File.ReadAllText(spatialPath);
+        Require(managerSource.Contains("public partial class MapManager : MonoBehaviour") &&
+            spatialSource.Contains("public partial class MapManager : MonoBehaviour"),
+            "MapManager spatial query methods must remain on the original partial MonoBehaviour.");
+        HashSet<string> spatialMethodNames = new HashSet<string>
+        {
+            "GetCurrMap", "IsPositionInsideMap", "GetMapIndex", "GetNearestMap", "GetGridPointByMouse",
+            "GetGridByWorldPos", "GetLineY", "GetColumnGrids", "GetThisGrid", "GetUpperGrid", "GetFarestGrid",
+            "GetRandomGrid", "GetRandomNoWaterGrid", "GetMinDisPlant", "GetLastPlantGrid", "GetNextGrid",
+            "GetAroundGrid", "GetLineAllGrid", "GetAllPlant", "GetAroundPlant", "GetLinePlant",
+            "GetHaveIceFirstGrid", "GetWaterGrid", "GetNoWaterGrid", "GetHavePlantGrid", "GetMapYHighest", "GetMapPos"
+        };
+        int compiledSpatialMethodCount = 0;
+        foreach (MethodInfo method in typeof(MapManager).GetMethods(
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+        {
+            if (spatialMethodNames.Contains(method.Name))
+                compiledSpatialMethodCount++;
+        }
+        Require(compiledSpatialMethodCount == 33,
+            "MapManager must preserve all 33 spatial/grid/plant query facade overloads on the compiled component.");
         Require(managerSource.Contains("MapSpatialQueryService.FindMapAtPosition(mapList, pos);"), "MapManager map lookup facade no longer delegates to MapSpatialQueryService.");
         Require(managerSource.Contains("MapSpatialQueryService.IsPositionInsideMap(map, pos);"), "MapManager containment facade no longer delegates to MapSpatialQueryService.");
         Require(managerSource.Contains("MapSpatialQueryService.GetMapIndex(mapList, map);"), "MapManager index facade no longer delegates to MapSpatialQueryService.");
@@ -60,7 +83,7 @@ public static class MapSpatialQueryServiceMigration
             UnityEngine.Object.DestroyImmediate(outsideObject);
         }
 
-        Debug.Log("[MapSpatialQueryServiceMigration] PASS: map containment, strict bounds, index and nearest-map selection.");
+        Debug.Log("[MapSpatialQueryServiceMigration] PASS: 33 compiled MapManager query facades, map containment, strict bounds, index and nearest-map selection.");
     }
 
     private static void Require(bool condition, string message)

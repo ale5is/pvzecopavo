@@ -214,6 +214,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("GetMusic", "SetVolume", "SetBgmSpeed", "PlayBgAudio", "ResumeBgAudio", "FadeBgAndPlayNew", "StopBgAudio"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_map_manager_spatial_queries_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/MapManager.SpatialQueries.cs"]
+        self.assertEqual("Gameplay world / MapManager spatial-query facade partial", row["area"])
+        self.assertEqual("GameplayWorld / original MapManager spatial-query compatibility partial", row["destination_candidate"])
+        self.assertIn("MapManager", row["types_and_bases"])
+        self.assertIn("map-spatial-query", row["risk_tags"])
+        for method in ("GetCurrMap", "GetGridByWorldPos", "GetFarestGrid", "GetMinDisPlant", "GetWaterGrid", "GetAllPlant", "GetMapYHighest", "GetMapPos"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare (without applying) strict server-side map/grid resolution for plant/zombie placement."""
 from __future__ import annotations
+from map_manager_source import read_map_manager_source
 
 import argparse
 import difflib
@@ -241,7 +242,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         server = SERVER.read_text(encoding="utf-8")
-        map_manager = MAP_MANAGER.read_text(encoding="utf-8")
+        map_manager = read_map_manager_source(ROOT)
         map_base = MAP_BASE.read_text(encoding="utf-8")
         validate_map_contract(map_manager, map_base)
         updated = transform(server)

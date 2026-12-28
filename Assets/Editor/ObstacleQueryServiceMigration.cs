@@ -8,7 +8,7 @@ public static class ObstacleQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("ObstacleQueryService.GetAllOnMap(obstacles, map);"), "MapManager map-obstacle facade no longer delegates to ObstacleQueryService.");
         Require(managerSource.Contains("ObstacleQueryService.GetWithinDistance(obstacles, pos, dis);"), "MapManager radius-obstacle facade no longer delegates to ObstacleQueryService.");
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guards grid-list query extraction from MapManager."""
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ class GridSpatialQueryServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = (ASSETS / "Scripts/01_Gameplay/World/GridSpatialQueryService.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_map_manager_source(ROOT)
         cls.migration = (ASSETS / "Editor/GridSpatialQueryServiceMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 

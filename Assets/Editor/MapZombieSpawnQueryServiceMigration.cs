@@ -9,7 +9,7 @@ public static class MapZombieSpawnQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         string servicePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapZombieSpawnQueryService.cs"));
         string serviceSource = File.ReadAllText(servicePath);
         Require(serviceSource.Contains("List<Grid> candidates = GetWaterSpawnCandidates(map);"),

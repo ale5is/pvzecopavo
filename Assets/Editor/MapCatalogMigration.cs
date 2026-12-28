@@ -10,7 +10,7 @@ public static class MapCatalogMigration
         string catalogPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapCatalog.cs"));
         string catalogSource = File.ReadAllText(catalogPath);
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
 
         Require(managerSource.Contains("return MapCatalog.GetSeriesName(type);"), "MapManager series-name facade no longer delegates to MapCatalog.");
         Require(managerSource.Contains("return MapCatalog.GetTypeName(type);"), "MapManager type-name facade no longer delegates to MapCatalog.");

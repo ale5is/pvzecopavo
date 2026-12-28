@@ -8,7 +8,7 @@ public static class ObstacleRegistryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("obstacles = ObstacleRegistryService.Register(obstacles, obstacle);"),
             "MapManager AddObstacle no longer delegates to ObstacleRegistryService.");
         Require(managerSource.Contains("ObstacleRegistryService.Unregister(obstacles, obstacle);"),

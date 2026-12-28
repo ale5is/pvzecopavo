@@ -15,7 +15,7 @@ public static class VaseBreakerPlacementServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("VaseBreakerPlacementService.BuildPlan(sourceVases)"),
             "MapManager Vase Breaker setup no longer delegates placement planning.");
         Require(managerSource.Contains("GetThisGrid(map, placement.PlaceX, placement.RowIndex)"),

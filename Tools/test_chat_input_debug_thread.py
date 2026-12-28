@@ -1,11 +1,12 @@
 import unittest
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 from chat_input_source import read_chat_input_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAT_INPUT = read_chat_input_source(ROOT)
-MAP_MANAGER = (ROOT / "Assets/Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+MAP_MANAGER = read_map_manager_source(ROOT)
 WORKFLOW = (ROOT / ".github/workflows/pvz-static-audit.yml").read_text(encoding="utf-8")
 
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guards map-owned grave-stone and crater prefab factory extraction."""
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,7 +11,7 @@ ASSETS = ROOT / "Assets"
 class MapEnvironmentObjectFactoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_map_manager_source(ROOT)
         cls.factory = (ASSETS / "Scripts/01_Gameplay/World/MapEnvironmentObjectFactory.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/MapEnvironmentObjectFactoryMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

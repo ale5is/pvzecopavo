@@ -603,6 +603,8 @@ def _responsibility_area(_path):
         return ("Core/global services / AudioManager effects partial", "Keep pooled effect-audio playback, per-clip concurrency limits, effect teardown and map-reset callbacks on the original AudioManager MonoBehaviour partial; preserve pool ownership and camera/map visibility checks.")
     if _p == "00_Core/AudioManager.Music.cs":
         return ("Core/global services / AudioManager music partial", "Keep the public BGM facade, AudioClipCatalog lookup and volume routing on the original AudioManager MonoBehaviour partial; preserve AudioService delegation, pause/resume and persisted volume normalization.")
+    if _p == "01_Gameplay/World/MapManager.SpatialQueries.cs":
+        return ("Gameplay world / MapManager spatial-query facade partial", "Keep the existing MapManager public query facade signatures on the original MonoBehaviour partial; preserve map order, strict map bounds, overload selection, null sentinels and delegation to the specialized map/grid/plant/selection services.")
     if _p == "00_Core/AudioSettingsAdapter.cs":
         return ("Core audio settings adapter", "Normalize persisted sound/BGM values and apply them to the currently active BGM, wind and weather sources while leaving serialized volume ownership on AudioManager.")
     if _p == "01_Gameplay/World/SkyManager.Weather.cs":
@@ -783,6 +785,8 @@ for _r in script_rows:
         _tags.extend(["effect-audio", "pool-lifecycle", "map-reset", "partial-class"])
     if _path == "Assets/Scripts/00_Core/AudioManager.Music.cs":
         _tags.extend(["bgm-facade", "audio-service-delegation", "volume-routing", "partial-class"])
+    if _path == "Assets/Scripts/01_Gameplay/World/MapManager.SpatialQueries.cs":
+        _tags.extend(["map-spatial-query", "grid-spatial-query", "plant-spatial-query", "partial-class", "compatibility-facade"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

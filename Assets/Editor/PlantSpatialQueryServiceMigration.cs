@@ -7,7 +7,7 @@ public static class PlantSpatialQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("PlantSpatialQueryService.GetMinDistancePlant(currMap, worldPos, line, getHypno);"), "MapManager nearest plant facade no longer delegates.");
         Require(managerSource.Contains("PlantSpatialQueryService.GetMinDistancePlant(currMap, worldPos, line, getLeft, getHypno);"), "MapManager directional nearest plant facade no longer delegates.");
         Require(managerSource.Contains("PlantSpatialQueryService.GetLastPlantGrid(currMap, worldPos, line, getLeft, getHyp);"), "MapManager farthest plant grid facade no longer delegates.");

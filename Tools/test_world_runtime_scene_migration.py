@@ -2,6 +2,7 @@ import csv
 import re
 import unittest
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ class WorldRuntimeSceneMigrationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.world_runtime = (ASSETS / "Scenes/WorldRuntime.unity").read_text(encoding="utf-8")
         cls.level0 = (ASSETS / "Scenes/level0.unity").read_text(encoding="utf-8")
-        cls.map_manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.map_manager = read_map_manager_source(ROOT)
         cls.sky = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
         cls.bootstrap = (ASSETS / "Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/WorldRuntimeSceneMigration.cs").read_text(encoding="utf-8")

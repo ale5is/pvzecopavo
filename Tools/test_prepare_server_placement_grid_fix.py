@@ -3,6 +3,7 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 
 MODULE_PATH = Path(__file__).with_name("prepare_server_placement_grid_fix.py")
 SPEC = importlib.util.spec_from_file_location("server_placement_grid_fix", MODULE_PATH)
@@ -15,7 +16,7 @@ class ServerPlacementGridFixTests(unittest.TestCase):
     def setUpClass(cls):
         root = MODULE_PATH.resolve().parents[1]
         cls.server = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
-        cls.map_manager = (root / "Assets/Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.map_manager = read_map_manager_source(root)
         cls.map_base = (root / "Assets/Scripts/01_Gameplay/World/MapBase.cs").read_text(encoding="utf-8")
 
     def test_real_map_contract_and_both_server_handlers_transform(self):

@@ -134,8 +134,10 @@ Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldSta
 Assets/Editor/MapGridSelectorPresenterMigration.cs,MapGridSelectorPresenterMigration,,6
 Assets/Editor/MapLightPresenterMigration.cs,MapLightPresenterMigration,,6
 Assets/Editor/MapLightPresenterMigration.cs,TestGlobalLightContext,IGlobalLightContext,62
+Assets/Editor/MapManagerSource.cs,MapManagerSource,,3
 Assets/Editor/MapSceneCleanupServiceMigration.cs,MapSceneCleanupServiceMigration,,7
-Assets/Editor/MapSpatialQueryServiceMigration.cs,MapSpatialQueryServiceMigration,,6
+Assets/Editor/MapSpatialQueryServiceMigration.cs,MapSpatialQueryServiceMigration,,7
+Assets/Editor/MapSpatialQueryServiceMigration.cs,MapManager,"MonoBehaviour"") && spatialSource.Contains(""public partial class MapManager : MonoBehaviour""), ""MapManager spatial query methods must remain on the original partial MonoBehaviour.""); HashSet<string> spatialMethodNames = new HashSet<string>",15
 Assets/Editor/MapSpawnLinePolicyMigration.cs,MapSpawnLinePolicyMigration,,6
 Assets/Editor/MapTemperaturePolicyMigration.cs,MapTemperaturePolicyMigration,,5
 Assets/Editor/MapZombiePreviewPositionPolicyMigration.cs,MapZombiePreviewPositionPolicyMigration,,6
@@ -879,6 +881,7 @@ Assets/Scripts/01_Gameplay/World/MapGridSelectorPresenter.cs,MapGridSelectorPres
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,MapInfoIcon,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/MapLightPresenter.cs,MapLightPresenter,,5
 Assets/Scripts/01_Gameplay/World/MapManager.cs,MapManager,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/MapManager.SpatialQueries.cs,MapManager,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/MapSceneCleanupService.cs,MapSceneCleanupService,,5
 Assets/Scripts/01_Gameplay/World/MapSpatialQueryService.cs,MapSpatialQueryService,,5
 Assets/Scripts/01_Gameplay/World/MapSpawnLinePolicy.cs,MapSpawnLinePolicy,,4

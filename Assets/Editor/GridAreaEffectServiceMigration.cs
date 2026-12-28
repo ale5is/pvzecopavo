@@ -8,7 +8,7 @@ public static class GridAreaEffectServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("GridAreaEffectService.ApplyLight(currMap, Gridpos, x, y, isLight, noCorner, lvl);"),
             "MapManager light-area facade no longer delegates to GridAreaEffectService.");
         Require(managerSource.Contains("GridAreaEffectService.ApplyHeat(currMap, Gridpos, x, y, isAdd);"),

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guards map labels and GameConf prefab mapping extraction."""
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import re
 import unittest
 
@@ -12,7 +13,7 @@ class MapCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = (ASSETS / "Scripts/01_Gameplay/World/MapCatalog.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_map_manager_source(ROOT)
         cls.migration = (ASSETS / "Editor/MapCatalogMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 

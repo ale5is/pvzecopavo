@@ -2,6 +2,7 @@
 """Protect runtime map ownership after splitting WorldRuntime additively."""
 
 from pathlib import Path
+from map_manager_source import read_map_manager_source
 import re
 import unittest
 
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class MapManagerSceneOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.map_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.map_manager = read_map_manager_source(ROOT)
         cls.map_cleanup = (ROOT / "Assets/Scripts/01_Gameplay/World/MapSceneCleanupService.cs").read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")

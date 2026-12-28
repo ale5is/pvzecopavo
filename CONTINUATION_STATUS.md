@@ -3062,3 +3062,27 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1331/1331 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1017 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-music-partial-batch-final.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni datos de usuario. `AudioManager.cs` queda como nucleo de componente/ciclo de vida y sus responsabilidades de musica, clima/viento y efectos estan separadas en tres partials del mismo MonoBehaviour. Unity GUI sigue cerrado.
+
+
+## Continuacion de refactorizacion: MapManager spatial-query partial - 28-12-2026
+
+- Se movieron **33 metodos/overloads** de consulta de mapas, grillas, plantas, seleccion y entorno desde `MapManager.cs` a `MapManager.SpatialQueries.cs`. Comparacion contra `HEAD` previo: los 33 cuerpos son byte-por-byte identicos, con SHA-256 individual verificado.
+- `MapManager` conserva su identidad como unico `MonoBehaviour`, los campos serializados, `Awake`, ciclo de vida, ownership de escena, creacion/limpieza de mapas y orquestacion de spawn. No se creo otro componente ni se cambiaron referencias serialized.
+- Se agrego `MapManagerSource` en Editor y `Tools/map_manager_source.py` para que los validadores y tests inspeccionen el tipo parcial compuesto. Se actualizaron los 15 validadores Editor que leen el origen MapManager y los tests/herramientas de consultas, colocacion y escena.
+- `MapSpatialQueryServiceMigration` verifica por reflection que los **33 metodos/overloads** siguen compilados en el mismo `MapManager`, ademas de mantener fixtures de limites estrictos, orden, indices y sentinelas null.
+- Suite Python completa: **1332/1332 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1019 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[MapSpatialQueryServiceMigration] PASS` (33 metodos compilados) y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-mapmanager-spatial-partial-batch-final.log`.
+- EditMode aislado despues de la extraccion: **55/55 PASS**, 0 fallos, 0 omitidas, 0 inconclusas. XML: `AuditReports/UnityEditor/2026-12-28-mapmanager-sandbox-editmode-results.xml`; log: `AuditReports/UnityEditor/2026-12-28-mapmanager-sandbox-editmode-tests.log`. La copia desechable se elimino despues de cerrar Unity y verificar ambos artefactos; C: recupero **43.37 GB libres**.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. La suite PlayMode independiente sigue sin fixtures descubiertos; las seis pruebas de integracion con transiciones Play Mode se ejecutan desde EditMode. Unity GUI permanece cerrado.
+
+
+## Continuacion de refactorizacion: MapManager spatial-query partial - 28-12-2026
+
+- Se movieron las **33 sobrecargas/metodos** de consulta espacial, grids, plantas y entorno desde `MapManager.cs` a `MapManager.SpatialQueries.cs`. Se conserva el mismo `MapManager : MonoBehaviour` parcial, sus campos/colecciones, singleton, ciclo de vida y APIs publicas; no se crea un componente adicional.
+- Comparacion individual contra `HEAD` previo: **33/33 cuerpos de metodo byte-por-byte identicos**. El archivo principal conserva `CreateMap`, `ResetScence`, limpieza, portales, efectos de area, fabricacion de objetos y spawn; se compactaron unicamente los huecos en blanco dejados por la extraccion.
+- `MapManagerSource` permite que los validadores Editor que inspeccionaban el monolito lean el tipo compuesto. Se actualizaron 15 validadores de mapa/grid/obstaculos/plantas y el preparador de placement server. `MapSpatialQueryServiceMigration` ahora cuenta las **33 fachadas compiladas** y conserva las comprobaciones de limites estrictos, orden de mapas, indices, distancia y sentinelas null.
+- Pruebas Python completas: **1332/1332 PASS** con `-W error`; `compileall Tools`: PASS. Auditoria estatica y mapa regenerados: **1019 scripts**, 7159 archivos `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; permanece solo la colision de basename conocida `SwampStone.cs` en dos rutas.
+- Suite enfocada de mapa/grid/plantas/obstaculos/escena y script map: **79/79 PASS**.
+- Unity 2022.3.62f3 EditMode sobre una copia funcional desechable creada desde el estado actual: **55/55 PASS**, 0 fallos, 0 omitidas, 0 inconclusas. XML: `AuditReports/UnityEditor/2026-12-28-mapmanager-sandbox-editmode-results.xml`; log completo local: `AuditReports/UnityEditor/2026-12-28-mapmanager-sandbox-editmode-tests.log`. La copia se retiro despues de confirmar el cierre de Unity; el proyecto original y sus partidas permanecieron intactos.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**; `[MapSpatialQueryServiceMigration] PASS`, `[PvZ Audit] Completed` y `Exiting batchmode successfully now!`. Evidencia: `AuditReports/UnityEditor/2026-12-28-mapmanager-spatial-partial-batch-final.log`.
+- Pruebas de ownership de escena de MapManager: **5/5 PASS**. No se modificaron escenas, prefabs, UnityEvents, partidas ni configuraciones. Unity batch finalizado; Unity GUI/Play Mode siguen cerrados.

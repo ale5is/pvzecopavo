@@ -7,7 +7,7 @@ public static class GridSelectionServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("GridSelectionService.GetFarthestGrid(currMap, worldPos, getLeft, line);"), "MapManager farthest-grid facade no longer delegates.");
         Require(managerSource.Contains("GridSelectionService.GetRandomGrid(mapList);"), "MapManager random-grid facade no longer delegates.");
         Require(managerSource.Contains("GridSelectionService.GetRandomNoWaterGrid(mapList, outLine);"), "MapManager non-water random-grid facade no longer delegates.");

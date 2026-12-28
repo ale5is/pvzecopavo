@@ -8,7 +8,7 @@ public static class PlantFlashTargetServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("PlantFlashTargetService.GetTargets(mapList, plantType, startingFlash: true);"),
             "MapManager PlantFlash facade no longer delegates to PlantFlashTargetService.");
         Require(managerSource.Contains("PlantFlashTargetService.GetTargets(mapList, plantType, startingFlash: false);"),

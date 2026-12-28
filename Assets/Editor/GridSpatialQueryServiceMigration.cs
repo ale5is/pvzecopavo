@@ -8,7 +8,7 @@ public static class GridSpatialQueryServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/World/MapManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerSource = MapManagerSource.Read(managerPath);
         Require(managerSource.Contains("GridSpatialQueryService.FindNearestGrid(map, worldPos);"), "MapManager nearest-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.FindNearestGridOnLine(map, worldPos, line);"), "MapManager line-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.FindGridByCoordinates(map, x, y);"), "MapManager coordinate-grid facade no longer delegates to GridSpatialQueryService.");
