@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import unittest
+from audio_manager_source import read_audio_manager_source
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
@@ -12,7 +13,7 @@ class AudioClipCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = (ASSETS / "Scripts/00_Core/AudioClipCatalog.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_audio_manager_source(ROOT)
         cls.editor = (ASSETS / "Editor/AudioClipCatalogMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 

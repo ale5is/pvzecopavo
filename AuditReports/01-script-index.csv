@@ -3,7 +3,7 @@ Assets/Editor/AcvmentManagerPresentationMigration.cs,12477,3,4,0,15,0,0,0,0,0,0,
 Assets/Editor/AddUserPresentationMigration.cs,11674,1,7,2,10,0,0,0,0,0,0,0,0
 Assets/Editor/AndroidX86Gles2TextureFallbackBuild.cs,692,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/AudioClipCatalogMigration.cs,4368,1,2,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/AudioServiceMigration.cs,5843,3,2,0,9,1,0,0,0,0,0,0,0
+Assets/Editor/AudioServiceMigration.cs,7825,4,2,0,15,1,0,0,0,0,0,0,0
 Assets/Editor/BattleEntryPresentationMigration.cs,34090,1,10,0,29,2,0,0,0,0,1,2,1
 Assets/Editor/BattleEntryPresentationMigrationTests.cs,331,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,11403,1,9,0,9,1,0,0,0,0,1,2,0
@@ -231,7 +231,8 @@ Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,534,1,0,0,0,0,0,0,0,0,0,0,2
 Assets/Scripts/00_Core/Allcoin.cs,7181,1,12,1,0,7,0,0,1,1,0,2,0
 Assets/Scripts/00_Core/AudioClipCatalog.cs,1953,1,4,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/AudioConf.cs,5575,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/AudioManager.cs,18103,1,21,2,0,8,2,0,1,0,0,3,0
+Assets/Scripts/00_Core/AudioManager.cs,7834,1,14,2,0,0,2,0,1,0,0,3,0
+Assets/Scripts/00_Core/AudioManager.Weather.cs,10410,1,7,0,0,8,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/AudioService.cs,2799,1,7,0,0,4,0,0,0,2,0,0,0
 Assets/Scripts/00_Core/AudioSettingsAdapter.cs,922,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/Booty.cs,6538,1,12,1,0,1,0,0,1,2,3,2,0

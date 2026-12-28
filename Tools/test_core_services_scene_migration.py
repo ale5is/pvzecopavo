@@ -2,6 +2,7 @@ import csv
 import re
 import unittest
 from pathlib import Path
+from audio_manager_source import read_audio_manager_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ class CoreServicesSceneMigrationTests(unittest.TestCase):
         cls.level0 = (ASSETS / "Scenes/level0.unity").read_text(encoding="utf-8")
         cls.bootstrap = (ASSETS / "Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/CoreServicesSceneMigration.cs").read_text(encoding="utf-8")
-        cls.audio = (ASSETS / "Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
+        cls.audio = read_audio_manager_source(ROOT)
         cls.ui = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8") + (ASSETS / "Scripts/00_Core/UIManager.PresentationResolution.cs").read_text(encoding="utf-8")
         cls.sky = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
         cls.build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")

@@ -1,6 +1,7 @@
 """Guards AudioManager's BGM service extraction and facade compatibility."""
 from pathlib import Path
 import unittest
+from audio_manager_source import read_audio_manager_source
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "Assets/Scripts/00_Core"
@@ -10,14 +11,14 @@ EDITOR = ROOT / "Assets/Editor"
 class AudioServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = (CORE / "AudioManager.cs").read_text(encoding="utf-8")
+        cls.manager = read_audio_manager_source(ROOT)
         cls.service = (CORE / "AudioService.cs").read_text(encoding="utf-8")
         cls.settings = (CORE / "AudioSettingsAdapter.cs").read_text(encoding="utf-8")
         cls.migration = (EDITOR / "AudioServiceMigration.cs").read_text(encoding="utf-8")
         cls.runner = (EDITOR / "ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
     def test_audiomanager_keeps_its_mono_behaviour_and_public_facade(self):
-        self.assertIn("public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands", self.manager)
+        self.assertIn("public partial class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands", self.manager)
         for field in (
             "public AudioSource windAudio", "public AudioSource windAudio2",
             "public AudioSource weatherAudio", "public AudioSource weatherAudio2",
@@ -32,6 +33,16 @@ class AudioServiceTests(unittest.TestCase):
         ):
             self.assertIn(call, self.manager)
         self.assertIn("GameManager.Instance.AudioConf == null", self.manager)
+
+    def test_weather_methods_remain_on_the_original_audio_manager_component(self):
+        for method in (
+            "SetRainVolume(bool isStart, bool needFade, int rainScale)",
+            "SetHailVolume(bool isStart, bool needFade, int hailScale)",
+            "SetWindVolume(", "DisableWeatherAudio()", "CrossFadeRoutine(", "AudioFade(",
+        ):
+            self.assertIn(method, self.manager)
+        self.assertIn("AudioManager.Weather.cs", self.migration)
+        self.assertIn("typeof(AudioManager).GetMethod(\"SetWindVolume\"", self.migration)
 
     def test_bgm_service_preserves_playback_fade_and_pause_semantics(self):
         self.assertIn("public sealed class AudioService", self.service)

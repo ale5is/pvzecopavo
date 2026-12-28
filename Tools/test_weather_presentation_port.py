@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import unittest
 from skymanager_source import read_sky_manager_source
+from audio_manager_source import read_audio_manager_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +33,7 @@ class WeatherPresentationPortTests(unittest.TestCase):
         cls.camera_volume_adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.audio_contract = (ROOT / "Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs").read_text(encoding="utf-8")
-        cls.audio_manager = (ROOT / "Assets/Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
+        cls.audio_manager = read_audio_manager_source(ROOT)
         cls.audio_catalog = (ROOT / "Assets/Scripts/00_Core/AudioClipCatalog.cs").read_text(encoding="utf-8")
         cls.sky = read_sky_manager_source(ROOT)
         cls.migration = (ROOT / "Assets/Editor/WeatherPresentationPortMigration.cs").read_text(encoding="utf-8")

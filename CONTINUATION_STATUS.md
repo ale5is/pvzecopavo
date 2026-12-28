@@ -3032,3 +3032,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - La copia desechable se elimino solo despues de confirmar que Unity habia terminado y que ambos XML existian. El proyecto original, sus partidas y sus cambios locales quedaron intactos. Espacio libre C: recuperado a **40.11 GB**.
 - La auditoria estructural vigente sigue mostrando **2 referencias SWF sin asignacion** ya conocidas: `Zombie_digger.prefab` (`Digger_rising_dirt._clip`) y `PrototypeStaging.unity` (`Zombie_boss.fla._Stage_._clip`). No se asignaron clips parecidos ni se alteraron escenas/prefabs.
 - Esta validacion no cierra la refactorizacion completa: quedan pruebas independientes de red host/cliente, persistencia real, render/plataformas y la continuacion de extracciones de arquitectura. Unity GUI sigue cerrado hasta completar la refactorizacion.
+
+
+## Continuacion de refactorizacion: AudioManager weather partial - 28-12-2026
+
+- Se movieron `SetRainVolume`, `SetHailVolume`, `SetWeatherVolume`, `SetWindVolume`, `CrossFadeRoutine`, `AudioFade` y `DisableWeatherAudio` desde `AudioManager.cs` a `AudioManager.Weather.cs`, conservando el mismo `AudioManager : MonoBehaviour, ISkyWeatherAudioCommands` parcial.
+- Comparacion contra `HEAD` previo: los **7 cuerpos de metodo son byte-por-byte identicos**; SHA-256 verificado individualmente. No se movieron campos, `Awake`, `OnDestroy`, singleton ni fuentes serializadas; no se agrego otro componente ni referencia de escena/prefab.
+- `AudioServiceMigration` ahora inspecciona el tipo compuesto y comprueba las firmas publicas y las dos coroutines compiladas. Las pruebas de fuente usan `Tools/audio_manager_source.py`; el inventario y la propiedad de migracion incluyen el nuevo partial.
+- Suite Python completa: **1327/1327 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1015 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map. El unico basename duplicado sigue siendo `SwampStone.cs` en dos rutas distintas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-weather-partial-batch-final.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni datos de usuario. El bloque conserva exactamente el componente y los metodos; no se abrio Unity GUI.

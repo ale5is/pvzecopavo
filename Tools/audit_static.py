@@ -597,6 +597,8 @@ def _responsibility_area(_path):
         return ("UI/PlantCard network and drop lifecycle partial", "Keep drop-card synchronization, network preview messages and destruction callbacks on the original PlantCard component; preserve SynItem codes, authority checks and LAN/Relay callsites.")
     if _p == "00_Core/AudioService.cs":
         return ("Core audio playback service", "Own BGM source playback, fade coroutine and pause/resume transitions behind AudioManager's existing public facade; do not change serialized AudioManager fields or audio clip lookup.")
+    if _p == "00_Core/AudioManager.Weather.cs":
+        return ("Core/global services / AudioManager weather partial", "Keep weather/wind playback and both cross-fade coroutines on the original AudioManager MonoBehaviour partial; preserve ISkyWeatherAudioCommands signatures, AudioSource alternation, optional single-source fallback and coroutine cancellation.")
     if _p == "00_Core/AudioSettingsAdapter.cs":
         return ("Core audio settings adapter", "Normalize persisted sound/BGM values and apply them to the currently active BGM, wind and weather sources while leaving serialized volume ownership on AudioManager.")
     if _p == "01_Gameplay/World/SkyManager.Weather.cs":
@@ -771,6 +773,8 @@ for _r in script_rows:
         _tags.extend(["create-panel", "ui-callbacks", "custom-map-editor", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/UIManager.PresentationResolution.cs":
         _tags.extend(["ui-manager", "presentation-provider-resolution", "interface-discovery", "partial-class", "awake-order"])
+    if _path == "Assets/Scripts/00_Core/AudioManager.Weather.cs":
+        _tags.extend(["weather-audio", "coroutine-lifecycle", "serialized-audio-sources", "partial-class"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":

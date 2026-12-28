@@ -12,11 +12,13 @@ public static class AudioServiceMigration
     {
         string corePath = Path.Combine(Application.dataPath, "Scripts/00_Core");
         string managerSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.cs"));
+        string weatherSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Weather.cs"));
+        managerSource += "\n" + weatherSource;
         string serviceSource = File.ReadAllText(Path.Combine(corePath, "AudioService.cs"));
         string settingsSource = File.ReadAllText(Path.Combine(corePath, "AudioSettingsAdapter.cs"));
         string catalogSource = File.ReadAllText(Path.Combine(corePath, "AudioClipCatalog.cs"));
 
-        Require(managerSource.Contains("public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
+        Require(managerSource.Contains("public partial class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
             managerSource.Contains("public AudioSource windAudio") &&
             managerSource.Contains("public AudioSource windAudio2") &&
             managerSource.Contains("public AudioSource weatherAudio") &&
@@ -25,6 +27,29 @@ public static class AudioServiceMigration
             managerSource.Contains("public float SoundVolume = 1f") &&
             managerSource.Contains("public AudioSource currWeatherAudio"),
             "AudioManager serialized/public fields and weather command interface must remain compatible.");
+
+        Require(weatherSource.Contains("public partial class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
+            weatherSource.Contains("public void SetRainVolume(") &&
+            weatherSource.Contains("public void SetHailVolume(") &&
+            weatherSource.Contains("public void SetWindVolume(") &&
+            weatherSource.Contains("private void SetWeatherVolume(") &&
+            weatherSource.Contains("private IEnumerator CrossFadeRoutine(") &&
+            weatherSource.Contains("private IEnumerator AudioFade(") &&
+            weatherSource.Contains("public void DisableWeatherAudio()"),
+            "Weather commands and coroutine implementation must remain in the AudioManager weather partial.");
+
+        Require(typeof(AudioManager).GetMethod("SetRainVolume", Flags, null,
+                new[] { typeof(bool), typeof(bool), typeof(int) }, null) != null &&
+            typeof(AudioManager).GetMethod("SetHailVolume", Flags, null,
+                new[] { typeof(bool), typeof(bool), typeof(int) }, null) != null &&
+            typeof(AudioManager).GetMethod("SetWindVolume", Flags, null,
+                new[] { typeof(bool), typeof(bool), typeof(int) }, null) != null &&
+            typeof(AudioManager).GetMethod("DisableWeatherAudio", Flags, null, Type.EmptyTypes, null) != null &&
+            typeof(AudioManager).GetMethod("CrossFadeRoutine", Flags, null,
+                new[] { typeof(AudioSource), typeof(AudioSource), typeof(bool) }, null)?.ReturnType == typeof(IEnumerator) &&
+            typeof(AudioManager).GetMethod("AudioFade", Flags, null,
+                new[] { typeof(bool), typeof(AudioSource) }, null)?.ReturnType == typeof(IEnumerator),
+            "The compiled AudioManager partial type must preserve all weather command and coroutine signatures.");
 
         Require(managerSource.Contains("audioService = new AudioService(this, audioSource)") &&
             managerSource.Contains("audioService?.Dispose()") &&
@@ -80,7 +105,7 @@ public static class AudioServiceMigration
         Require(catalogSource.Contains("public static AudioClip GetMusic(AudioConf config, BgmType type)"),
             "AudioClipCatalog remains the single music lookup source.");
 
-        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
+        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade/weather partial, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
     }
 
     private static void Require(bool condition, string message)
