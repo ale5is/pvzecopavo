@@ -2,6 +2,7 @@ import csv
 import re
 import unittest
 from pathlib import Path
+from battle_player_list_source import read_battle_player_list_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ class PlayerShowPresentationMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.player_show = (ROOT / "Assets/Scripts/03_Multiplayer/PlayerShow.cs").read_text(encoding="utf-8")
-        cls.battle_player_list = (ROOT / "Assets/Scripts/03_Multiplayer/BattlePlayerList.cs").read_text(encoding="utf-8")
+        cls.battle_player_list = read_battle_player_list_source(ROOT)
         cls.contract = (ROOT / "Assets/Scripts/05_UI/IPlayerShowView.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/PlayerShowViewAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/PlayerShowPresentationMigration.cs").read_text(encoding="utf-8")

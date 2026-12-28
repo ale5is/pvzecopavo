@@ -2,6 +2,7 @@
 """Guard the additive Multiplayer scene extraction and its runtime contracts."""
 import csv
 from pathlib import Path
+from battle_player_list_source import read_battle_player_list_source
 import unittest
 
 
@@ -19,7 +20,7 @@ class MultiplayerSceneMigrationTests(unittest.TestCase):
         cls.migration = (ASSETS / "Editor/MultiplayerSceneMigration.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.registry = (ASSETS / "Scripts/00_Core/MultiplayerScenePresentationRegistry.cs").read_text(encoding="utf-8")
-        cls.battle_player_list = (ASSETS / "Scripts/03_Multiplayer/BattlePlayerList.cs").read_text(encoding="utf-8")
+        cls.battle_player_list = read_battle_player_list_source(ROOT)
         cls.player_show = (ASSETS / "Scripts/03_Multiplayer/PlayerShow.cs").read_text(encoding="utf-8")
         cls.seed_chooser = (ASSETS / "Scripts/05_UI/SeedChooser.cs").read_text(encoding="utf-8")
         cls.sky_manager = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")

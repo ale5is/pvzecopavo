@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from battle_player_list_source import read_battle_player_list_source
 from seedbank_source import read_seed_bank_source
 
 
@@ -28,7 +29,7 @@ class MintBattlePlayerListSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mint = read("Assets/Scripts/01_Gameplay/Plants/Mint.cs")
-        cls.battle = read("Assets/Scripts/03_Multiplayer/BattlePlayerList.cs")
+        cls.battle = read_battle_player_list_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCooldownContext.cs")
         cls.composite = read("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs")
         cls.manager = read("Assets/Scripts/00_Core/PlantManager.cs")

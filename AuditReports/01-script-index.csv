@@ -6,7 +6,7 @@ Assets/Editor/AudioClipCatalogMigration.cs,4368,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/AudioServiceMigration.cs,11068,6,2,0,26,1,0,0,0,0,0,0,0
 Assets/Editor/BattleEntryPresentationMigration.cs,34090,1,10,0,29,2,0,0,0,0,1,2,1
 Assets/Editor/BattleEntryPresentationMigrationTests.cs,331,1,1,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,11403,1,9,0,9,1,0,0,0,0,1,2,0
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,12460,2,9,0,9,1,0,0,0,0,1,2,0
 Assets/Editor/BigTitlePresentationMigration.cs,13619,1,12,2,13,1,0,0,0,0,0,1,0
 Assets/Editor/BuildCI.cs,5264,1,5,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/CameraPresentationSceneMigration.cs,34661,3,18,0,13,1,0,0,0,0,5,25,0
@@ -119,6 +119,7 @@ Assets/Editor/ObstacleRegistryServiceMigration.cs,2756,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkClientDuplicateDestroyTests.cs,358,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,5427,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,8192,1,12,0,8,0,0,0,0,0,0,0,0
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,3815,3,2,0,4,0,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkServerDuplicateDestroyTests.cs,356,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,5521,1,3,0,4,5,0,0,0,0,0,0,0
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,13319,2,10,0,6,0,0,0,0,0,1,2,1
@@ -153,7 +154,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,117678,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,117761,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
@@ -426,7 +427,8 @@ Assets/Scripts/02_StartScene/StorePurchaseService.cs,3270,1,2,0,0,0,0,0,0,0,1,0,
 Assets/Scripts/02_StartScene/StoreScence.cs,6231,1,13,2,0,9,0,0,0,3,0,0,0
 Assets/Scripts/02_StartScene/SwampStone.cs,1657,1,5,5,0,0,0,0,0,0,0,1,0
 Assets/Scripts/02_StartScene/YardStone.cs,1656,1,5,5,0,0,0,0,0,0,0,1,0
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,28336,1,51,3,0,0,0,0,6,2,4,0,0
+Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,17379,1,34,3,0,0,0,0,0,0,4,0,0
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,11094,1,17,0,0,0,0,0,6,2,0,0,0
 Assets/Scripts/03_Multiplayer/ChatCommandParser.cs,2076,3,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/ChatInput.cs,7633,1,19,3,0,1,0,0,0,0,0,1,0
 Assets/Scripts/03_Multiplayer/ChatInput.GameplayCommands.cs,17995,1,15,1,0,0,0,0,1,0,5,0,0
@@ -976,7 +978,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,18722,1,34,4,0,2,0,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1939,1,2,2,0,0,0,7,0,0,0,1,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,57893,1,60,3,0,13,0,30,8,0,63,3,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,86533,3,121,4,10,15,0,37,8,0,27,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,83347,3,117,3,10,15,0,37,8,0,27,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,3428,1,4,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,2056,1,2,2,0,0,0,0,0,0,0,1,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,8133,2,15,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/RelayNetworkSmokeRunner.cs,17703,1,10,1,0,1,0,11,0,0,7,6,0

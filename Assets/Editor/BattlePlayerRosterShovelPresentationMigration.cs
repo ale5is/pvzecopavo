@@ -21,7 +21,7 @@ namespace Pavo.EditorAudit
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[BattlePlayerRosterShovelPresentationMigration] PASS: UIManager no longer serializes BattlePlayerList; the Canvas adapter retains the original target and dispatches both Shovel animation paths.");
+            Debug.Log("[BattlePlayerRosterShovelPresentationMigration] PASS: BattlePlayerList preview/shovel/hammer methods remain on the original component partial; UIManager and Canvas adapter bindings remain compatible.");
         }
 
         public static void ValidateCurrentProject()
@@ -67,13 +67,29 @@ namespace Pavo.EditorAudit
             MethodInfo playShovel = typeof(BattlePlayerList).GetMethod(
                 "PlayShovelAnimation", instanceFlags, null,
                 new[] { typeof(Vector2), typeof(int), typeof(string) }, null);
+            string presentationSource = File.ReadAllText("Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs");
+            string[] presentationMethodNames =
+            {
+                "UpdateAllMapSprites", "UpdateMapSprite", "PreviewPlant", "PreviewZombie", "CanPreview",
+                "ShowGridSelector", "ClearPlantPreview", "ClearZombiePreview", "HideGridSelector", "PreviewShovel",
+                "PlayShovelAnimation", "GetNextAnimator", "PlayShovelSound", "PlayHammerAnimation", "ClearPreview"
+            };
+            int compiledPresentationMethodCount = 0;
+            foreach (MethodInfo method in typeof(BattlePlayerList).GetMethods(
+                instanceFlags | BindingFlags.DeclaredOnly))
+            {
+                if (Array.IndexOf(presentationMethodNames, method.Name) >= 0)
+                    compiledPresentationMethodCount++;
+            }
             MethodInfo adapterPlayShovel = typeof(BattlePlayerListPresentationAdapter).GetMethod(
                 "PlayShovelAnimation", instanceFlags, null,
                 new[] { typeof(Vector2), typeof(int), typeof(string) }, null);
             MethodInfo contractPlayShovel = typeof(IBattlePlayerRosterPresentation).GetMethod(
                 "PlayShovelAnimation", instanceFlags, null,
                 new[] { typeof(Vector2), typeof(int), typeof(string) }, null);
-            if (playShovel == null || adapterPlayShovel == null || contractPlayShovel == null ||
+            if (!presentationSource.Contains("public partial class BattlePlayerList : MonoBehaviour") ||
+                compiledPresentationMethodCount != 17 ||
+                playShovel == null || adapterPlayShovel == null || contractPlayShovel == null ||
                 !typeof(IBattlePlayerRosterPresentation).IsAssignableFrom(typeof(BattlePlayerListPresentationAdapter)) ||
                 typeof(UIManager).GetField("BattlePlayerList", instanceFlags) != null)
                 throw new InvalidOperationException("BattlePlayerList Shovel presentation contract or UIManager field removal is incomplete.");

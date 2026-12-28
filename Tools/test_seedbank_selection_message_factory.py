@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from battle_player_list_source import read_battle_player_list_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 
@@ -33,7 +34,7 @@ class SeedBankSelectionMessageFactoryTests(unittest.TestCase):
         cls.seed_bank = read_seed_bank_source(ROOT) + read("Assets/Scripts/05_UI/SeedBank.Selection.cs")
         cls.plant_card = read_plant_card_source(ROOT)
         cls.card_info = read("Assets/Scripts/05_UI/UIPlantCardNC.cs")
-        cls.battle_players = read("Assets/Scripts/03_Multiplayer/BattlePlayerList.cs")
+        cls.battle_players = read_battle_player_list_source(ROOT)
         cls.editor = read("Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
         cls.client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")

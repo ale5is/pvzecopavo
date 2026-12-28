@@ -112,31 +112,39 @@ Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""[BattleEntr
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Could not resolve UIManager's inactive Battle provider in the Editor scene fixture.""",377,
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Expected one exact scene YAML block while moving BattleEntryPresentationAdapter.""",421,
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,447,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,dynamic-dispatch,Invoke(,119,"ion(""UIManager battle-player-roster provider resolver is missing.""); resolver.Invoke(manager, null); if (adapter == null || LocalFileId(adapter) != 196579828 || playerList == n"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,dynamic-dispatch,Invoke(,135,"ion(""UIManager battle-player-roster provider resolver is missing.""); resolver.Invoke(manager, null); if (adapter == null || LocalFileId(adapter) != 196579828 || playerList == n"
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,67,"ic | BindingFlags.NonPublic; MethodInfo playShovel = typeof(BattlePlayerList).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,70,"); MethodInfo adapterPlayShovel = typeof(BattlePlayerListPresentationAdapter).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,73,"ull); MethodInfo contractPlayShovel = typeof(IBattlePlayerRosterPresentation).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetField(,78,"bleFrom(typeof(BattlePlayerListPresentationAdapter)) || typeof(UIManager).GetField(""BattlePlayerList"", instanceFlags) != null) throw new InvalidOperationException(""BattlePlayerList Shovel"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,85,"s""); MethodInfo adapterOnEnable = typeof(BattlePlayerListPresentationAdapter).GetMethod(""OnEnable"", instanceFlags); MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMet"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,86,"s); MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMethod(""OnDisable"", instanceFlags); if (!contractSource.Contains(""void PlayShovelAnimation(Vector2 gridPos, int sou"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetProperty(,93,".enabled && behaviour.gameObject.activeInHierarchy"") || typeof(UIManager).GetProperty(""BattlePlayerRosterPresentation"", instanceFlags)?.PropertyType != typeof(IBattlePlayerRosterPresentation) ||"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,116,"lags.Public | BindingFlags.NonPublic; MethodInfo resolver = typeof(UIManager).GetMethod(""ResolveBattlePlayerRosterPresentation"", flags); if (resolver == null) throw new InvalidOper"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetField(,134,"s the removed BattlePlayerList serialized property.""); if (typeof(UIManager).GetField(""BattlePlayerList"", flags) != null) throw new InvalidOperationException(""UIManager.BattlePlayerList fiel"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,84," } MethodInfo adapterPlayShovel = typeof(BattlePlayerListPresentationAdapter).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,87,"ull); MethodInfo contractPlayShovel = typeof(IBattlePlayerRosterPresentation).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetField(,94,"bleFrom(typeof(BattlePlayerListPresentationAdapter)) || typeof(UIManager).GetField(""BattlePlayerList"", instanceFlags) != null) throw new InvalidOperationException(""BattlePlayerList Shovel"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,101,"s""); MethodInfo adapterOnEnable = typeof(BattlePlayerListPresentationAdapter).GetMethod(""OnEnable"", instanceFlags); MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMet"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,102,"s); MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMethod(""OnDisable"", instanceFlags); if (!contractSource.Contains(""void PlayShovelAnimation(Vector2 gridPos, int sou"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetProperty(,109,".enabled && behaviour.gameObject.activeInHierarchy"") || typeof(UIManager).GetProperty(""BattlePlayerRosterPresentation"", instanceFlags)?.PropertyType != typeof(IBattlePlayerRosterPresentation) ||"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,132,"lags.Public | BindingFlags.NonPublic; MethodInfo resolver = typeof(UIManager).GetMethod(""ResolveBattlePlayerRosterPresentation"", flags); if (resolver == null) throw new InvalidOper"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetField(,150,"s the removed BattlePlayerList serialized property.""); if (typeof(UIManager).GetField(""BattlePlayerList"", flags) != null) throw new InvalidOperationException(""UIManager.BattlePlayerList fiel"
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,save-load,Saved,52,"ttlePlayerList: \{fileID: 5914\}$"")) throw new InvalidOperationException(""Saved/reopened GameplayUI must omit only the UIManager field and preserve the Canvas adapter's fileID 5914 binding."");"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,component-lookup,GetComponent<UIManager>(,109,"he always-active Canvas root identity changed.""); UIManager manager = canvas.GetComponent<UIManager>(); BattlePlayerListPresentationAdapter adapter = canvas.GetComponent<BattlePlayerListPresentationAdapter>();"
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,component-lookup,GetComponent<BattlePlayerListPresentationAdapter>(,110,tComponent<UIManager>(); BattlePlayerListPresentationAdapter adapter = canvas.GetComponent<BattlePlayerListPresentationAdapter>(); BattlePlayerList playerList = FindSinglePlayerList(scene); if (manager == null || LocalFileId
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,component-lookup,GetComponent<UIManager>(,125,"he always-active Canvas root identity changed.""); UIManager manager = canvas.GetComponent<UIManager>(); BattlePlayerListPresentationAdapter adapter = canvas.GetComponent<BattlePlayerListPresentationAdapter>();"
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,component-lookup,GetComponent<BattlePlayerListPresentationAdapter>(,126,tComponent<UIManager>(); BattlePlayerListPresentationAdapter adapter = canvas.GetComponent<BattlePlayerListPresentationAdapter>(); BattlePlayerList playerList = FindSinglePlayerList(scene); if (manager == null || LocalFileId
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",18,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""[BattlePlayerRosterShovelPresentationMigration] PASS: UIManager no longer serializes BattlePlayerList; the Canvas adapter retains the original target and dispatches both Shovel animation paths.""",24,
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""BattlePlayerRosterShovelPresentationMigration validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.""",38,
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""Could not close the temporary scene used to reopen GameplayUI.""",57,
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",68,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",71,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",74,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)""",87,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName)""",88,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(""",94,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""BattlePlayerList.Instance.PlayShovelAnimation""",96,
-Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,160,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PreviewPlant""",73,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PreviewZombie""",73,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""ShowGridSelector""",74,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""ClearPlantPreview""",74,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""ClearZombiePreview""",74,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""HideGridSelector""",74,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",75,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""GetNextAnimator""",75,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayHammerAnimation""",75,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",85,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""PlayShovelAnimation""",88,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)""",103,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName)""",104,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(""",110,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""BattlePlayerList.Instance.PlayShovelAnimation""",112,
+Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,176,
 Assets/Editor/BigTitlePresentationMigration.cs,dynamic-dispatch,Invoke(,127,"ationException(""BigTitle Awake lifecycle entry point is missing.""); awake.Invoke(panel, null); FieldInfo viewField = typeof(BigTitle).GetField(""view"", privateInstance);"
 Assets/Editor/BigTitlePresentationMigration.cs,reflection,GetField(,82,"blackText"" }) { FieldInfo field = typeof(BigTitleViewAdapter).GetField(fieldName, flags); if (field == null || field.FieldType != typeof(Text) || !field.IsDefined(typeof(Seria"
 Assets/Editor/BigTitlePresentationMigration.cs,reflection,GetField(,88,"in new[] { ""TitleText"", ""BlackText"" }) { if (typeof(BigTitle).GetField(fieldName, flags) != null || typeof(BigTitle).GetProperty(fieldName, flags) == null) throw new Inval"
@@ -2654,6 +2662,17 @@ Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,reflection,GetField(
 Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,reflection,GetType(,60,"Infinity((float)expiryField.GetValue(credential))); Assert.AreEqual(2, credential.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Length); } [Test] public void RotationInvalidatesT"
 Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,reflection,GetField(,97,"Carol"", 1, token)); FieldInfo credentialsField = typeof(ReconnectCredentialStore).GetField( ""credentials"", BindingFlags.Instance | BindingFlags.NonPublic); Assert.IsFalse(((IDictionary)creden"
 Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs,reflection,GetField(,195,"Expiry(""Ivan""); }); FieldInfo credentialsField = typeof(ReconnectCredentialStore).GetField( ""credentials"", BindingFlags.Instance | BindingFlags.NonPublic); Assert.IsFalse(((IDictionary)creden"
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,reflection,GetMethod(,43,"gFlags.NonPublic | BindingFlags.DeclaredOnly; Require(typeof(OnlineNetworkServer).GetMethod(""StartDiscovery"", instanceFlags, null, Type.EmptyTypes, null) != null && typeof(OnlineNetworkServer).GetMeth"
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,reflection,GetMethod(,44,"nceFlags, null, Type.EmptyTypes, null) != null && typeof(OnlineNetworkServer).GetMethod(""DiscoveryLoop"", instanceFlags, null, Type.EmptyTypes, null) != null && typeof(OnlineNetworkServer).GetMetho"
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,reflection,GetMethod(,45,"nceFlags, null, Type.EmptyTypes, null) != null && typeof(OnlineNetworkServer).GetMethod(""EscapeJson"", staticFlags, null, new[] { typeof(string) }, null) != null && typeof(OnlineNetworkServer).GetM"
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,reflection,GetMethod(,46," null, new[] { typeof(string) }, null) != null && typeof(OnlineNetworkServer).GetMethod(""StopDiscovery"", instanceFlags, null, Type.EmptyTypes, null) != null, ""The compiled OnlineNetworkServer comp"
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs""",10,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""OnlineNetworkServer.Discovery.cs""",12,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands""",15,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands""",16,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""UDP discovery must remain on the original OnlineNetworkServer NetworkBehaviour partial.""",17,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""The compiled OnlineNetworkServer component must preserve all four private discovery method signatures.""",47,
+Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,contract-string,"""[OnlineNetworkServerDiscoveryPartialMigration] PASS: UDP discovery lifecycle remains on the original compiled OnlineNetworkServer component.""",49,
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,35,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankNetworkContextRegistry.Current, bankSecond))"
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,41," ""OnlineNetworkServer Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(serverFirst) != null) throw new Invalid"
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,51,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); if (!ReferenceEquals(SeedBankNetworkContextRegistry.Current, bankFirst))"
@@ -3218,173 +3237,173 @@ Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,63,"rS
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,72," File.WriteAllText(canonical + "".bak"", ProfileStorageService.Encrypt(JsonUtility.ToJson(backup), GameManager.keyChars)); File.WriteAllText(canonical, ""not-json""); Require(Profi"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,82,"rofileDirectory, FixedInfo.PlayerInfoName), ProfileStorageService.Encrypt(JsonUtility.ToJson(legacy), GameManager.keyChars)); Require(ProfileStorageService.TryReadUserProfile(profileDirectory,"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,92," a directory outside the managed save root.""); Require(!ProfileStorageService.SaveUserProfile(new UserSave(), outsideDirectory, saveRoot, GameManager.keyChars), ""Profile storage wrote a profile out"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,528,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,560,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,982,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1269,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1276,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1629,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1649,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1650,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1658,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1680, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1697,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1699,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1731," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1739,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,2022,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,2089,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
-Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1380,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
-Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1380,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
-Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1380,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,397," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,448," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,509," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,510,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,516,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,553," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,554,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,574,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,576,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,578,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,588," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,595," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,598,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,609," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,612,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,618,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,619,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,630,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1006,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1119,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1121," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1123,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1125," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1126, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1193," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1199,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1280,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1375,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1376,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1380,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1380,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1386," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1438, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1577,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1595,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1723,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1807,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1989," int settingsIndex = waitIndex >= 0 ? gameManager.IndexOf(""LoadSetting()"", waitIndex, StringComparison.Ordinal) : -1; bootstrapValid = bootstrap.Contains("
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1993,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""EnsureRequiredSceneLoaded(GameplayEffectsSceneName,"") &&"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,2006,"""gameplayUI.IsValid() && gameplayUI.isLoaded"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,2105, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,2146, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
-Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,1084, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,777,
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,818,
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,859,
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,903,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",343,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",344,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",346,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",347,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",348,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",352,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",353,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",354,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",355,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",356,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",357,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",361,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",362,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",363,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",364,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",365,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",366,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,404,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",407,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",409,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",410,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",411,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",412,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",413,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",414,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",415,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",416,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,417,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",426,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",427,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",429,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",430,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",431,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",454,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",462,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",463,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",510,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",517,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",614,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",634,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",638,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",766,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs""",943,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs""",944,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/CameraPresentation.unity""",1070,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",1117,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",1120,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",1122,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",1124,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",1132,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",1159,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",1162,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,1175,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,1184,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,1189,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",1208,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",1215,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",1220,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",1221,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",1222,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",1225,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1229,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1374,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1376,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1380,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1404,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1409,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1469,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1475,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1573,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1611,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1701,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1702,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1702,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1735,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1742,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1751,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1771,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1816,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1823,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1844,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1852,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1858,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1859,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1860,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1861,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""MoregameScene""",1861,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""StartScenes""",1861,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Eight frontend roots moved to additive scene; no duplicates in level0: """,1908,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1973,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1987,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1991,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1992,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1993,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayEffectsSceneName,""",1994,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(CameraPresentationSceneName,""",1995,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayUISceneName,""",1996,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(CatalogSceneName)""",1997,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(MultiplayerSceneName)""",1998,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(WorldLightingSceneName)""",1999,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",2006,
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,529,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,561,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,983,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1270,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1277,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1630,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1650,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1651,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1659,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1681, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1698,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1700,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1732," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1740,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,2023,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,2090,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
+Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1381,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
+Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1381,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
+Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1381,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,398," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,449," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,510," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,511,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,517,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,554," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,555,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,575,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,577,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,579,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,589," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,596," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,599,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,610," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,613,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,619,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,620,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,631,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1007,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1120,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1122," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1124,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1126," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1127, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,1194," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1200,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1281,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1376,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1377,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1381,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1381,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1387," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1439, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1578,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1596,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1724,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1808,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1990," int settingsIndex = waitIndex >= 0 ? gameManager.IndexOf(""LoadSetting()"", waitIndex, StringComparison.Ordinal) : -1; bootstrapValid = bootstrap.Contains("
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1994,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""EnsureRequiredSceneLoaded(GameplayEffectsSceneName,"") &&"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,2007,"""gameplayUI.IsValid() && gameplayUI.isLoaded"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,2106, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,2147, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
+Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,1085, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,778,
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,819,
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,860,
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,904,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",344,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",345,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",347,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",348,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",349,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",353,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",354,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",355,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",356,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",357,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",358,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",362,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",363,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",364,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",365,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",366,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",367,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,405,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",408,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",410,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",411,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",412,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",413,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",414,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",415,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",416,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",417,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,418,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",427,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",428,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",430,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",431,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",432,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",455,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",463,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",464,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",511,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",518,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",615,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",635,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",639,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",767,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs""",944,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs""",945,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/CameraPresentation.unity""",1071,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",1118,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",1121,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",1123,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",1125,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",1133,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",1160,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",1163,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,1176,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,1185,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,1190,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",1209,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",1216,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",1221,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",1222,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",1223,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",1226,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1230,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1375,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1377,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1381,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1405,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1410,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1470,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1476,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1574,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1612,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1702,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1703,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1703,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1736,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1743,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1752,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1772,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1817,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1824,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1845,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1853,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1859,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1860,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1861,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1862,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""MoregameScene""",1862,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""StartScenes""",1862,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Eight frontend roots moved to additive scene; no duplicates in level0: """,1909,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1974,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1988,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1992,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1993,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1994,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayEffectsSceneName,""",1995,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(CameraPresentationSceneName,""",1996,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayUISceneName,""",1997,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(CatalogSceneName)""",1998,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(MultiplayerSceneName)""",1999,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""EnsureRequiredSceneLoaded(WorldLightingSceneName)""",2000,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",2007,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
                     i++;
                 }
@@ -3413,7 +3432,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
         for (int i = 0; i < components.Length; i++)
         {
             Component component = components[i];
-            string scriptPath = """,2048,
+            string scriptPath = """,2049,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
             MonoBehaviour behaviour = component as MonoBehaviour;
             if (behaviour != null)
@@ -3421,11 +3440,11 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
                 MonoScript script = MonoScript.FromMonoBehaviour(behaviour);
                 if (script != null) scriptPath = AssetDatabase.GetAssetPath(script);
             }
-            Scenes.AppendLine(string.Join(""",2076,
+            Scenes.AppendLine(string.Join(""",2077,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
                 Csv(scenePath), rootIndex.ToString(), Csv(hierarchyPath),
                 root.activeSelf.ToString(), root.activeInHierarchy.ToString(), root.layer.ToString(),
-                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",2083,
+                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",2084,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().FullName), Csv(scriptPath)
             }));
             InspectComponent(scenePath, hierarchyPath, component, References, true, scenePath, rootIndex);
@@ -3433,7 +3452,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().Fu
         for (int i = 0; i < root.transform.childCount; i++)
         {
             Transform child = root.transform.GetChild(i);
-            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,2089,
+            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,2090,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
         }
     }
@@ -3445,7 +3464,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
             string path = PathFor(guids[i]);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null) continue;
-            string shaderPath = material.shader == null ? """,2096,
+            string shaderPath = material.shader == null ? """,2097,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(material.shader);
             List<string> properties = new List<string>();
             List<string> textures = new List<string>();
@@ -3456,51 +3475,51 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAsset
                 {
                     string propertyName = ShaderUtil.GetPropertyName(material.shader, p);
                     ShaderUtil.ShaderPropertyType propertyType = ShaderUtil.GetPropertyType(material.shader, p);
-                    properties.Add(propertyName + """,2107,
+                    properties.Add(propertyName + """,2108,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + propertyType);
                     if (propertyType == ShaderUtil.ShaderPropertyType.TexEnv)
                     {
                         Texture texture = material.GetTexture(propertyName);
-                        textures.Add(propertyName + """,2117,
+                        textures.Add(propertyName + """,2118,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(texture)));
                     }
                 }
             }
-            Materials.AppendLine(string.Join(""",2121,
+            Materials.AppendLine(string.Join(""",2122,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(material.shader == null ? """,2125,
+                Csv(path), Csv(material.shader == null ? """,2126,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : material.shader.name), Csv(shaderPath),
-                material.renderQueue.ToString(), Csv(string.Join(""",2126,
+                material.renderQueue.ToString(), Csv(string.Join(""",2127,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", material.shaderKeywords)),
-                Csv(string.Join(""",2127,
+                Csv(string.Join(""",2128,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + guids.Length);
         Summary.AppendLine();
     }
 
     private static void AuditShaders(string[] guids)
     {
-        Regex grab = new Regex(@""",2131,
+        Regex grab = new Regex(@""",2132,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", RegexOptions.Multiline);
         for (int i = 0; i < guids.Length; i++)
         {
             string path = PathFor(guids[i]);
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
             string fullPath = Path.GetFullPath(path);
-            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,2142,
+            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,2143,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
-            ShaderDetails.AppendLine(string.Join(""",2148,
+            ShaderDetails.AppendLine(string.Join(""",2149,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(shader == null ? """,2149,
+                Csv(path), Csv(shader == null ? """,2150,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : shader.name),
                 source.Split('\n').Length.ToString(), grab.Matches(source).Count.ToString(),
                 sample.Matches(source).Count.ToString(), opaque.Matches(source).Count.ToString(),
                 stencil.Matches(source).Count.ToString(), blend.Matches(source).Count.ToString(),
-                zwrite.Matches(source).Count.ToString(), Csv(""",2150,
+                zwrite.Matches(source).Count.ToString(), Csv(""",2151,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""");
         EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
         for (int i = 0; i < buildScenes.Length; i++)
-            Summary.AppendLine(""",2163,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,2166,
+            Summary.AppendLine(""",2164,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,2167,
 Assets/Editor/PvPSelectorPresentationMigration.cs,reflection,GetField(,51," foreach (string field in LegacyFields) if (typeof(PvPSelector).GetField(field, flags) != null) throw new InvalidOperationException(""PvPSelector still owns serialized view f"
 Assets/Editor/PvPSelectorPresentationMigration.cs,reflection,GetField(,53,"or still owns serialized view field "" + field + "".""); if (typeof(PvPSelector).GetField(""view"", flags)?.FieldType != typeof(IPvPSelectorView) || typeof(PvPSelector).GetProperty(""View"", flags)"
 Assets/Editor/PvPSelectorPresentationMigration.cs,reflection,GetProperty(,54,"ew"", flags)?.FieldType != typeof(IPvPSelectorView) || typeof(PvPSelector).GetProperty(""View"", flags) == null || !typeof(IPvPSelectorView).IsAssignableFrom(typeof(PvPSelectorPresentationAdapt"
@@ -5535,14 +5554,6 @@ Assets/Scripts/02_StartScene/YardStone.cs,unity-callback,Start,18,
 Assets/Scripts/02_StartScene/YardStone.cs,unity-callback,OnMouseEnter,24,
 Assets/Scripts/02_StartScene/YardStone.cs,unity-callback,OnMouseExit,46,
 Assets/Scripts/02_StartScene/YardStone.cs,unity-callback,OnMouseDown,52,
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,454,nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos ); if (grid == null) return; ShowGridSelector(s
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,512,nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos ); if (grid == null) return; ShowGridSelector(s
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,681,"nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos(pos); if (grid == null) return; ShowGridSelector(show, grid); } public void PlayS"
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,702, { return; } Grid grid = MapManager.Instance.GetGridByWorldPos( gridPos ); if (grid == null) return; Animator anim =
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,800,"nims.Count == 0) { return; } if (MapManager.Instance.GetGridByWorldPos(pos) == null) return; Animator anim = GetNextAnimator( HammerAnims,"
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetCurrMap(,1033,tance == null) return; MapBase map = MapManager.Instance.GetCurrMap(pos); if (map == null) return; PlayerShow show = GetPlayerShow(playerName);
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,animator,Play(,722,"position = grid.Position + new Vector2(0.5f, 0.5f); anim.Play( ""Shovel"", 0, 0f ); PlayShovelSound( anim.transform.pos"
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,animator,Play(,816,"nsform.position = pos + new Vector2(0.24f, -0.45f); anim.Play( type == 1 ? ""anim_open_pot"" : ""anim_whack_zombie"", 0,"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,save-load,LoadAllSeedBankInternal,46,"hasPendingPlayerData) return; hasPendingPlayerData = false; LoadAllSeedBankInternal( pendingPlayers, pendingCardNum ); pendingPlayers = null; pendingCardN"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,save-load,LoadAllSeedBank,221,"arCardSlot(); } show.gameObject.SetActive(false); } public void LoadAllSeedBank( List<string> players, List<int> cardNum) { if (!gameObject.activeInHierarchy) {"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,save-load,LoadAllSeedBankInternal,241," : null; hasPendingPlayerData = true; return; } LoadAllSeedBankInternal(players, cardNum); } private void LoadAllSeedBankInternal( List<string> players, List<int> car"
@@ -5550,8 +5561,16 @@ Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,save-load,LoadAllSeedBankInter
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,unity-callback,Awake,29,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,unity-callback,OnEnable,36,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,unity-callback,OnDestroy,55,
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,contract-string,"""anim_open_pot""",818,
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,contract-string,"""anim_whack_zombie""",819,
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetCurrMap(,52,tance == null) return; MapBase map = MapManager.Instance.GetCurrMap(pos); if (map == null) return; PlayerShow show = GetPlayerShow(playerName);
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetGridByWorldPos(,88,nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos ); if (grid == null) return; ShowGridSelector(s
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetGridByWorldPos(,146,nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos ); if (grid == null) return; ShowGridSelector(s
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetGridByWorldPos(,315,"nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos(pos); if (grid == null) return; ShowGridSelector(show, grid); } public void PlayS"
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetGridByWorldPos(,336, { return; } Grid grid = MapManager.Instance.GetGridByWorldPos( gridPos ); if (grid == null) return; Animator anim =
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,spatial,GetGridByWorldPos(,434,"nims.Count == 0) { return; } if (MapManager.Instance.GetGridByWorldPos(pos) == null) return; Animator anim = GetNextAnimator( HammerAnims,"
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,animator,Play(,356,"position = grid.Position + new Vector2(0.5f, 0.5f); anim.Play( ""Shovel"", 0, 0f ); PlayShovelSound( anim.transform.pos"
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,animator,Play(,450,"nsform.position = pos + new Vector2(0.24f, -0.45f); anim.Play( type == 1 ? ""anim_open_pot"" : ""anim_whack_zombie"", 0,"
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,contract-string,"""anim_open_pot""",452,
+Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs,contract-string,"""anim_whack_zombie""",453,
 Assets/Scripts/03_Multiplayer/ChatInput.cs,coroutine,StartCoroutine(,205,"); } } UIManager.Instance.IsChatBoxOpen = false; } public void SlashOpen() { StartCoroutine(Slash()); } private IEnumerator Slash() { yield return new WaitForFixedUpdate(); InputField.text = ""/""; InputF"
 Assets/Scripts/03_Multiplayer/ChatInput.cs,component-lookup,GetComponent<CanvasGroup>(,62,nputVisibility() { if (InputField == null) return; inputCanvasGroup = InputField.GetComponent<CanvasGroup>(); if (inputCanvasGroup == null) inputCanvasGroup = InputField.gameObject.AddComponent<CanvasGroup>(); } private
 Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Awake,43,
@@ -7926,31 +7945,31 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,contract-stri
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,contract-string,"""[OnlineNetworkClient] Rejected malformed server message: """,788,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,contract-string,"""[OnlineNetworkClient] Rejected invalid level payload before changing reconnect credentials: """,950,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,contract-string,"""[OnlineNetworkClient] Puddle spawn rejected: prefab components, map, or grid list are incomplete.""",1549,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2234," MessageName, clientId, writer); } private void SendMessage( byte type1, byte type2, string content = """") { if (!IsServer) return;"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2330,"oid SendJson( byte type1, byte type2, object value) { SendMessage( type1, type2, JsonUtility.ToJson(value)); } private void SendJsonToClient("
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2627," 255, 255, 0, 255)); SendMessage( 4, 1, content); SendJsonToClient( clientId, 0,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2659," 255, 255, 0, 255)); SendMessage( 4, 1, content); UpdatePlayerLists(); PvPSelector.Instance?"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2848," }); } public void SendChatMsg( string content) { SendMessage( 4, 0, content); } public void SendPrivateChatMsg( string name,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2956," 1, 12, bag); } public void StartRunLv() { SendMessage(1, 1); } public void BigWaveComing( WaveComing wave) { SendJson(1, 2, wave); } pub"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,3338," if (Time.realtimeSinceStartup - timer <= .5f) continue; SendMessage( 0, byte.MaxValue); timer = Time.realtimeSinceStartup;"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2103," MessageName, clientId, writer); } private void SendMessage( byte type1, byte type2, string content = """") { if (!IsServer) return;"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2199,"oid SendJson( byte type1, byte type2, object value) { SendMessage( type1, type2, JsonUtility.ToJson(value)); } private void SendJsonToClient("
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2496," 255, 255, 0, 255)); SendMessage( 4, 1, content); SendJsonToClient( clientId, 0,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2528," 255, 255, 0, 255)); SendMessage( 4, 1, content); UpdatePlayerLists(); PvPSelector.Instance?"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2717," }); } public void SendChatMsg( string content) { SendMessage( 4, 0, content); } public void SendPrivateChatMsg( string name,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,2825," 1, 12, bag); } public void StartRunLv() { SendMessage(1, 1); } public void BigWaveComing( WaveComing wave) { SendJson(1, 2, wave); } pub"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,dynamic-dispatch,SendMessage(,3207," if (Time.realtimeSinceStartup - timer <= .5f) continue; SendMessage( 0, byte.MaxValue); timer = Time.realtimeSinceStartup;"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StartCoroutine(,143,tworkCallbacks(); isServerOpen = true; InitializeHostPlayer(); StartCoroutine(SendHeartbeat()); StartCoroutine(CheckConnect()); UpdatePlayerLists(); } public override void
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StartCoroutine(,144, true; InitializeHostPlayer(); StartCoroutine(SendHeartbeat()); StartCoroutine(CheckConnect()); UpdatePlayerLists(); } public override void OnNetworkDespawn() { Unregist
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,157, if (IsServer) UnregisterMessageHandler(); StopDiscovery(); StopAllCoroutines(); if (IsServer) ClearServerState(true); base.OnNetworkDespawn(); } private void
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,410,"do.""; return System.Threading.Tasks.Task.FromResult(false); } StopAllCoroutines(); StopDiscovery(); ClearServerState(true); hostPassword = (password ?? """").Trim();"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,549, } if (manager.IsListening) manager.Shutdown(); StopAllCoroutines(); StopDiscovery(); ClearServerState(true); hostPassword = (passwor
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,785,rStartGeneration++; relayServerStarting = false; StopDiscovery(); StopAllCoroutines(); var manager = NetworkManager.Singleton; if (manager != null && manager.IsLi
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,809,er(); } private void OnApplicationQuit() { try { StopAllCoroutines(); StopDiscovery(); ClearServerState(false); } catch { } }
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,827,ance == this) { UnregisterNetworkCallbacks(); StopAllCoroutines(); StopDiscovery(); ClearServerState(false); } } catch
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2719," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } catch (CryptographicException exception) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2725," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } catch (PlatformNotSupportedException exception) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2731," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } } private bool StartReconnectTokenExpiry(string playerName)"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2745," Debug.LogError(""[OnlineNetworkServer] Reconnect token expiry failed: "" + exception.GetType().Name); return false; } } private bool HasValidReconnectToken(PlayerInfo info) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2764," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } catch (CryptographicException exception) { Debu"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2769," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } catch (PlatformNotSupportedException exception) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2774," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } } private bool TryConsumeReconnectToken(PlayerInfo info, out strin"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2795," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } catch (PlatformNotSupportedException exception) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2800," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } catch (InvalidOperationException exception) { D"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2805," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } } public void SendFailConnectMsg( string msg, ulon"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,654,rStartGeneration++; relayServerStarting = false; StopDiscovery(); StopAllCoroutines(); var manager = NetworkManager.Singleton; if (manager != null && manager.IsLi
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,678,er(); } private void OnApplicationQuit() { try { StopAllCoroutines(); StopDiscovery(); ClearServerState(false); } catch { } }
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,coroutine,StopAllCoroutines(,696,ance == this) { UnregisterNetworkCallbacks(); StopAllCoroutines(); StopDiscovery(); ClearServerState(false); } } catch
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2588," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } catch (CryptographicException exception) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2594," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } catch (PlatformNotSupportedException exception) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2600," Debug.LogError(""[OnlineNetworkServer] Reconnect token issuance failed: "" + exception.GetType().Name); return string.Empty; } } private bool StartReconnectTokenExpiry(string playerName)"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2614," Debug.LogError(""[OnlineNetworkServer] Reconnect token expiry failed: "" + exception.GetType().Name); return false; } } private bool HasValidReconnectToken(PlayerInfo info) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2633," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } catch (CryptographicException exception) { Debu"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2638," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } catch (PlatformNotSupportedException exception) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2643," Debug.LogError(""[OnlineNetworkServer] Reconnect token validation failed: "" + exception.GetType().Name); return false; } } private bool TryConsumeReconnectToken(PlayerInfo info, out strin"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2664," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } catch (PlatformNotSupportedException exception) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2669," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } catch (InvalidOperationException exception) { D"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,reflection,GetType(,2674," Debug.LogError(""[OnlineNetworkServer] Reconnect token rotation failed: "" + exception.GetType().Name); return false; } } public void SendFailConnectMsg( string msg, ulon"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,167,Despawn(); } private void RegisterNetworkCallbacks() { var manager = NetworkManager.Singleton; if (manager == null) return; manager.OnClientDisconnectCallback -= HandleClien
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,178,nnected; } private void UnregisterNetworkCallbacks() { var manager = NetworkManager.Singleton; if (manager == null) return; manager.OnClientDisconnectCallback -= HandleClien
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,188,isconnected; } private void RegisterMessageHandler() { var manager = NetworkManager.Singleton; if (manager?.CustomMessagingManager == null) return; try {
@@ -7963,72 +7982,71 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,Netwo
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,505,"kManager.Singleton; if (manager == null) { LastRelayError = ""NetworkManager no encontrado.""; return """"; } var transport = manager.GetComponent<UnityTransp"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,588," } if (!manager.StartHost()) { LastRelayError = ""NetworkManager.StartHost devolvió false para Relay.""; ClearServerState(true); return """"; }"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,640,"ool IsRelayStartCurrent( int generation, GameManager gameManager, NetworkManager networkManager) { return this != null && isActiveAndEnabled && generation =="
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,646,erStartGeneration && GameManager.Instance == gameManager && NetworkManager.Singleton == networkManager; } private void StartDiscovery() { StopDiscovery(); discovery
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,788, StopDiscovery(); StopAllCoroutines(); var manager = NetworkManager.Singleton; if (manager != null && manager.IsListening) { manager.Shutdown();
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ServerRpc,845,"is) Instance = null; base.OnDestroy(); } } [ServerRpc(RequireOwnership = false)] public void ReceiveMessageServerRpc( byte type1, byte type2, str"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,852," string content, ServerRpcParams rpcParams = default) { var manager = NetworkManager.Singleton; if (!IsServer || !isServerOpen || manager == null) return;"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,860,turn; ulong clientId = rpcParams.Receive.SenderClientId; if (clientId != NetworkManager.ServerClientId && !manager.ConnectedClients.ContainsKey(clientId)) return; content ??=
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ServerRpc,868," Debug.LogWarning( ""[OnlineNetworkServer] Rejected an oversized ServerRpc message from "" + clientId + "".""); return; } HandleClientMessage("
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,886," byte type1, byte type2, string content) { var manager = NetworkManager.Singleton; if (!IsServer || !isServerOpen || manager == null) return;"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,893,isServerOpen || manager == null) return; if (clientId != NetworkManager.ServerClientId && !manager.ConnectedClients.ContainsKey(clientId)) { Debug.LogWarning(
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,932,ent); return; } PlayerInfo player; if (clientId == NetworkManager.ServerClientId) { player = hostPlayer; if (player == null) return;
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ProcessGameMessage,978," } if (type1 == 1) { try { ProcessGameMessage(type2, content, player, clientId); } catch (Exception exception) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,1088,"layer)) { player.Heartbeat = true; } SendMessageToClient( clientId, 0, byte.MaxValue); } } private bool Validat"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,1326,te void DisconnectClient( ulong clientId) { var manager = NetworkManager.Singleton; if (manager?.ConnectedClientsIds.Contains( clientId) == true) {
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ProcessGameMessage,1335," { manager.DisconnectClient(clientId); } } private void ProcessGameMessage( byte type, string msg, PlayerInfo player, ulong clientId) { if (player =="
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2187,"ype1, byte type2, string content) { var manager = NetworkManager.Singleton; if (!IsServer || manager == null || !manager.IsListening || man"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2243,"= """") { if (!IsServer) return; var manager = NetworkManager.Singleton; if (manager == null) return; foreach (var clientId in manager"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2252," manager.ConnectedClientsIds) { if (clientId == NetworkManager.ServerClientId) continue; SendNamedMessageToClient( clientId,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,2263,"type1, type2, content); } } private void SendMessageToClient( ulong clientId, byte type1, byte type2, string content = """") { if (!IsServ"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2272,"g content = """") { if (!IsServer) return; if (clientId == NetworkManager.ServerClientId) { OnlineNetworkClient.Instance?.ReceiveMessage( type1,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2282," content ?? """"); return; } var manager = NetworkManager.Singleton; if (manager?.ConnectedClientsIds.Contains( clientId) != true) return;"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2305,"= """") { if (!IsServer) return; var manager = NetworkManager.Singleton; if (manager == null) return; foreach (var clientId in manager"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2313,Id in manager.ConnectedClientsIds) { if (clientId == NetworkManager.ServerClientId || clientId == excludedClientId) continue; SendNamedMessage
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,2342,"ong clientId, byte type1, byte type2, object value) { SendMessageToClient( clientId, type1, type2, JsonUtility.ToJson(value)); } private"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,3063,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,3079,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,3095,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlacePlant(,1358,"spectator.""); return; } if (type == 0) { PlacePlant( JsonUtility.FromJson<PlantSpawn>(msg), player, clientId);"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlaceZombie(,1527," } return; } if (type == 10) { PlaceZombie( JsonUtility.FromJson<ZombieSpawnApply>(msg), player, clientId);"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetCurrMap(,1632, return false; } MapBase map = MapManager.Instance.GetCurrMap(requestedPosition); if (map == null || map.GridList == null || map.GridList.Count == 0)
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetGridByWorldPos(,1642," return false; } Grid resolved = MapManager.Instance.GetGridByWorldPos( map, requestedPosition); if (resolved == null || !map.GridList.Con"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlacePlant(,1656,"n false; } grid = resolved; return true; } private void PlacePlant( PlantSpawn spawn, PlayerInfo player, ulong clientId) { if (spawn == null ||"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlantConfirm(,1737," needSun = plantCost.Value; } if (!seedBankNetworkContext.PlantConfirm( plant, grid, needSun, spawn.SPcode,"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlaceZombie(,1786," cd); Destroy(plant.gameObject); } } private void PlaceZombie( ZombieSpawnApply spawn, PlayerInfo player, ulong clientId) { if (spawn == null ||"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetGridByWorldPos(,1990,"ly.GridPos, player.Name); var grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos); if (grid == null) return; if (apply.type == ToolType.Shov"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,646,erStartGeneration && GameManager.Instance == gameManager && NetworkManager.Singleton == networkManager; } public void CloseServer() { relayServerStartGeneration++; r
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,657, StopDiscovery(); StopAllCoroutines(); var manager = NetworkManager.Singleton; if (manager != null && manager.IsListening) { manager.Shutdown();
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ServerRpc,714,"is) Instance = null; base.OnDestroy(); } } [ServerRpc(RequireOwnership = false)] public void ReceiveMessageServerRpc( byte type1, byte type2, str"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,721," string content, ServerRpcParams rpcParams = default) { var manager = NetworkManager.Singleton; if (!IsServer || !isServerOpen || manager == null) return;"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,729,turn; ulong clientId = rpcParams.Receive.SenderClientId; if (clientId != NetworkManager.ServerClientId && !manager.ConnectedClients.ContainsKey(clientId)) return; content ??=
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ServerRpc,737," Debug.LogWarning( ""[OnlineNetworkServer] Rejected an oversized ServerRpc message from "" + clientId + "".""); return; } HandleClientMessage("
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,755," byte type1, byte type2, string content) { var manager = NetworkManager.Singleton; if (!IsServer || !isServerOpen || manager == null) return;"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,762,isServerOpen || manager == null) return; if (clientId != NetworkManager.ServerClientId && !manager.ConnectedClients.ContainsKey(clientId)) { Debug.LogWarning(
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,801,ent); return; } PlayerInfo player; if (clientId == NetworkManager.ServerClientId) { player = hostPlayer; if (player == null) return;
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ProcessGameMessage,847," } if (type1 == 1) { try { ProcessGameMessage(type2, content, player, clientId); } catch (Exception exception) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,957,"layer)) { player.Heartbeat = true; } SendMessageToClient( clientId, 0, byte.MaxValue); } } private bool Validat"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,1195,te void DisconnectClient( ulong clientId) { var manager = NetworkManager.Singleton; if (manager?.ConnectedClientsIds.Contains( clientId) == true) {
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,ProcessGameMessage,1204," { manager.DisconnectClient(clientId); } } private void ProcessGameMessage( byte type, string msg, PlayerInfo player, ulong clientId) { if (player =="
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2056,"ype1, byte type2, string content) { var manager = NetworkManager.Singleton; if (!IsServer || manager == null || !manager.IsListening || man"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2112,"= """") { if (!IsServer) return; var manager = NetworkManager.Singleton; if (manager == null) return; foreach (var clientId in manager"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2121," manager.ConnectedClientsIds) { if (clientId == NetworkManager.ServerClientId) continue; SendNamedMessageToClient( clientId,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,2132,"type1, type2, content); } } private void SendMessageToClient( ulong clientId, byte type1, byte type2, string content = """") { if (!IsServ"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2141,"g content = """") { if (!IsServer) return; if (clientId == NetworkManager.ServerClientId) { OnlineNetworkClient.Instance?.ReceiveMessage( type1,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2151," content ?? """"); return; } var manager = NetworkManager.Singleton; if (manager?.ConnectedClientsIds.Contains( clientId) != true) return;"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2174,"= """") { if (!IsServer) return; var manager = NetworkManager.Singleton; if (manager == null) return; foreach (var clientId in manager"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2182,Id in manager.ConnectedClientsIds) { if (clientId == NetworkManager.ServerClientId || clientId == excludedClientId) continue; SendNamedMessage
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,SendMessageToClient,2211,"ong clientId, byte type1, byte type2, object value) { SendMessageToClient( clientId, type1, type2, JsonUtility.ToJson(value)); } private"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2932,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2948,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,network,NetworkManager,2964,"ong? clientId) { ulong excludedClientId = clientId ?? NetworkManager.Singleton?.LocalClientId ?? ulong.MaxValue; SendJsonExcept( excludedClientId,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlacePlant(,1227,"spectator.""); return; } if (type == 0) { PlacePlant( JsonUtility.FromJson<PlantSpawn>(msg), player, clientId);"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlaceZombie(,1396," } return; } if (type == 10) { PlaceZombie( JsonUtility.FromJson<ZombieSpawnApply>(msg), player, clientId);"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetCurrMap(,1501, return false; } MapBase map = MapManager.Instance.GetCurrMap(requestedPosition); if (map == null || map.GridList == null || map.GridList.Count == 0)
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetGridByWorldPos(,1511," return false; } Grid resolved = MapManager.Instance.GetGridByWorldPos( map, requestedPosition); if (resolved == null || !map.GridList.Con"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlacePlant(,1525,"n false; } grid = resolved; return true; } private void PlacePlant( PlantSpawn spawn, PlayerInfo player, ulong clientId) { if (spawn == null ||"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlantConfirm(,1606," needSun = plantCost.Value; } if (!seedBankNetworkContext.PlantConfirm( plant, grid, needSun, spawn.SPcode,"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,PlaceZombie(,1655," cd); Destroy(plant.gameObject); } } private void PlaceZombie( ZombieSpawnApply spawn, PlayerInfo player, ulong clientId) { if (spawn == null ||"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,spatial,GetGridByWorldPos(,1859,"ly.GridPos, player.Name); var grid = MapManager.Instance.GetGridByWorldPos( apply.GridPos); if (grid == null) return; if (apply.type == ToolType.Shov"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadSceneMode,333, } try { manager.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive); if (manager.SceneManager.ClientSynchronizationMode != LoadSceneMode.Additive) {
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadSceneMode,334,"oadSceneMode.Additive); if (manager.SceneManager.ClientSynchronizationMode != LoadSceneMode.Additive) { Debug.LogError(""[OnlineNetworkServer] NGO did not retain additive initial clien"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1043,layerInfo info; try { info = JsonUtility.FromJson<PlayerInfo>( msg); } catch { info
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1359,"turn; } if (type == 0) { PlacePlant( JsonUtility.FromJson<PlantSpawn>(msg), player, clientId); return; } i"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1369,"eturn; } if (type == 1) { ApplyTool( JsonUtility.FromJson<ToolApply>(msg), player, clientId); return; } if"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1381, ClickedSun clickedSun = null; try { clickedSun = JsonUtility.FromJson<ClickedSun>(msg); } catch (Exception exception) { Debug.Lo
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1409,"eturn; } if (type == 3) { ChangeMap( JsonUtility.FromJson<PlayerMap>(msg), player); return; } if (type == 4) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1418,"turn; } if (type == 4) { SelectCard( JsonUtility.FromJson<SelectCard>(msg), player); return; } if (type == 5) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1427,"n; } if (type == 5) { SelectPrepare( JsonUtility.FromJson<SelectPrepare>(msg), player); return; } if (type == 6) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1444,; SynItem item = null; try { item = JsonUtility.FromJson<SynItem>(msg); } catch (Exception exception) { Debug.LogWa
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1479,rn; } if (type == 7) { var preview = JsonUtility.FromJson<PlantPreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1505,rn; } if (type == 9) { var preview = JsonUtility.FromJson<ShovelPreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1528,"rn; } if (type == 10) { PlaceZombie( JsonUtility.FromJson<ZombieSpawnApply>(msg), player, clientId); return; }"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1538,n; } if (type == 11) { var preview = JsonUtility.FromJson<ZombiePreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1563,"started.""); return; } var team = JsonUtility.FromJson<JoinTeamApply>(msg); if (team != null && PvPSelector.Instance != null)"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1580, } if (type == 13) { var spectator = JsonUtility.FromJson<JoinSpecApply>(msg); if (spectator == null || SpectatorList.Instance == null)
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2138," return; PrivateChatMsg chat = null; try { chat = JsonUtility.FromJson<PrivateChatMsg>(msg); } catch (Exception exception) { Debug.LogWarning(""[O"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2333,"bject value) { SendMessage( type1, type2, JsonUtility.ToJson(value)); } private void SendJsonToClient( ulong clientId, byte type1, byte type"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2346,"dMessageToClient( clientId, type1, type2, JsonUtility.ToJson(value)); } private void SendJsonExcept( ulong excludedClientId, byte type1, byt"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2359,"geExcept( excludedClientId, type1, type2, JsonUtility.ToJson(value)); } private void RemovePlayerByClient( ulong clientId, bool intentional) {"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLv,2905,"tida"", clientId); DisconnectClient(clientId); } public void LoadLv( LoadLVBag loadLV) { if (!IsServer || loadLV == null) return; // I"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2906, clientId); DisconnectClient(clientId); } public void LoadLv( LoadLVBag loadLV) { if (!IsServer || loadLV == null) return; // Issue a distinct hig
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2921, if (string.IsNullOrEmpty(playerName)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad =
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2921,.IsNullOrEmpty(playerName)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) c
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2921,Name)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) continue;
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2922,nue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) continue; playerLoad.ReCntCode = 0;
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadPlayerList,3278, p.Name) .ToList(); ReConnect.Instance? .LoadPlayerList(names); SendWaitReConnect(true); } else { SendWaitReConnect(false);
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,912,layerInfo info; try { info = JsonUtility.FromJson<PlayerInfo>( msg); } catch { info
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1228,"turn; } if (type == 0) { PlacePlant( JsonUtility.FromJson<PlantSpawn>(msg), player, clientId); return; } i"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1238,"eturn; } if (type == 1) { ApplyTool( JsonUtility.FromJson<ToolApply>(msg), player, clientId); return; } if"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1250, ClickedSun clickedSun = null; try { clickedSun = JsonUtility.FromJson<ClickedSun>(msg); } catch (Exception exception) { Debug.Lo
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1278,"eturn; } if (type == 3) { ChangeMap( JsonUtility.FromJson<PlayerMap>(msg), player); return; } if (type == 4) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1287,"turn; } if (type == 4) { SelectCard( JsonUtility.FromJson<SelectCard>(msg), player); return; } if (type == 5) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1296,"n; } if (type == 5) { SelectPrepare( JsonUtility.FromJson<SelectPrepare>(msg), player); return; } if (type == 6) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1313,; SynItem item = null; try { item = JsonUtility.FromJson<SynItem>(msg); } catch (Exception exception) { Debug.LogWa
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1348,rn; } if (type == 7) { var preview = JsonUtility.FromJson<PlantPreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1374,rn; } if (type == 9) { var preview = JsonUtility.FromJson<ShovelPreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1397,"rn; } if (type == 10) { PlaceZombie( JsonUtility.FromJson<ZombieSpawnApply>(msg), player, clientId); return; }"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1407,n; } if (type == 11) { var preview = JsonUtility.FromJson<ZombiePreview>(msg); if (preview != null && IsFinitePosition(preview.GridPos)) {
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1432,"started.""); return; } var team = JsonUtility.FromJson<JoinTeamApply>(msg); if (team != null && PvPSelector.Instance != null)"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,1449, } if (type == 13) { var spectator = JsonUtility.FromJson<JoinSpecApply>(msg); if (spectator == null || SpectatorList.Instance == null)
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2007," return; PrivateChatMsg chat = null; try { chat = JsonUtility.FromJson<PrivateChatMsg>(msg); } catch (Exception exception) { Debug.LogWarning(""[O"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2202,"bject value) { SendMessage( type1, type2, JsonUtility.ToJson(value)); } private void SendJsonToClient( ulong clientId, byte type1, byte type"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2215,"dMessageToClient( clientId, type1, type2, JsonUtility.ToJson(value)); } private void SendJsonExcept( ulong excludedClientId, byte type1, byt"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2228,"geExcept( excludedClientId, type1, type2, JsonUtility.ToJson(value)); } private void RemovePlayerByClient( ulong clientId, bool intentional) {"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLv,2774,"tida"", clientId); DisconnectClient(clientId); } public void LoadLv( LoadLVBag loadLV) { if (!IsServer || loadLV == null) return; // I"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2775, clientId); DisconnectClient(clientId); } public void LoadLv( LoadLVBag loadLV) { if (!IsServer || loadLV == null) return; // Issue a distinct hig
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2790, if (string.IsNullOrEmpty(playerName)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad =
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2790,.IsNullOrEmpty(playerName)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) c
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadLVBag,2790,Name)) continue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) continue;
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,JsonUtility,2791,nue; LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>( JsonUtility.ToJson(loadLV)); if (playerLoad == null) continue; playerLoad.ReCntCode = 0;
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,save-load,LoadPlayerList,3147, p.Name) .ToList(); ReConnect.Instance? .LoadPlayerList(names); SendWaitReConnect(true); } else { SendWaitReConnect(false);
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,component-lookup,GetComponent<UnityTransport>(,403,"ding.Tasks.Task.FromResult(false); } var transport = manager.GetComponent<UnityTransport>(); if (transport == null) { LastLocalError = ""UnityTransport no encontrado.""; r"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,component-lookup,GetComponent<UnityTransport>(,510,"contrado.""; return """"; } var transport = manager.GetComponent<UnityTransport>(); if (transport == null) { LastRelayError = ""UnityTransport no encontrado.""; r"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,Awake,95,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,Start,661,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,OnDestroy,818,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,OnDestroy,841,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,OnDestroy,687,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,unity-callback,OnDestroy,710,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Duplicate authoritative server singleton rejected; keeping the persistent owner.""",99,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized client message from """,239,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Error leyendo mensaje: """,253,
@@ -8043,46 +8061,47 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-stri
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""NetworkManager.StartHost devolvió false para Relay.""",588,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Relay creado. """,607,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Error creando Relay: """,617,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Error en descubrimiento: """,732,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized ServerRpc message from """,868,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Ignored a message from a client that is no longer connected: """,897,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized chat payload.""",960,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected malformed game message: """,982,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected malformed chat message: """,995,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a game message from a PvP spectator.""",1352,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid sun collection payload: """,1386,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid client sun collection request.""",1398,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid item synchronization payload: """,1449,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an unauthorized client item synchronization request.""",1465,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected client-controlled card cooldown update; online client cooldown clearing is disabled pending an authoritative event.""",1498,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a team change after the PvP match started.""",1558,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a spectator exit during an active match.""",1596,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected client-controlled slot machine result; multiplayer slot machine is disabled pending server-authoritative redesign.""",1614,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a plant placement from an unselected or cooling-down card.""",1681,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected placement outside a map.""",1701,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a zombie placement from an unselected or cooling-down card.""",1808,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected placement outside a map.""",1828,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an unsupported tool action.""",1938,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a tool action with non-finite coordinates.""",1948,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid shovel action variant.""",1957,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a glove action without a valid entity ID.""",1965,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a card selection without a valid local slot ID.""",2055,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized public chat message.""",2117,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid private chat payload: """,2142,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid or oversized private chat message.""",2152,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Mensaje demasiado grande. Bytes={contentBytes}""",2205,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Jugador desconectado: """,2412,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] NGO desconectó al cliente: """,2469,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2719,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2725,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2731,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token expiry failed: """,2745,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2764,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2769,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2774,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2795,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2800,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2805,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized ServerRpc message from """,737,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Ignored a message from a client that is no longer connected: """,766,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized chat payload.""",829,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected malformed game message: """,851,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected malformed chat message: """,864,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a game message from a PvP spectator.""",1221,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid sun collection payload: """,1255,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid client sun collection request.""",1267,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid item synchronization payload: """,1318,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an unauthorized client item synchronization request.""",1334,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected client-controlled card cooldown update; online client cooldown clearing is disabled pending an authoritative event.""",1367,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a team change after the PvP match started.""",1427,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a spectator exit during an active match.""",1465,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected client-controlled slot machine result; multiplayer slot machine is disabled pending server-authoritative redesign.""",1483,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a plant placement from an unselected or cooling-down card.""",1550,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected placement outside a map.""",1570,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a zombie placement from an unselected or cooling-down card.""",1677,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected placement outside a map.""",1697,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an unsupported tool action.""",1807,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a tool action with non-finite coordinates.""",1817,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid shovel action variant.""",1826,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a glove action without a valid entity ID.""",1834,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected a card selection without a valid local slot ID.""",1924,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an oversized public chat message.""",1986,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Invalid private chat payload: """,2011,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Rejected an invalid or oversized private chat message.""",2021,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Mensaje demasiado grande. Bytes={contentBytes}""",2074,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Jugador desconectado: """,2281,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] NGO desconectó al cliente: """,2338,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2588,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2594,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token issuance failed: """,2600,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token expiry failed: """,2614,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2633,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2638,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token validation failed: """,2643,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2664,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2669,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,contract-string,"""[OnlineNetworkServer] Reconnect token rotation failed: """,2674,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,unity-callback,Start,24,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,contract-string,"""[OnlineNetworkServer] Error en descubrimiento: """,95,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,component-lookup,GetComponent<OnlineNetworkServer>(,19,ersistentOwner; private void Awake() { OnlineNetworkServer localServer = GetComponent<OnlineNetworkServer>(); OnlineNetworkServer existingServer = OnlineNetworkServer.Instance; if ((persistentOwner != null && p
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,unity-callback,Awake,17,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,unity-callback,OnDestroy,46,

@@ -607,6 +607,10 @@ def _responsibility_area(_path):
         return ("Gameplay world / MapManager spatial-query facade partial", "Keep the existing MapManager public query facade signatures on the original MonoBehaviour partial; preserve map order, strict map bounds, overload selection, null sentinels and delegation to the specialized map/grid/plant/selection services.")
     if _p == "01_Gameplay/World/MapManager.ZombieSpawning.cs":
         return ("Gameplay world / MapManager zombie-spawning partial", "Keep grave/water zombie spawn orchestration on the original MapManager MonoBehaviour partial; preserve dependency guards, lazy spawn-request order, RNG interleaving and ZombieManager.OutGround ownership.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs":
+        return ("Multiplayer / OnlineNetworkServer UDP discovery partial", "Keep the existing UDP LAN discovery socket/thread lifecycle, request/response envelope, JSON escaping and shutdown behavior on the original OnlineNetworkServer NetworkBehaviour partial.")
+    if _p == "03_Multiplayer/BattlePlayerList.Presentation.cs":
+        return ("Multiplayer / BattlePlayerList presentation partial", "Keep map-sprite updates, plant/zombie previews, grid selection and shovel/hammer presentation on the original BattlePlayerList MonoBehaviour while preserving its serialized view references and input ownership.")
     if _p == "Editor/MapManagerZombieSpawningPartialMigration.cs":
         return ("Editor MapManager zombie-spawn partial validator", "Verify grave/water spawn facade signatures remain on the compiled original MapManager component and retain their query-service handoffs.")
     if _p == "00_Core/AudioSettingsAdapter.cs":
@@ -793,6 +797,10 @@ for _r in script_rows:
         _tags.extend(["map-spatial-query", "grid-spatial-query", "plant-spatial-query", "partial-class", "compatibility-facade"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapManager.ZombieSpawning.cs":
         _tags.extend(["zombie-spawn-orchestration", "map-spawn-query-service", "rng-order", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs":
+        _tags.extend(["lan-udp-discovery", "network-thread-lifecycle", "wire-compatibility", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs":
+        _tags.extend(["battle-player-presentation", "plant-zombie-preview", "grid-selector", "shovel-animation", "partial-class"])
     if _path == "Assets/Editor/MapManagerZombieSpawningPartialMigration.cs":
         _tags.extend(["map-manager", "zombie-spawn-orchestration", "compiled-api-compatibility", "editor-validator"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
