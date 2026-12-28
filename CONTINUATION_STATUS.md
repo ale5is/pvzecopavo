@@ -2979,3 +2979,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1303/1303 PASS** con `-W error`. Auditoria estatica: **1003 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. Un basename duplicado conocido (`SwampStone.cs`) sigue siendo el mismo caso preexistente.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[SetPanelSettingsActionsPartialMigration] PASS`, `[SetPanelQuickChatPartialMigration] PASS` y `[PvZ Audit] Completed`. 0 errores C#; log: `AuditReports/UnityEditor/2026-12-28-setpanel-settings-actions-batch.log`.
 - No se modificaron escenas ni prefabs; se conservaron los 31 UnityEvents de SetPanel. Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Continuacion de refactorizacion: GuestPlayerManager auto-assignment partial - 28-12-2026
+
+- Se movieron `UpdateAutoAssignment`, `CleanupAssignments`, `IsGuestSlotActive`, `FindFreeGuestSlot`, `ActivateKeyboardAssignment`, `DeactivateKeyboardAssignment`, `IsAssignedGamepad` y `DeactivateSlot` a `GuestPlayerManager.AutoAssignment.cs`. El tipo original ahora es `partial`, conservando el mismo `GuestPlayerManager : MonoBehaviour`.
+- Comparacion contra `HEAD` previo: los **8 cuerpos de metodo son identicos**; SHA-256 de cada cuerpo verificado. Los campos serializados de asignacion, los indices runtime de slots y la llamada desde `Update()` permanecen intactos.
+- Se agrego `Pavo.EditorAudit.GuestPlayerManagerAutoAssignmentPartialMigration` al `ProjectAuditRunner`; valida las ocho declaraciones, el tipo compilado, los bindings y el flujo de teclado/gamepad/desconexion/`BuildPlayers`.
+- Suite Python completa: **1307/1307 PASS** con `-W error`. Auditoria estatica: **1005 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. Se actualizo el inventario y la propiedad de migracion para el partial.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerAutoAssignmentPartialMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-autoassignment-batch.log`.
+- No se cambiaron escenas, prefabs ni el protocolo de red. Unity GUI/Play Mode permanecieron cerrados.

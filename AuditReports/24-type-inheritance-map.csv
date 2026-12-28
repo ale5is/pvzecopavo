@@ -87,6 +87,8 @@ Assets/Editor/GridAreaEffectServiceMigration.cs,GridAreaEffectServiceMigration,,
 Assets/Editor/GridEnvironmentQueryServiceMigration.cs,GridEnvironmentQueryServiceMigration,,6
 Assets/Editor/GridSelectionServiceMigration.cs,GridSelectionServiceMigration,,5
 Assets/Editor/GridSpatialQueryServiceMigration.cs,GridSpatialQueryServiceMigration,,6
+Assets/Editor/GuestPlayerManagerAutoAssignmentPartialMigration.cs,GuestPlayerManagerAutoAssignmentPartialMigration,,9
+Assets/Editor/GuestPlayerManagerAutoAssignmentPartialMigration.cs,GuestPlayerManager,"MonoBehaviour"") && partialSource.Contains(""public partial class GuestPlayerManager"") && typeof(GuestPlayerManager).IsSubclassOf(typeof(MonoBehaviour)), ""Auto-assignment extraction must preserve the original GuestPlayerManager MonoBehaviour identity.""); MethodInfo[] compiled = typeof(GuestPlayerManager).GetMethods( BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); for (int i = 0; i < Methods.Length; i++)",24
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
 Assets/Editor/IZombieMapSetupServiceMigration.cs,IZombieMapSetupServiceMigration,,6
 Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,LanNetworkSmokeArchitectureMigration,,7
@@ -990,6 +992,7 @@ Assets/Scripts/03_Multiplayer/lan/HostButton.cs,HostButton,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/lan/JoinButton.cs,JoinButton,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/lan/LeaveGameButton.cs,LeaveGameButton,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/local/GuestPlayer.cs,GuestPlayer,,5
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.AutoAssignment.cs,GuestPlayerManager,,7
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,GuestPlayerManager,MonoBehaviour,11
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,Slot,,14
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,AutoJoinBinding,,83

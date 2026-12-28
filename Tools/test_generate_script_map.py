@@ -125,6 +125,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("PlayButtonSound", "SetActive", "SetCheck", "VolumeChange"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_guest_player_manager_auto_assignment_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.AutoAssignment.cs"]
+        self.assertEqual("Multiplayer", row["area"])
+        self.assertEqual("Multiplayer/GuestPlayerManager.AutoAssignment partial", row["destination_candidate"])
+        self.assertIn("GuestPlayerManager", row["types_and_bases"])
+        self.assertIn("auto-assignment", row["risk_tags"])
+        for method in ("UpdateAutoAssignment", "CleanupAssignments", "ActivateKeyboardAssignment", "DeactivateSlot"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
