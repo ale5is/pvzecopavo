@@ -3474,7 +3474,7 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 ## 185. OnlineNetworkServer ingress/authentication partial (28-12-2026)
 
 - Se movieron `HandleClientMessage`, `ConsumeMessageRate`, `HandleConnectionMessage` y `ValidatePlayer` a `OnlineNetworkServer.Ingress.cs`. El mismo componente conserva callbacks/transportes NGO, UDP y Relay, roster, lifecycle y token store.
-- Se preservan limites, orden de dispatch, protocol-version gate, validacion de nombre/contrase?a y compuerta de token de reconexion. El validador Editor confirma las cuatro firmas privadas compiladas en el componente original.
+- Se preservan limites, orden de dispatch, protocol-version gate, validacion de nombre/contraseña y compuerta de token de reconexion. El validador Editor confirma las cuatro firmas privadas compiladas en el componente original.
 - Suite Python completa: **1364/1364 PASS**; Unity Batch exit 0; `OnlineNetworkServerIngressPartialMigration` PASS. Commit `5f9668ef`.
 
 ## 186. NetworkMessageRateService extrae el estado de rate limits (28-12-2026)
@@ -3485,3 +3485,13 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - Suite Python completa: **1371/1371 PASS** con `-W error`; `compileall Tools`: PASS. Auditoria estatica: **1032 scripts**, 7172 archivos `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas de catalogo/script map. Se mantiene la colision conocida `SwampStone.cs` en dos rutas.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `NetworkMessageRateServiceMigration`, los cuatro validadores parciales del servidor y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-network-rate-service-batch-final.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Este bloque extrae RateLimitService, pero ServerMessageRouter, PlayerAuthenticator, AuthoritativePlant/ZombieHandlers y ReconnectService siguen pendientes; no se declara completa la refactorizacion de red ni la refactorizacion integral.
+
+
+## 187. PlayerAuthenticator pure service (28-12-2026)
+
+- Se extrajo la politica de autenticacion de jugadores de `OnlineNetworkServer.Ingress.cs` a `PlayerAuthenticator.TryValidate`, servicio C# puro sin `UnityEngine`, `GameManager` ni `LVManager`. El servidor conserva el adapter `ValidatePlayer`, entrega estado por parametros/delegates y mantiene el envio de errores por su API de red.
+- Se conserva el orden de validacion: null/availability de GameManager, version, rango de protocolo, nombre/control chars, colisiones host/players/clientes, rama de reconexion con token, password ordinal, capacidad, partida iniciada, save local y permisos de comandos. Los delegates de estado Unity se evaluan de forma diferida en el punto original de cada guard.
+- `PlayerAuthenticatorMigration` comprueba la composicion compilada y ejecuta casos C# para null/GameManager, version/protocolo, identidad, exclusion del mismo cliente, token valido/invalido, password, capacidad, partida/save/comandos y orden de evaluacion.
+- Suite Python completa: **1379/1379 PASS** con `-W error` (139.539 s); `compileall Tools`: PASS. Auditoria estatica: **1034 scripts**, 7174 `.meta`, 0 GUID duplicados, 0 filas faltantes/obsoletas de catalogo/script map; 111 GUID no-built-in unicos siguen sin resolver dentro de Assets (inventario existente, no se borraron ni sustituyeron).
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `PlayerAuthenticatorMigration` y `NetworkMessageRateServiceMigration` PASS, junto con los cuatro validadores parciales del servidor; `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-player-authenticator-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Quedan pendientes `ServerMessageRouter`, servicios de handlers autoritativos y `ReconnectService`; por tanto la refactorizacion de red y la integral siguen abiertas.

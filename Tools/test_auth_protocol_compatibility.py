@@ -27,6 +27,7 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
         cls.protocol = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs").read_text(encoding="utf-8")
         cls.player_info = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs").read_text(encoding="utf-8")
         cls.server = read_online_network_server_source(ROOT)
+        cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
         cls.reconnect_store = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs").read_text(encoding="utf-8")
         cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         cls.document = (ROOT / "MULTIPLAYER_AUTH_PROTOCOL.md").read_text(encoding="utf-8")
@@ -39,13 +40,13 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
         self.assertNotIn("ReconnectAuthProtocolVersion", self.server)
 
     def test_legacy_version_is_fresh_join_only_and_future_versions_are_rejected(self):
-        validate = method_body(self.server, "private bool ValidatePlayer(")
+        validate = method_body(self.authenticator, "public bool TryValidate(")
         self.assertIn("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion", validate)
         self.assertIn("info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion", validate)
-        reconnect_branch = validate.index("if (CanReConnect(info))")
+        reconnect_branch = validate.index("if (reconnectPlayers.Any(player => player?.Name == info.Name))")
         fresh_join_branch = validate.index("string clientPassword", reconnect_branch)
         self.assertLess(reconnect_branch, fresh_join_branch)
-        self.assertIn("HasValidReconnectToken(info)", validate[reconnect_branch:fresh_join_branch])
+        self.assertIn("hasValidReconnectToken(info)", validate[reconnect_branch:fresh_join_branch])
         self.assertIn("hostPassword", validate[fresh_join_branch:])
 
     def test_reconnect_requires_current_version_and_token_not_legacy_numeric_code(self):

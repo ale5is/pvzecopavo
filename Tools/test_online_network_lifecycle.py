@@ -31,6 +31,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = read_online_network_server_source(ROOT)
+        cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
         cls.ui = UI.read_text(encoding="utf-8")
         cls.services = SERVICES.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")
@@ -278,8 +279,8 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("SendJsonToClient(", load)
         self.assertIn("playerLoad.ReCntCode = 0", load)
 
-        validate_player = method_body(self.server, "private bool ValidatePlayer(")
-        self.assertIn("info.VersionCode != gm.VersionCode", validate_player)
+        validate_player = method_body(self.authenticator, "public bool TryValidate(")
+        self.assertIn("info.VersionCode != serverVersionCode", validate_player)
         self.assertIn("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion", validate_player)
         self.assertIn("info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion", validate_player)
 
@@ -288,9 +289,9 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertLess(connection.index("ValidatePlayer("), connection.index("clientPlayers[clientId] = info"))
         self.assertLess(connection.index("clientPlayers[clientId] = info"), connection.index("AddPlayerFromClient("))
 
-        validate = method_body(self.server, "private bool ValidatePlayer(")
-        reconnect_validation = validate[validate.index("if (CanReConnect(info))"):]
-        self.assertLess(reconnect_validation.index("HasValidReconnectToken(info)"),
+        validate = method_body(self.authenticator, "public bool TryValidate(")
+        reconnect_validation = validate[validate.index("if (reconnectPlayers.Any(player => player?.Name == info.Name))"):]
+        self.assertLess(reconnect_validation.index("hasValidReconnectToken(info)"),
                         reconnect_validation.index("return true"))
 
         add = method_body(self.server, "private void AddPlayerFromClient(")

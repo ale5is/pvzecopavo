@@ -76,6 +76,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     }
 
     private readonly NetworkMessageRateService rateLimitService = new();
+    private readonly PlayerAuthenticator playerAuthenticator = new();
 
     private int itemId;
 

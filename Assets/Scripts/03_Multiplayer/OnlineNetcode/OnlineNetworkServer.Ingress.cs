@@ -192,169 +192,28 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         PlayerInfo info,
         ulong clientId)
     {
-        if (info == null)
+        var gm = GameManager.Instance;
+        if (playerAuthenticator.TryValidate(
+                info,
+                clientId,
+                gm != null,
+                gm?.VersionCode,
+                hostPassword,
+                hostPlayer,
+                players,
+                clientPlayers,
+                reConnectPlayer,
+                () => LVManager.Instance?.InGame == true,
+                () => gm.LocalPlayerSave != null,
+                () => gm.LocalPlayerSave.CmdEnable,
+                HasValidReconnectToken,
+                out string failureMessage))
         {
-            SendFailConnectMsg(
-                "Información del jugador no válida.",
-                clientId);
-
-            return false;
-        }
-
-        var gm =
-            GameManager.Instance;
-
-        if (gm == null)
-        {
-            SendFailConnectMsg(
-                "GameManager no está disponible.",
-                clientId);
-
-            return false;
-        }
-
-        if (info.VersionCode != gm.VersionCode)
-        {
-            SendFailConnectMsg(
-                "Diferente a la versión del juego del servidor. " +
-                "Versión del juego del servidor :v" +
-                gm.VersionCode,
-                clientId);
-
-            return false;
-        }
-
-        if (info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion ||
-            info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion)
-        {
-            SendFailConnectMsg(
-                "Protocolo de autenticación no compatible con este servidor.",
-                clientId);
-            return false;
-        }
-
-        // Player names are used as identity keys by reconnect, PvP teams,
-        // card ownership and private messaging. Validate them before either
-        // the new-connection or reconnect path can accept the identity.
-        if (string.IsNullOrWhiteSpace(info.Name) ||
-            info.Name.Length > 64 ||
-            info.Name.Any(char.IsControl))
-        {
-            SendFailConnectMsg(
-                "El nombre del jugador no es válido.",
-                clientId);
-
-            return false;
-        }
-
-        if (hostPlayer?.Name == info.Name ||
-            players.Any(p => p?.Name == info.Name) ||
-            clientPlayers.Any(pair =>
-                pair.Key != clientId &&
-                pair.Value?.Name == info.Name))
-        {
-            SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
-                "no se pudo unir a la partida.",
-                clientId);
-
-            return false;
-        }
-
-        if (CanReConnect(info))
-        {
-            if (!HasValidReconnectToken(info))
-            {
-                SendFailConnectMsg(
-                    "Token de reconexión inválido o vencido. Vuelve a unirte a la partida.",
-                    clientId);
-
-                return false;
-            }
-
             return true;
         }
 
-        string clientPassword =
-            (info.Password ?? "").Trim();
-
-        string serverPassword =
-            (hostPassword ?? "").Trim();
-
-        if (!string.IsNullOrEmpty(serverPassword) &&
-            !string.Equals(
-                clientPassword,
-                serverPassword,
-                StringComparison.Ordinal))
-        {
-            SendFailConnectMsg(
-                "Contraseña incorrecta; no se pudo unir.",
-                clientId);
-
-            return false;
-        }
-
-        if (players.Count >= 3)
-        {
-            SendFailConnectMsg(
-                "Server lleno; error al unirse.",
-                clientId);
-
-            return false;
-        }
-
-        if (hostPlayer?.Name == info.Name)
-        {
-            SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
-                "no se pudo unir a la partida.",
-                clientId);
-
-            return false;
-        }
-
-        if (LVManager.Instance?.InGame == true)
-        {
-            SendFailConnectMsg(
-                "La partida ya ha comenzado; no se pudo unir.",
-                clientId);
-
-            return false;
-        }
-
-        if (gm.LocalPlayerSave == null)
-        {
-            SendFailConnectMsg(
-                "No se pudo cargar la información del jugador.",
-                clientId);
-
-            return false;
-        }
-
-        if (info.CmdEnable !=
-            gm.LocalPlayerSave.CmdEnable)
-        {
-            SendFailConnectMsg(
-                info.CmdEnable
-                    ? "Has habilitado los comandos, pero el servidor no; no puedes unirte"
-                    : "No has habilitado los comandos, pero el servidor sí; no puedes unirte",
-                clientId);
-
-            return false;
-        }
-
-        if (players.Any(
-                p => p?.Name == info.Name))
-        {
-            SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
-                "no se pudo unir a la partida.",
-                clientId);
-
-            return false;
-        }
-
-        return true;
+        SendFailConnectMsg(failureMessage, clientId);
+        return false;
     }
 
 }

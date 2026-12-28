@@ -161,7 +161,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,87
 Assets/Editor/NetworkManagerSingletonGuardMigration.cs,NetworkManagerSingletonGuardMigration,,11
 Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs,NetworkManagerSingletonGuardMigrationTests,,5
-Assets/Editor/NetworkMessageRateServiceMigration.cs,NetworkMessageRateServiceMigration,,6
+Assets/Editor/NetworkMessageRateServiceMigration.cs,NetworkMessageRateServiceMigration,,7
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,14
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ObstacleQueryServiceMigration.cs,ObstacleQueryServiceMigration,,6
@@ -222,6 +222,7 @@ Assets/Editor/PlantManagerRollingNutRegistryTests.cs,PlantManagerRollingNutRegis
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContextMigration,,7
 Assets/Editor/PlantSpatialQueryServiceMigration.cs,PlantSpatialQueryServiceMigration,,5
 Assets/Editor/PlantUnlockServiceMigration.cs,PlantUnlockServiceMigration,,7
+Assets/Editor/PlayerAuthenticatorMigration.cs,PlayerAuthenticatorMigration,,7
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
 Assets/Editor/PlayerResourceLedgerMigration.cs,PlayerResourceLedgerMigration,,5
 Assets/Editor/PlayerShowPresentationMigration.cs,PlayerShowPresentationMigration,,18
@@ -1099,6 +1100,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,OnlineNetworkServerSingletonGuard,MonoBehaviour,13
+Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs,PlayerAuthenticator,,7
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ReconnectCredentialStore,,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,Credential,,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/RelayNetworkSmokeRunner.cs,RelayNetworkSmokeRunner,MonoBehaviour,15

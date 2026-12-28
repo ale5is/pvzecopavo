@@ -3134,5 +3134,15 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `NetworkMessageRateServiceMigration` valida por reflection la composicion compilada y ejecuta checks C# reales de limites, independencia, rollback y cleanup; registrado en `ProjectAuditRunner`. Se actualizaron contratos de red y script map.
 - Suite Python completa: **1371/1371 PASS** con `-W error` (122.443 s); `compileall Tools`: PASS. Auditoria estatica: **1032 scripts**, 7172 archivos `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas. Colision conocida `SwampStone.cs` preservada.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; `[NetworkMessageRateServiceMigration] PASS`, los validadores Discovery/Outbound/Gameplay/Ingress PASS y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-network-rate-service-batch-final.log`.
-- El primer batch de esta extraccion detecto una asercion demasiado estricta en el validador de thresholds (formato multil?nea); se corrigio a comparacion normalizada y el batch final completo paso. No se cambio ningun limite de runtime.
+- El primer batch de esta extraccion detecto una asercion demasiado estricta en el validador de thresholds (formato multiínea); se corrigio a comparacion normalizada y el batch final completo paso. No se cambio ningun limite de runtime.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservaron los cambios locales ajenos. Unity GUI sigue cerrado; `ServerMessageRouter`, `PlayerAuthenticator`, handlers autoritativos como servicios y `ReconnectService` siguen pendientes.
+
+
+## Continuacion de refactorizacion: PlayerAuthenticator pure authentication policy service - 28-12-2026
+
+- Se extrajo `PlayerAuthenticator.TryValidate` como servicio C# puro. `OnlineNetworkServer.ValidatePlayer` queda como adapter que proporciona identidad/estado, token validator y callbacks de error; no se movio el transporte ni se agrego componente de escena.
+- Se preservo el orden completo de los gates de autenticacion y reconexion, incluidas colisiones por nombre, exclusion del mismo clientId, token requerido, password trim + ordinal, capacidad de tres jugadores, partida iniciada, save local y compatibilidad de permisos. Las lecturas Unity de estado de partida/save/comandos se pasan como delegates y se ejecutan solo al alcanzar esos gates.
+- `PlayerAuthenticatorMigration` ejecuta casos C# reales y verifica el tipo compilado, el adapter y los mensajes de rechazo. Quedo registrado en `ProjectAuditRunner`.
+- Suite Python completa: **1379/1379 PASS** con `-W error` (139.539 s); `compileall Tools`: PASS. Auditoria: **1034 scripts**, 7174 `.meta`, 0 GUID duplicados y 0 filas faltantes/obsoletas; se mantienen 111 GUID no-built-in unicos sin resolver y la colision conocida de basename `SwampStone.cs`.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-player-authenticator-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservan los cambios locales ajenos. `ServerMessageRouter`, servicios de handlers autoritativos y `ReconnectService` siguen pendientes; Unity GUI permanece cerrado.

@@ -125,6 +125,7 @@ public static class ProjectAuditRunner
             OnlineNetworkServerGameplayMessagesPartialMigration.ValidateCurrentProject();
             OnlineNetworkServerIngressPartialMigration.ValidateCurrentProject();
             NetworkMessageRateServiceMigration.ValidateCurrentProject();
+            PlayerAuthenticatorMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OnlineNetworkClientSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();

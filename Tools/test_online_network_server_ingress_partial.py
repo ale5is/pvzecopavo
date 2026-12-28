@@ -12,7 +12,7 @@ MAIN = SERVER_DIR / "OnlineNetworkServer.cs"
 PARTIAL = SERVER_DIR / "OnlineNetworkServer.Ingress.cs"
 MIGRATION = ROOT / "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs"
 METHODS = ("HandleClientMessage", "ConsumeMessageRate", "HandleConnectionMessage", "ValidatePlayer")
-EXPECTED_BLOCK_SHA256 = "22b658bd79eb6c1cdfe5d5bd57bfe3b2bb3539dfe214250209f1f646c37038e2"
+EXPECTED_BLOCK_SHA256 = "ef420306a9e328699535c33d57d0074570bd50e485ef1c3934c493547ff3e599"
 
 
 def body(source: str, signature: str) -> str:
@@ -34,6 +34,7 @@ class OnlineNetworkServerIngressPartialTests(unittest.TestCase):
         cls.partial = PARTIAL.read_text(encoding="utf-8")
         cls.migration = MIGRATION.read_text(encoding="utf-8")
         cls.rate_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs").read_text(encoding="utf-8")
+        cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
     def test_ingress_block_matches_the_frozen_rate_service_facade_contract(self):
@@ -65,13 +66,16 @@ class OnlineNetworkServerIngressPartialTests(unittest.TestCase):
         self.assertLess(service.index("window.Count >= limit"), service.index("window.Count++"))
 
     def test_authentication_checks_protocol_identity_reconnect_and_password(self):
-        validate = body(self.partial, "private bool ValidatePlayer(")
-        self.assertLess(validate.index("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion"), validate.index("if (CanReConnect(info))"))
-        reconnect = validate.index("if (CanReConnect(info))")
+        validate = body(self.authenticator, "public bool TryValidate(")
+        self.assertLess(validate.index("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion"), validate.index("if (reconnectPlayers.Any"))
+        reconnect = validate.index("if (reconnectPlayers.Any")
         password = validate.index("string clientPassword", reconnect)
-        self.assertIn("HasValidReconnectToken(info)", validate[reconnect:password])
+        self.assertIn("hasValidReconnectToken(info)", validate[reconnect:password])
         self.assertIn("StringComparison.Ordinal", validate[password:])
         self.assertIn("info.Name.Any(char.IsControl)", validate)
+        wrapper = body(self.partial, "private bool ValidatePlayer(")
+        self.assertIn("playerAuthenticator.TryValidate(", wrapper)
+        self.assertIn("SendFailConnectMsg(failureMessage, clientId)", wrapper)
 
     def test_compiled_editor_validator_is_registered_and_composite_reader_sees_partial(self):
         self.assertIn("GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)", self.migration)
