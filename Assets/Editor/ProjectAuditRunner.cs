@@ -134,6 +134,7 @@ public static class ProjectAuditRunner
             OnlineNetworkClientOutboundMessagesPartialMigration.ValidateCurrentProject();
             OnlineNetworkClientConnectionLifecyclePartialMigration.ValidateCurrentProject();
             OnlineNetworkClientConnectionMessagesPartialMigration.ValidateCurrentProject();
+            OnlineNetworkClientTransportPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.UIPlantCardNCSeedBankContextMigration.ValidateCurrentProject();
@@ -953,7 +954,8 @@ public static class ProjectAuditRunner
     private static void AuditLegacyUdpTransportConfiguration()
     {
         Summary.AppendLine("## LAN and Relay legacy UDP transport configuration");
-        string client = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs");
+        string client = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs") +
+            File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs");
         string server = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs");
         bool clientUdp = client.Contains("RelayConnectionType = \"udp\"") && client.Contains("SetConnectionData(") &&
             !client.Contains("LanTransportSecurity") && !client.Contains("ValidateEncryptedTransport");

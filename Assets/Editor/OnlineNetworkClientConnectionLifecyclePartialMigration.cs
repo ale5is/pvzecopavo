@@ -27,6 +27,7 @@ public static class OnlineNetworkClientConnectionLifecyclePartialMigration
         string directory = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "Scripts/03_Multiplayer/OnlineNetcode"));
         string main = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.cs"));
         string partial = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.ConnectionLifecycle.cs"));
+        string transport = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.Transport.cs"));
         const string declaration = "public partial class OnlineNetworkClient : MonoBehaviour";
         Require(main.Contains(declaration) && partial.Contains(declaration), "Connection lifecycle methods must remain on the original OnlineNetworkClient MonoBehaviour.");
         Require(main.Contains("private void Awake(") && main.Contains("private void OnDestroy(") && main.Contains("public void CancelRelayJoin() => CancelPendingClientJoin();"),
@@ -67,7 +68,7 @@ public static class OnlineNetworkClientConnectionLifecyclePartialMigration
         Require(main.Contains("TransportConnectionTimeoutSeconds") && main.Contains("ConnectionResponseTimeoutSeconds") &&
                 partial.Contains("TransportConnectionTimeoutSeconds") && partial.Contains("ConnectionResponseTimeoutSeconds"),
             "Connection and response timeout constants must remain declared and used.");
-        Require(main.Contains("private void RegisterNetworkCallbacks(") && main.Contains("private void RegisterMessageHandler(") &&
+        Require(transport.Contains("private void RegisterNetworkCallbacks(") && transport.Contains("private void RegisterMessageHandler(") &&
                 partial.Contains("RegisterNetworkCallbacks();") && partial.Contains("RegisterMessageHandler();"),
             "The extracted connection lifecycle must continue registering the original transport callbacks and message handler.");
 

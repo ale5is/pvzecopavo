@@ -623,6 +623,10 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineNetworkClient connection lifecycle partial", "Keep join, Relay allocation, handshake, timeout, disconnect and reconnect lifecycle methods on the original OnlineNetworkClient MonoBehaviour; preserve public API, protocol/token behavior, callback order, UDP transport and cancellation generations.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs":
         return ("Multiplayer / OnlineNetworkClient connection response partial", "Keep type-0 connection response handling and deferred online player-list delivery on the original OnlineNetworkClient MonoBehaviour; preserve reconnect token handling, both player-list updates and pending-state cleanup.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs":
+        return ("Multiplayer / OnlineNetworkClient message dispatch partial", "Keep the central server-message type dispatcher and malformed-message exception boundary on the original OnlineNetworkClient MonoBehaviour; preserve category order and routing to connection, gameplay, spawn, world and command handlers.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs":
+        return ("Multiplayer / OnlineNetworkClient transport partial", "Keep named-message registration, NGO connection callbacks, direct UDP configuration and client SendMsg host loopback on the original OnlineNetworkClient MonoBehaviour; preserve server-origin and packet-size receive guards.")
     if _p == "00_Core/IOnlinePlacementContext.cs":
         return ("Core / online placement context", "Expose only plant/zombie cost/order and card-column operations needed by authoritative placement; keep the broad SeedBank network/UI context out of the server placement boundary.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -647,6 +651,10 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the nineteen compiled client join/reconnect/timeout methods, public return types, handshake and callback lifecycle without scene mutation.")
     if _p == "Editor/OnlineNetworkClientConnectionMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the three compiled connection response/player-list handlers, type-0 dispatch and deferred dual-list delivery without scene mutation.")
+    if _p == "Editor/OnlineNetworkClientTransportPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the six compiled client transport methods, direct UDP, callback symmetry, packet guards and local-host loopback without scene mutation.")
+    if _p == "Editor/OnlineNetworkClientGameplayMessagesPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate the eight compiled gameplay receivers and the separate central message-dispatch partial, DTO validation and SeedBank context operations without scene mutation.")
     if _p == "Editor/OnlineNetworkServerIngressPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the four ingress, rate-limit and authentication methods remain private compiled instance methods on the original OnlineNetworkServer component.")
     if _p == "Editor/NetworkMessageRateServiceMigration.cs":
@@ -863,6 +871,10 @@ for _r in script_rows:
         _tags.extend(["client-connection-lifecycle", "join-relay", "reconnect", "timeouts", "callback-lifecycle", "partial-class"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs":
         _tags.extend(["client-connection-responses", "reconnect-handshake", "player-list-sync", "pending-state", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs":
+        _tags.extend(["client-message-dispatch", "server-message-categories", "malformed-message-guard", "protocol-routing", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs":
+        _tags.extend(["client-transport", "udp", "ngo-messaging", "callback-registration", "host-loopback", "partial-class"])
     if _path == "Assets/Scripts/00_Core/IOnlinePlacementContext.cs":
         _tags.extend(["online-placement-context", "plant-placement", "zombie-placement", "narrow-capability", "interface-contract"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -887,6 +899,10 @@ for _r in script_rows:
         _tags.extend(["editor-only", "client-connection-lifecycle", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkClientConnectionMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "client-connection-responses", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/OnlineNetworkClientTransportPartialMigration.cs":
+        _tags.extend(["editor-only", "client-transport", "udp-and-ngo-validation", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/OnlineNetworkClientGameplayMessagesPartialMigration.cs":
+        _tags.extend(["editor-only", "client-gameplay-message-handlers", "message-dispatch-partial", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs":
         _tags.extend(["editor-only", "server-ingress", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Editor/NetworkMessageRateServiceMigration.cs":

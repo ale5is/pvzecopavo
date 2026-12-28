@@ -3,6 +3,8 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 MODULE_PATH = Path(__file__).with_name("prepare_host_loopback_fix.py")
 SPEC = importlib.util.spec_from_file_location("host_loopback_fix", MODULE_PATH)
@@ -97,8 +99,8 @@ class HostLoopbackFixTests(unittest.TestCase):
 
     def test_real_repository_host_and_remote_contract(self):
         root = MODULE_PATH.resolve().parents[1]
-        server = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
-        client = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
+        server = read_online_network_server_source(root)
+        client = read_online_network_client_source(root)
         TOOL.validate_contract(server, client)
         fixed = TOOL.transform(server)
         TOOL.validate_contract(fixed, client)

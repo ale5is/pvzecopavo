@@ -11,10 +11,10 @@ import difflib
 import re
 import sys
 from pathlib import Path
+from online_network_client_source import read_online_network_client_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
-CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
 
 
 def matching_brace(source: str, opening: int) -> int:
@@ -254,7 +254,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         server = SERVER.read_text(encoding="utf-8")
-        client = CLIENT.read_text(encoding="utf-8")
+        client = read_online_network_client_source(ROOT)
         validate_contract(server, client)
         updated = transform(server)
         validate_contract(updated, client)

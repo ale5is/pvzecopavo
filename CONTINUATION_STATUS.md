@@ -3212,3 +3212,17 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1421/1421 PASS** con `-W error` (132.924 s); `compileall Tools`: PASS. Auditoria estatica: **1049 scripts**, 7189 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS ni excepciones de validacion; los cuatro validadores de partials del cliente y `[ReConnectPresentationMigration] PASS` completaron, seguido de `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-client-connection-messages-verified-batch.log`.
 - Sin cambios de escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 194. OnlineNetworkClient message dispatch partial (28-12-2026)
+
+- Se movio `ProcessMessage` a `OnlineNetworkClient.MessageDispatch.cs`. `ReceiveMessage` permanece en el archivo principal y llama al dispatcher; el dispatcher conserva el orden de categorias 0-4, early returns y la barrera de excepcion para mensajes malformados.
+- El cuerpo se compara por SHA-256; se actualizaron los validadores compilados de gameplay/connection responses y los tests para inspeccionar el partial correcto. Se actualizo el helper de auditoria, mapa y ledger. Validacion en curso.
+
+## 195. OnlineNetworkClient transport partial (28-12-2026)
+
+- Se movieron seis metodos de transporte a `OnlineNetworkClient.Transport.cs`: registro/limpieza del named-message handler, registro/limpieza de callbacks NGO, configuracion LAN UDP y `SendMsg`. Se mantienen `ReceiveMessage` y sus guardas de servidor/paquete en el archivo principal.
+- Los seis cuerpos se comparan por SHA-256. Se preservan el mismo `MessageName`, callbacks simetricos, `SetConnectionData`/UDP, validacion de puertos, serializacion type1/type2/content, loopback local hacia `OnlineNetworkServer.ReceiveClientMessage` y envio NGO remoto.
+- Se agrego `OnlineNetworkClientTransportPartialMigration` y se adaptaron los validadores de gameplay, outbound, lifecycle, LAN smoke y auditoria agregada para leer el transporte parcial. Se actualizo el preparador read-only `prepare_host_loopback_fix.py` y su test para inspeccionar el cliente compuesto, dado que `SendMsg` ya reside en el partial de transporte.
+- Suite Python completa: **1427/1427 PASS** con `-W error` (122.286 s); `compileall Tools`: PASS. Auditoria estatica: **1052 scripts**, 7192 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS ni excepciones de validacion; `OnlineNetworkClientTransportPartialMigration` PASS, `[PvZ Audit] Completed`; auditoria LAN/Relay UDP **3/3 PASS** (cliente directo, host directo, Relay UDP). Log: `AuditReports/UnityEditor/2026-12-28-client-transport-final-batch.log`.
+- No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

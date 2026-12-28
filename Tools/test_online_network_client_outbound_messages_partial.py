@@ -52,6 +52,7 @@ class OnlineNetworkClientOutboundMessagesPartialTests(unittest.TestCase):
     def setUpClass(cls):
         cls.main = MAIN.read_text(encoding="utf-8")
         cls.partial = PARTIAL.read_text(encoding="utf-8")
+        cls.transport = (DIRECTORY / "OnlineNetworkClient.Transport.cs").read_text(encoding="utf-8")
         cls.combined = read_online_network_client_source(ROOT)
         cls.validator = VALIDATOR.read_text(encoding="utf-8")
 
@@ -71,8 +72,8 @@ class OnlineNetworkClientOutboundMessagesPartialTests(unittest.TestCase):
         self.assertIn("OnlineNetworkClient.OutboundMessages.cs", str(PARTIAL))
 
     def test_sendmsg_transport_and_host_loopback_remain_in_main_component(self):
-        self.assertIn("private void SendMsg(", self.main)
-        send = method_body(self.main, "private void SendMsg(")
+        self.assertIn("private void SendMsg(", self.transport)
+        send = method_body(self.transport, "private void SendMsg(")
         self.assertIn("OnlineNetworkServer.Instance?", send)
         self.assertIn("ReceiveClientMessage(", send)
         self.assertIn("SendNamedMessage(", send)

@@ -8,7 +8,8 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
-            string client = Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs");
+            string client = Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs") +
+                Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs");
             string server = Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs");
             string runner = Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeRunner.cs");
             string options = Read("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeOptions.cs");

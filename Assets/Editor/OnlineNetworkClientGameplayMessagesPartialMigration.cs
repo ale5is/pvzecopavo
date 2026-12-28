@@ -16,9 +16,11 @@ public static class OnlineNetworkClientGameplayMessagesPartialMigration
         string directory = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "Scripts/03_Multiplayer/OnlineNetcode"));
         string main = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.cs"));
         string partial = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.GameplayMessages.cs"));
-        Require(main.Contains(declaration) && partial.Contains(declaration), "Gameplay handlers must remain on the original OnlineNetworkClient MonoBehaviour.");
-        Require(main.Contains("private void ProcessMessage(") && main.Contains("RegisterNamedMessageHandler(") && main.Contains("ReceiveMessage"),
-            "The original receive/transport entry point and named-message registration must remain on OnlineNetworkClient.cs.");
+        string dispatchSource = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.MessageDispatch.cs"));
+        string transportSource = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.Transport.cs"));
+        Require(main.Contains(declaration) && partial.Contains(declaration) && dispatchSource.Contains(declaration) && transportSource.Contains(declaration), "Gameplay handlers, dispatch and transport must remain on the original OnlineNetworkClient MonoBehaviour.");
+        Require(main.Contains("public void ReceiveMessage(") && transportSource.Contains("RegisterNamedMessageHandler("),
+            "The original receive callback and separate named-message registration must remain on OnlineNetworkClient.");
 
         MethodInfo[] methods = typeof(OnlineNetworkClient).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
         int count = 0;
@@ -44,7 +46,7 @@ public static class OnlineNetworkClientGameplayMessagesPartialMigration
         Require(partial.Contains("public void SynItem(") && !main.Contains("public void SynItem("),
             "SynItem must remain public and be declared only in the gameplay partial.");
 
-        string dispatch = ExtractMethod(main, "private void ProcessMessage(");
+        string dispatch = ExtractMethod(dispatchSource, "private void ProcessMessage(");
         foreach (string name in new[] { "ProcessGame", "ProcessSpawn", "ProcessWorld", "ProcessCommand" })
             Require(dispatch.Contains(name + "("), "Receive dispatch must keep routing to " + name + ".");
         Require(dispatch.Contains("catch (Exception exception)") && dispatch.Contains("Rejected malformed server message"),

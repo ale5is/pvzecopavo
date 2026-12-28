@@ -32,6 +32,7 @@ class OnlineNetworkClientConnectionMessagesPartialTests(unittest.TestCase):
     def setUpClass(cls):
         cls.main = MAIN.read_text(encoding="utf-8")
         cls.partial = PARTIAL.read_text(encoding="utf-8")
+        cls.dispatch = (DIRECTORY / "OnlineNetworkClient.MessageDispatch.cs").read_text(encoding="utf-8")
         cls.combined = read_online_network_client_source(ROOT)
         cls.validator = VALIDATOR.read_text(encoding="utf-8")
 
@@ -43,11 +44,13 @@ class OnlineNetworkClientConnectionMessagesPartialTests(unittest.TestCase):
                 self.assertNotIn(signature, self.main)
 
     def test_type_zero_dispatch_and_update_still_reach_extracted_handlers(self):
-        dispatch = method_body(self.main, "private void ProcessMessage(")
+        dispatch = method_body(self.dispatch, "private void ProcessMessage(")
         update = method_body(self.main, "private void Update(")
         self.assertIn("if (type1 == 0)", dispatch)
         self.assertIn("ProcessConnection(", dispatch)
         self.assertIn("ProcessPendingOnlinePlayerInfo()", update)
+        dispatch = method_body(self.dispatch, "private void ProcessMessage(")
+        self.assertEqual("8d48ece8914a0328115978d7320e30f1d127acc480809e2a583e26505ce36fdb", hashlib.sha256(dispatch.encode()).hexdigest())
 
     def test_reconnect_and_dual_player_list_delivery_are_preserved(self):
         connection = method_body(self.partial, "private void ProcessConnection(")

@@ -250,6 +250,23 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_online_network_client_transport_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkClient transport partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkClient transport partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkClient", row["types_and_bases"])
+        self.assertIn("client-transport", row["risk_tags"])
+        for method in ("RegisterMessageHandler", "RegisterNetworkCallbacks", "ConfigureTransport", "SendMsg"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
+    def test_online_network_client_message_dispatch_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkClient message dispatch partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkClient message dispatch partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkClient", row["types_and_bases"])
+        self.assertIn("client-message-dispatch", row["risk_tags"])
+        self.assertIn("ProcessMessage", row["method_signatures_and_lines"])
+
     def test_online_network_client_connection_messages_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.ConnectionMessages.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkClient connection response partial", row["area"])

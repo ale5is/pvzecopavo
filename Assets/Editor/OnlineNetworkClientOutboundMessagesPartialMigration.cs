@@ -28,10 +28,11 @@ public static class OnlineNetworkClientOutboundMessagesPartialMigration
         string directory = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "Scripts/03_Multiplayer/OnlineNetcode"));
         string main = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.cs"));
         string partial = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.OutboundMessages.cs"));
+        string transport = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.Transport.cs"));
         const string declaration = "public partial class OnlineNetworkClient : MonoBehaviour";
-        Require(main.Contains(declaration) && partial.Contains(declaration), "Outbound methods must remain on the original OnlineNetworkClient MonoBehaviour.");
-        Require(main.Contains("private void SendMsg(") && main.Contains("OnlineNetworkServer.Instance?") && main.Contains("ReceiveClientMessage("),
-            "The SendMsg transport facade and local-host loopback must remain in the main client component.");
+        Require(main.Contains(declaration) && partial.Contains(declaration) && transport.Contains(declaration), "Outbound methods must remain on the original OnlineNetworkClient MonoBehaviour.");
+        Require(transport.Contains("private void SendMsg(") && transport.Contains("OnlineNetworkServer.Instance?") && transport.Contains("ReceiveClientMessage("),
+            "The SendMsg transport facade and local-host loopback must remain in the transport partial.");
 
         int count = 0;
         MethodInfo[] compiled = typeof(OnlineNetworkClient).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);

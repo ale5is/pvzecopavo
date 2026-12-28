@@ -40,6 +40,8 @@ class OnlineNetworkClientGameplayMessagesPartialTests(unittest.TestCase):
     def setUpClass(cls):
         cls.main = MAIN.read_text(encoding="utf-8")
         cls.partial = PARTIAL.read_text(encoding="utf-8")
+        cls.dispatch = (DIRECTORY / "OnlineNetworkClient.MessageDispatch.cs").read_text(encoding="utf-8")
+        cls.transport = (DIRECTORY / "OnlineNetworkClient.Transport.cs").read_text(encoding="utf-8")
         cls.combined = read_online_network_client_source(ROOT)
         cls.validator = VALIDATOR.read_text(encoding="utf-8")
 
@@ -50,12 +52,12 @@ class OnlineNetworkClientGameplayMessagesPartialTests(unittest.TestCase):
                 self.assertEqual(expected, hashlib.sha256(method_body(self.partial, signature).encode()).hexdigest())
                 self.assertNotIn(signature, self.main)
 
-    def test_dispatch_and_transport_entry_points_stay_in_the_main_partial(self):
-        dispatch = method_body(self.main, "private void ProcessMessage(")
+    def test_receive_callback_stays_in_main_while_dispatch_and_registration_are_separate(self):
+        dispatch = method_body(self.dispatch, "private void ProcessMessage(")
         for name in ("ProcessGame", "ProcessSpawn", "ProcessWorld", "ProcessCommand"):
             self.assertIn(name + "(", dispatch)
         self.assertIn("catch (Exception exception)", dispatch)
-        self.assertIn("RegisterNamedMessageHandler(", self.main)
+        self.assertIn("RegisterNamedMessageHandler(", self.transport)
         self.assertIn("ReceiveMessage", self.main)
         self.assertIn("public partial class OnlineNetworkClient : MonoBehaviour", self.main)
         self.assertIn("public partial class OnlineNetworkClient : MonoBehaviour", self.partial)
