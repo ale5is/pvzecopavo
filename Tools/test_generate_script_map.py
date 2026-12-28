@@ -134,6 +134,23 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("UpdateAutoAssignment", "CleanupAssignments", "ActivateKeyboardAssignment", "DeactivateSlot"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_guest_player_manager_placement_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Placement.cs"]
+        self.assertEqual("Multiplayer", row["area"])
+        self.assertEqual("Multiplayer/GuestPlayerManager.Placement partial", row["destination_candidate"])
+        self.assertIn("GuestPlayerManager", row["types_and_bases"])
+        self.assertIn("guest-placement", row["risk_tags"])
+        for method in ("OnPlayerConfirm", "PlaceGuestPlant"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
+    def test_guest_player_manager_collection_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Collection.cs"]
+        self.assertEqual("Multiplayer", row["area"])
+        self.assertEqual("Multiplayer/GuestPlayerManager.Collection partial", row["destination_candidate"])
+        self.assertIn("GuestPlayerManager", row["types_and_bases"])
+        self.assertIn("guest-collection", row["risk_tags"])
+        self.assertIn("CollectObjectsForPlayer", row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))

@@ -17,6 +17,11 @@ def source(relative):
         return read_plant_card_source(ROOT)
     if relative == "Assets/Scripts/05_UI/CreatePanel.cs":
         return read_create_panel_source(ROOT)
+    if relative == "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs":
+        return (
+            (ROOT / relative).read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Placement.cs").read_text(encoding="utf-8")
+        )
     return (ROOT / relative).read_text(encoding="utf-8")
 
 

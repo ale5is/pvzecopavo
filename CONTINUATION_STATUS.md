@@ -2989,3 +2989,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1307/1307 PASS** con `-W error`. Auditoria estatica: **1005 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. Se actualizo el inventario y la propiedad de migracion para el partial.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerAutoAssignmentPartialMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-autoassignment-batch.log`.
 - No se cambiaron escenas, prefabs ni el protocolo de red. Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Continuacion de refactorizacion: GuestPlayerManager placement/collection partials - 28-12-2026
+
+- Se movieron `OnPlayerConfirm` y `PlaceGuestPlant` a `GuestPlayerManager.Placement.cs`, y `CollectObjectsForPlayer` a `GuestPlayerManager.Collection.cs`. Los **3 cuerpos de metodo son identicos** a `HEAD` previo; SHA-256 de cada cuerpo verificado.
+- Se mantuvieron en el manager original `Update`, `GetCellSize`, el buffer de colliders, el set de conveyor, el contexto SeedBank y los campos serializados. `Update` conserva la llamada a la rutina de recoleccion; no se alteraron escenas, prefabs ni eventos persistentes.
+- `GuestPlayerManagerSeedBankContext` y `PlantPlacementTransaction` ahora inspeccionan la fuente compuesta; se agrego `GuestPlayerManagerGameplayPartialsMigration` al `ProjectAuditRunner` para comprobar los metodos compilados, confirmacion/imitater/cinta y la consulta no alloc de soles/monedas.
+- Suite Python completa: **1313/1313 PASS** con `-W error`. Auditoria estatica: **1008 scripts**, 0 GUID faltantes, 0 GUID duplicados y 0 filas de catalogo faltantes/obsoletas. Inventario y propiedad de migracion actualizados.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerGameplayPartialsMigration] PASS`, `[GuestPlayerManagerAutoAssignmentPartialMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-gameplay-batch.log`.
+- Unity GUI/Play Mode permanecieron cerrados; no se modificaron datos de usuario, partidas, escenas ni prefabs.

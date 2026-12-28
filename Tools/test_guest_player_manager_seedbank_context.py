@@ -27,7 +27,10 @@ def method_body(source, signature):
 class GuestPlayerManagerSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = read("Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs")
+        cls.manager = (
+            read("Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs")
+            + read("Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Placement.cs")
+        )
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs")
         cls.registry = read("Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs")
