@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_online_network_client_gameplay_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkClient gameplay message partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkClient gameplay message partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkClient", row["types_and_bases"])
+        self.assertIn("client-gameplay-message-handlers", row["risk_tags"])
+        for method in ("ProcessGame", "ProcessSpawn", "ProcessWorld", "CreatePuddle", "SynGrid", "ProcessCommand", "ReversePvP", "SynItem"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_network_server_authoritative_placement_partial_has_explicit_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkServer authoritative placement partial", row["area"])

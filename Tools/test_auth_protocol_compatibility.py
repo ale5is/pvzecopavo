@@ -2,6 +2,7 @@
 from pathlib import Path
 import unittest
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
         cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
         cls.reconnect_store = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs").read_text(encoding="utf-8")
         cls.reconnect_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs").read_text(encoding="utf-8")
-        cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
+        cls.client = read_online_network_client_source(ROOT)
         cls.document = (ROOT / "MULTIPLAYER_AUTH_PROTOCOL.md").read_text(encoding="utf-8")
 
     def test_client_and_server_share_the_same_version_constants(self):

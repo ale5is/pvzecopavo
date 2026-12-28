@@ -3,6 +3,8 @@
 import csv
 from pathlib import Path
 from battle_player_list_source import read_battle_player_list_source
+from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 import unittest
 
 
@@ -43,8 +45,8 @@ class MultiplayerSceneMigrationTests(unittest.TestCase):
         for script in ("OnlineNetworkServer", "OnlineNetworkClient"):
             metadata = (ASSETS / f"Scripts/03_Multiplayer/OnlineNetcode/{script}.cs.meta").read_text(encoding="utf-8")
             self.assertIn(metadata.split("guid: ", 1)[1].splitlines()[0], self.multiplayer_scene)
-        server_code = (ASSETS / "Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
-        client_code = (ASSETS / "Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
+        server_code = read_online_network_server_source(ROOT)
+        client_code = read_online_network_client_source(ROOT)
         for source in (server_code, client_code):
             self.assertIn("if (Instance == this)", source)
             self.assertIn("Instance = null", source)

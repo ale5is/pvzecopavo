@@ -3,7 +3,7 @@
 
 The audit branch must remain read-only with respect to gameplay assets. This
 tool validates the producer/consumer contract and prints a minimal unified
-patch for OnlineNetworkClient.cs. It never writes under Assets.
+patch for OnlineNetworkClient.GameplayMessages.cs. It never writes under Assets.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
+CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs"
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.Placement.cs"
 PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
@@ -200,8 +200,8 @@ def main() -> int:
         difflib.unified_diff(
             client.splitlines(keepends=True),
             updated.splitlines(keepends=True),
-            fromfile="a/Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs",
-            tofile="b/Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs",
+            fromfile="a/Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs",
+            tofile="b/Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs",
         )
     )
     if not patch:

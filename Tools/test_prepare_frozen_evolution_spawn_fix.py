@@ -3,6 +3,8 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 MODULE_PATH = Path(__file__).with_name("prepare_frozen_evolution_spawn_fix.py")
 SPEC = importlib.util.spec_from_file_location("frozen_evolution_fix", MODULE_PATH)
@@ -69,8 +71,8 @@ class FrozenEvolutionSpawnFixTests(unittest.TestCase):
         plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
         seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.Placement.cs").read_text(encoding="utf-8")
         placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
-        client = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
-        server = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        client = read_online_network_client_source(root)
+        server = read_online_network_server_source(root)
         TOOL.validate_producer_and_authority(plant_base, seed_bank, placement_service, client, server)
         fixed = TOOL.transform(client)
         TOOL.validate_producer_and_authority(plant_base, seed_bank, placement_service, fixed, server)

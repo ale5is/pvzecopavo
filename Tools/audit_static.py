@@ -615,6 +615,8 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineNetworkServer gameplay message partial", "Keep the 8 remaining gameplay/chat handlers on the original OnlineNetworkServer NetworkBehaviour; preserve message dispatch, tool validation, PvP transforms, card selection and chat routing.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs":
         return ("Multiplayer / OnlineNetworkServer authoritative placement partial", "Keep the authoritative plant/zombie placement handlers and map-grid resolver on the original OnlineNetworkServer component; delegate transactions to the existing PlantPlacementService/ZombiePlacementService through the narrow IOnlinePlacementContext.")
+    if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs":
+        return ("Multiplayer / OnlineNetworkClient gameplay message partial", "Keep the eight server-message gameplay receivers on the original OnlineNetworkClient MonoBehaviour; preserve message categories, DTO decoding, validation order, SeedBank context operations, PvP transforms and public SynItem API.")
     if _p == "00_Core/IOnlinePlacementContext.cs":
         return ("Core / online placement context", "Expose only plant/zombie cost/order and card-column operations needed by authoritative placement; keep the broad SeedBank network/UI context out of the server placement boundary.")
     if _p == "03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -631,6 +633,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the 8 remaining gameplay/chat handlers remain on the original compiled OnlineNetworkServer component with the same static/instance signatures.")
     if _p == "Editor/OnlineNetworkServerAuthoritativePlacementPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the compiled authoritative plant/zombie handlers, existing placement-service delegation and narrow context binding without scene mutation.")
+    if _p == "Editor/OnlineNetworkClientGameplayMessagesPartialMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate all eight extracted client gameplay/message handler signatures, the original receive dispatcher, DTO validation and SeedBank context operations without scene mutation.")
     if _p == "Editor/OnlineNetworkServerIngressPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the four ingress, rate-limit and authentication methods remain private compiled instance methods on the original OnlineNetworkServer component.")
     if _p == "Editor/NetworkMessageRateServiceMigration.cs":
@@ -839,6 +843,8 @@ for _r in script_rows:
         _tags.extend(["server-gameplay-message-handlers", "finite-position-guards", "tool-validation", "chat-routing", "partial-class", "wire-compatibility"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.AuthoritativePlacement.cs":
         _tags.extend(["authoritative-placement-handlers", "plant-placement", "zombie-placement", "server-authority", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs":
+        _tags.extend(["client-gameplay-message-handlers", "server-message-receivers", "dto-dispatch", "seedbank-context", "synitem-protocol", "partial-class"])
     if _path == "Assets/Scripts/00_Core/IOnlinePlacementContext.cs":
         _tags.extend(["online-placement-context", "plant-placement", "zombie-placement", "narrow-capability", "interface-contract"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs":
@@ -855,6 +861,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "server-gameplay-message-handlers", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerAuthoritativePlacementPartialMigration.cs":
         _tags.extend(["editor-only", "authoritative-placement-handlers", "placement-service-delegation", "compiled-composition-validator"])
+    if _path == "Assets/Editor/OnlineNetworkClientGameplayMessagesPartialMigration.cs":
+        _tags.extend(["editor-only", "client-gameplay-message-handlers", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs":
         _tags.extend(["editor-only", "server-ingress", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Editor/NetworkMessageRateServiceMigration.cs":

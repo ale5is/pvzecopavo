@@ -1,0 +1,942 @@
+using SocketSave;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Net;
+using System.Text;
+using Unity.Collections;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+
+public partial class OnlineNetworkClient : MonoBehaviour
+{
+
+    private void ProcessGame(
+        byte type,
+        string content)
+    {
+        if (type == 0)
+        {
+            var load =
+                JsonUtility.FromJson<LoadLVBag>(
+                    content);
+
+            if (load == null ||
+                LVManager.Instance == null)
+                return;
+
+            if (load.LoadType == 0)
+            {
+                if (!LoadLVBagValidator.TryValidate(load, out string validationError))
+                {
+                    Debug.LogError(
+                        "[OnlineNetworkClient] Rejected invalid level payload before changing reconnect credentials: " +
+                        validationError);
+                    return;
+                }
+
+                reconnectCode = load.ReCntCode;
+                if (!string.IsNullOrEmpty(load.ReconnectToken))
+                    reconnectToken = load.ReconnectToken;
+
+                LVManager.Instance.StartGame(
+                    load,
+                    -1);
+
+                return;
+            }
+
+            if (load.LoadType == 1)
+            {
+                LVManager.Instance.ReStartGame();
+                return;
+            }
+
+            if (load.LoadType == 2)
+            {
+                LVManager.Instance.QuitBattleGame();
+                return;
+            }
+
+            return;
+        }
+
+        if (type == 1)
+        {
+            SeedChooser.Instance?.StartRunLv(true);
+            ZombieChooser.Instance?.StartRunLv(true);
+            return;
+        }
+
+        if (type == 2)
+        {
+            LVManager.Instance?.ClientShowBigWave(
+                JsonUtility.FromJson<WaveComing>(
+                    content));
+
+            return;
+        }
+
+        if (type == 3)
+        {
+            PlayerManager.Instance?.ClientUpdateSunNum(
+                JsonUtility.FromJson<SunNumBag>(
+                    content));
+
+            return;
+        }
+
+        if (type == 4)
+        {
+            var card =
+                JsonUtility.FromJson<SelectCard>(
+                    content);
+
+            var save =
+                GameManager.Instance?.LocalPlayerSave;
+
+            if (card != null &&
+                save != null &&
+                card.PlayerName != save.playerName)
+            {
+                if (card.isBack)
+                {
+                    BattlePlayerList.Instance?.CancelCard(
+                        card.PlayerName,
+                        card.cardId);
+                }
+                else
+                {
+                    BattlePlayerList.Instance?.SelectCard(
+                        card.PlayerName,
+                        card.plantType,
+                        card.zombieType,
+                        card.noAnim,
+                        card.cardId);
+                }
+            }
+
+            return;
+        }
+
+        if (type == 5)
+        {
+            var prepare =
+                JsonUtility.FromJson<SelectPrepare>(
+                    content);
+
+            if (prepare != null)
+            {
+                BattlePlayerList.Instance?.UpdateState(
+                    prepare.PlayerName,
+                    prepare.isPrepare);
+            }
+
+            return;
+        }
+
+        if (type == 6)
+        {
+            SynItem(
+                JsonUtility.FromJson<SynItem>(
+                    content));
+
+            return;
+        }
+
+        if (type == 7)
+        {
+            var map =
+                JsonUtility.FromJson<PlayerMap>(
+                    content);
+
+            if (map != null)
+            {
+                BattlePlayerList.Instance?.UpdateMapSprite(
+                    map.PlayerName,
+                    map.Pos);
+            }
+
+            return;
+        }
+
+        if (type == 8)
+        {
+            var over =
+                JsonUtility.FromJson<GameOver>(
+                    content);
+
+            if (over == null ||
+                LV.Instance == null ||
+                LVManager.Instance == null)
+                return;
+
+            if (LV.Instance.CurrLVType == LVType.PvP)
+            {
+                LVManager.Instance.PvPGameOver(
+                    over.pos,
+                    over.isRedFail);
+            }
+            else
+            {
+                LVManager.Instance.ZombieGameOver(
+                    over.pos);
+            }
+
+            return;
+        }
+
+        if (type == 9)
+        {
+            PvPSelector.Instance?.ClientSynTeam(
+                JsonUtility.FromJson<PvPTeamList>(
+                    content));
+
+            return;
+        }
+
+        if (type == 10)
+        {
+            PvPSelector.Instance?.ClientSynMode(
+                JsonUtility.FromJson<PvPModeSyn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 11)
+        {
+            var list =
+                JsonUtility.FromJson<SpectList>(
+                    content);
+
+            if (list != null)
+            {
+                SpectatorList.Instance?.ClientSynList(
+                    list.names ??
+                    new List<string>());
+            }
+
+            return;
+        }
+
+        if (type == 12)
+        {
+            var add =
+                JsonUtility.FromJson<AddCardBag>(
+                    content);
+
+            if (add != null)
+            {
+                seedBankNetworkContext?.AddCards(
+                    add.CardTypes,
+                    true);
+            }
+
+            return;
+        }
+
+        if (type == 13)
+        {
+            FlagMeter.Instance?.ClientSyn(
+                JsonUtility.FromJson<FlagMeterSyn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 14)
+        {
+            Timetable.Instance?.ClientSyn(
+                JsonUtility.FromJson<TimetableSyn>(
+                    content));
+        }
+    }
+
+    private void ProcessSpawn(
+        byte type,
+        string content)
+    {
+        if (type == 0)
+        {
+            var plant =
+                JsonUtility.FromJson<PlantSpawn>(
+                    content);
+
+            if (plant == null ||
+                plant.OnlineId <= 0 ||
+                (plant.SPcode != 0 && plant.SPcode != 2 && plant.SPcode != 3) ||
+                float.IsNaN(plant.GridPos.x) ||
+                float.IsInfinity(plant.GridPos.x) ||
+                float.IsNaN(plant.GridPos.y) ||
+                float.IsInfinity(plant.GridPos.y) ||
+                PlantManager.Instance == null ||
+                seedBankNetworkContext == null ||
+                MapManager.Instance == null)
+                return;
+
+            var obj =
+                PlantManager.Instance.GetNewPlant(
+                    plant.plantType);
+
+            if (obj == null)
+                return;
+
+            if (plant.SPcode == 2)
+            {
+                obj.InitForCreate(
+                    false,
+                    null,
+                    false);
+            }
+
+            ReversePvP(
+                ref plant.GridPos,
+                plant.PlacePlayer);
+
+            obj.OnlineId =
+                plant.OnlineId;
+
+            var grid =
+                MapManager.Instance.GetGridByWorldPos(
+                    plant.GridPos);
+
+            if (grid == null)
+            {
+                Destroy(obj.gameObject);
+                return;
+            }
+
+            int needSun = plant.SPcode == 3 ? -2 : -1;
+            if (!seedBankNetworkContext.PlantConfirm(
+                    obj,
+                    grid,
+                    needSun,
+                    plant.SPcode,
+                    plant.PlacePlayer) &&
+                obj != null)
+            {
+                Destroy(obj.gameObject);
+            }
+
+            return;
+        }
+
+        if (type == 1)
+        {
+            SkyManager.Instance?.ClientSpawnSun(
+                JsonUtility.FromJson<SunSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 2)
+        {
+            SkyManager.Instance?.OnlineCollectSun(
+                JsonUtility.FromJson<ClickedSun>(
+                    content));
+
+            return;
+        }
+
+        if (type == 3)
+        {
+            BattlePlayerList.Instance?.PreviewPlant(
+                JsonUtility.FromJson<PlantPreview>(
+                    content));
+
+            return;
+        }
+
+        if (type == 4)
+        {
+            var cd =
+                JsonUtility.FromJson<UpdateCardCD>(
+                    content);
+
+            if (cd == null)
+                return;
+
+            var save =
+                GameManager.Instance?.LocalPlayerSave;
+
+            if (save != null &&
+                cd.name == save.playerName)
+            {
+                if (cd.OK)
+                {
+                    seedBankNetworkContext?.PlantFailClearCD(
+                        cd.CardId);
+                }
+            }
+            else
+            {
+                BattlePlayerList.Instance?.UpdateCardCD(
+                    cd.name,
+                    cd.CardId,
+                    cd.OK);
+            }
+
+            return;
+        }
+
+        if (type == 5)
+        {
+            var shovel =
+                JsonUtility.FromJson<ShovelPreview>(
+                    content);
+
+            if (shovel != null)
+            {
+                BattlePlayerList.Instance?.PreviewShovel(
+                    shovel.PlayerName,
+                    shovel.GridPos,
+                    shovel.isShow);
+            }
+
+            return;
+        }
+
+        if (type == 6)
+        {
+            var tool =
+                JsonUtility.FromJson<ToolApply>(
+                    content);
+
+            if (tool != null)
+            {
+                BattlePlayerList.Instance?
+                    .PlayShovelAnimation(
+                        tool.GridPos,
+                        tool.Sound,
+                        tool.User);
+            }
+        }
+    }
+
+    private void ProcessWorld(
+        byte type,
+        string content)
+    {
+        if (type == 0)
+        {
+            ZombieManager.Instance?.UpdateZombie(
+                JsonUtility.FromJson<ZombieSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 1)
+        {
+            var grave =
+                JsonUtility.FromJson<GraveStoneSpawn>(
+                    content);
+
+            var grid =
+                grave != null
+                    ? MapManager.Instance?
+                        .GetGridByWorldPos(
+                            grave.MapPos)
+                    : null;
+
+            if (grid != null)
+            {
+                grid.ClientSynGrave(
+                    grave.Type,
+                    grave.isHave);
+            }
+
+            return;
+        }
+
+        if (type == 2)
+        {
+            CreatePuddle(
+                JsonUtility.FromJson<PuddleSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 3)
+        {
+            var light =
+                JsonUtility.FromJson<LightingSpawn>(
+                    content);
+
+            var grid =
+                light != null
+                    ? MapManager.Instance?
+                        .GetGridByWorldPos(
+                            light.Pos)
+                    : null;
+
+            if (grid != null)
+            {
+                SkyManager.Instance?.ClientLightningThis(
+                    grid);
+            }
+
+            return;
+        }
+
+        if (type == 4)
+        {
+            var map =
+                JsonUtility.FromJson<SynMap>(
+                    content);
+
+            if (map != null)
+            {
+                MapManager.Instance?
+                    .GetCurrMap(map.mapPos)?
+                    .SynMap(map);
+            }
+
+            return;
+        }
+
+        if (type == 5)
+        {
+            BattlePlayerList.Instance?.PreviewZombie(
+                JsonUtility.FromJson<ZombiePreview>(
+                    content));
+
+            return;
+        }
+
+        if (type == 6)
+        {
+            MapManager.Instance?.ClientCreatePortal(
+                JsonUtility.FromJson<PortalSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 7)
+        {
+            SynGrid(
+                JsonUtility.FromJson<SynGrid>(
+                    content));
+
+            return;
+        }
+
+        if (type == 8)
+        {
+            var booty =
+                JsonUtility.FromJson<SynBooty>(
+                    content);
+
+            if (booty == null ||
+                LVManager.Instance?.InGame != true)
+                return;
+
+            if (booty.isSpawn)
+            {
+                LVManager.Instance.SpawnBooty(
+                    booty.pos,
+                    booty);
+            }
+            else
+            {
+                LVManager.Instance.OnlyBooty?
+                    .CollectBooty();
+            }
+
+            return;
+        }
+
+        if (type == 9)
+        {
+            LvItemManager.Instance?.ClientCreateVase(
+                JsonUtility.FromJson<VaseSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 10)
+        {
+            seedBankNetworkContext?.ClientSpawnCard(
+                JsonUtility.FromJson<CardSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 11)
+        {
+            LvItemManager.Instance?.SpawnMelt(
+                JsonUtility.FromJson<MeltSpawn>(
+                    content));
+
+            return;
+        }
+
+        if (type == 12)
+        {
+            LvItemManager.Instance?.SpawnFallHail(
+                JsonUtility.FromJson<FallHailSpawn>(
+                    content));
+        }
+    }
+
+    private void CreatePuddle(
+        PuddleSpawn spawn)
+    {
+        if (spawn == null ||
+            MapManager.Instance == null ||
+            GameManager.Instance?.GameConf?.Puddle == null)
+        {
+            return;
+        }
+
+        var grids = new List<Grid>();
+
+        foreach (var pos in
+                 spawn.MapPos ??
+                 new List<Vector2>())
+        {
+            var grid =
+                MapManager.Instance.GetGridByWorldPos(
+                    pos);
+
+            if (grid != null)
+                grids.Add(grid);
+        }
+
+        GameObject puddleObject =
+            Instantiate(
+                GameManager.Instance.GameConf.Puddle);
+
+        if (puddleObject == null)
+            return;
+
+        var puddle =
+            puddleObject.GetComponent<Puddle>();
+
+        var owningMap =
+            MapManager.Instance.GetCurrMap(
+                spawn.InitPos);
+
+        if (puddle == null ||
+            puddle.spriteRenderer == null ||
+            owningMap == null ||
+            grids.Count == 0)
+        {
+            Debug.LogError(
+                "[OnlineNetworkClient] Puddle spawn rejected: prefab components, map, or grid list are incomplete.");
+
+            Destroy(puddleObject);
+            return;
+        }
+
+        puddle.CreateInit(
+            grids,
+            spawn.InitPos,
+            spawn.OnlineId);
+
+        if (MapManager.Instance.puddles == null)
+            MapManager.Instance.puddles = new List<Puddle>();
+
+        MapManager.Instance.puddles.Add(
+            puddle);
+    }
+
+    private void SynGrid(
+        SynGrid data)
+    {
+        if (data == null ||
+            MapManager.Instance == null ||
+            LV.Instance == null)
+        {
+            return;
+        }
+
+        var gm = GameManager.Instance;
+
+        if (LV.Instance.CurrLVType == LVType.PvP &&
+            PvPSelector.Instance != null &&
+            gm != null &&
+            !PvPSelector.Instance.IsSameTeam(
+                gm.HostName))
+        {
+            data.GridPos =
+                MyTool.ReverseX(
+                    data.GridPos);
+        }
+
+        MapManager.Instance
+            .GetGridByWorldPos(
+                data.GridPos)?
+            .ClientSynState(data);
+    }
+
+    private void ProcessCommand(
+        byte type,
+        string content)
+    {
+        if (type == 0)
+        {
+            ChatInput.Instance?.AddMessage(
+                content);
+
+            return;
+        }
+
+        if (type == 1)
+        {
+            ChatInput.Instance?.AddMessage(
+                content,
+                new Color32(
+                    255,
+                    255,
+                    0,
+                    255));
+
+            return;
+        }
+
+        if (type == 2)
+        {
+            var chat =
+                JsonUtility.FromJson<PrivateChatMsg>(
+                    content);
+
+            if (chat != null)
+            {
+                ChatInput.Instance?.AddMessage(
+                    "Jugador" +
+                    chat.PlayerName +
+                    "Susurro:" +
+                    chat.content,
+                    new Color32(
+                        123,
+                        123,
+                        123,
+                        255));
+            }
+
+            return;
+        }
+
+        if (type == 3)
+        {
+            var cmd =
+                JsonUtility.FromJson<CommandBag>(
+                    content);
+
+            if (cmd == null)
+                return;
+
+            if (PlantManager.Instance != null)
+                PlantManager.Instance.PlantInvincible =
+                    cmd.Pinv;
+
+            if (ZombieManager.Instance != null)
+            {
+                ZombieManager.Instance.ZombieInvincible =
+                    cmd.Zinv;
+
+                ZombieManager.Instance.ZombieDontMove =
+                    cmd.ZomStop;
+            }
+
+            if (SkyManager.Instance != null)
+                SkyManager.Instance.DayLightCycle =
+                    cmd.DLiCy;
+
+            if (PlayerManager.Instance != null)
+                PlayerManager.Instance.SunInfinite =
+                    cmd.SnInf;
+
+            if (seedBankNetworkContext != null)
+                seedBankNetworkContext.IsNoCooldown =
+                    cmd.CdCle;
+
+            if (LvItemManager.Instance != null)
+                LvItemManager.Instance.VaseAlwaysLight =
+                    cmd.VaseXray;
+
+            return;
+        }
+
+        if (type == 4)
+        {
+            SkyManager.Instance?.ClientSynWeather(
+                JsonUtility.FromJson<WeatherChange>(
+                    content));
+
+            return;
+        }
+
+        if (type == 5)
+        {
+            var time =
+                JsonUtility.FromJson<TimeCmd>(
+                    content);
+
+            if (time == null ||
+                SkyManager.Instance == null)
+                return;
+
+            if (time.time >= 10000)
+            {
+                SkyManager.Instance.DirectSetTime(
+                    time.time - 10000,
+                    true);
+            }
+            else
+            {
+                SkyManager.Instance.Time =
+                    time.time;
+            }
+
+            return;
+        }
+
+        if (type == 6)
+        {
+            var achievement =
+                JsonUtility.FromJson<GetAcvment>(
+                    content);
+
+            if (achievement != null)
+            {
+                AcvmentManager.Instance?.GetAchievement(
+                    achievement.acv);
+            }
+
+            return;
+        }
+
+        if (type == 99)
+            Debug.Log(content);
+    }
+
+    private void ReversePvP(
+        ref Vector2 pos,
+        string player)
+    {
+        if (LV.Instance?.CurrLVType == LVType.PvP &&
+            PvPSelector.Instance != null &&
+            !PvPSelector.Instance.IsSameTeam(player))
+        {
+            pos.x = -pos.x;
+        }
+    }
+
+    public void SynItem(
+        SynItem syn)
+    {
+        if (syn == null)
+            return;
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Plant)
+        {
+            var plants =
+                PlantManager.Instance?.plants;
+
+            if (plants != null)
+            {
+                foreach (var plant in plants)
+                {
+                    if (plant?.OnlineId != syn.OnlineId)
+                        continue;
+
+                    plant.OnlineSynPlant(syn);
+                    break;
+                }
+            }
+        }
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Zombie)
+        {
+            var manager =
+                ZombieManager.Instance;
+
+            if (manager != null)
+            {
+                var zombies =
+                    new List<ZombieBase>(
+                        manager.GetAllZombies());
+
+                var hyp =
+                    manager.GetAllHypZombies();
+
+                if (hyp != null)
+                    zombies.AddRange(hyp);
+
+                foreach (var zombie in zombies)
+                {
+                    if (zombie?.OnlineId != syn.OnlineId)
+                        continue;
+
+                    zombie.OnlineSynZombie(syn);
+                    break;
+                }
+            }
+        }
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Puddle)
+        {
+            var puddles =
+                MapManager.Instance?.puddles;
+
+            if (puddles != null)
+            {
+                foreach (var puddle in puddles)
+                {
+                    if (puddle?.OnlineId != syn.OnlineId)
+                        continue;
+
+                    puddle.StartDisappear();
+                    break;
+                }
+            }
+        }
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Portal)
+        {
+            var portals =
+                MapManager.Instance?.portalCs;
+
+            if (portals != null)
+            {
+                foreach (var portal in portals)
+                {
+                    if (portal?.OnlineId != syn.OnlineId)
+                        continue;
+
+                    portal.ClientReset(syn);
+                    break;
+                }
+            }
+        }
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Vase)
+        {
+            LvItemManager.Instance?.SynVase(syn);
+        }
+
+        if (syn.Type == SynItemType.AllItem ||
+            syn.Type == SynItemType.Card)
+        {
+            seedBankNetworkContext?.SynDropCard(syn);
+        }
+    }
+
+}

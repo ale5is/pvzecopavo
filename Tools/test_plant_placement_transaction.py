@@ -6,6 +6,7 @@ from create_panel_source import read_create_panel_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 import unittest
 
 
@@ -28,6 +29,8 @@ def source(relative):
         return read_chat_input_source(ROOT)
     if relative == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs":
         return read_online_network_server_source(ROOT)
+    if relative == "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs":
+        return read_online_network_client_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 

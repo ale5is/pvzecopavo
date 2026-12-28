@@ -1,6 +1,8 @@
 import re
 import unittest
 from pathlib import Path
+from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,8 +50,8 @@ class ReConnectPresentationMigrationTests(unittest.TestCase):
 
     def test_existing_multiplayer_and_seedbank_callers_keep_controller_facade(self):
         seed_bank = (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
-        client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
-        server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        client = read_online_network_client_source(ROOT)
+        server = read_online_network_server_source(ROOT)
         self.assertIn("ReConnect.Instance.BindSeedBankContext(this)", seed_bank)
         self.assertIn("ReConnect.Instance.UnbindSeedBankContext(this)", seed_bank)
         self.assertIn("ReConnect.Instance.OpenInit(false)", client)

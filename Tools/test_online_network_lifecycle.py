@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import unittest
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         cls.reconnect_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs").read_text(encoding="utf-8")
         cls.ui = UI.read_text(encoding="utf-8")
         cls.services = SERVICES.read_text(encoding="utf-8")
-        cls.client = CLIENT.read_text(encoding="utf-8")
+        cls.client = read_online_network_client_source(ROOT)
         cls.reconnect_store = RECONNECT_STORE.read_text(encoding="utf-8")
 
     def test_network_behaviour_destroy_calls_base_cleanup(self):

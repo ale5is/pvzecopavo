@@ -1,12 +1,14 @@
 import pathlib
 import unittest
+from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class LanNetworkSmokeUdpTests(unittest.TestCase):
     def test_runtime_uses_direct_udp_and_no_certificate_gate(self):
-        client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
-        server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        client = read_online_network_client_source(ROOT)
+        server = read_online_network_server_source(ROOT)
         self.assertIn('RelayConnectionType = "udp"', client)
         self.assertIn('RelayConnectionType = "udp"', server)
         self.assertIn("SetConnectionData(", client)

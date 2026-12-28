@@ -3,6 +3,7 @@ from pathlib import Path
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +37,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
         cls.message = read("Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs")
         cls.server = read_online_network_server_source(ROOT)
-        cls.client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
+        cls.client = read_online_network_client_source(ROOT)
 
     def test_service_is_independent_of_unity_singletons_and_transport(self):
         self.assertIn("public sealed class DropCardSpawnService", self.service)

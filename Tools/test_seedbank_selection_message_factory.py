@@ -4,6 +4,7 @@ from battle_player_list_source import read_battle_player_list_source
 from online_network_server_source import read_online_network_server_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +39,7 @@ class SeedBankSelectionMessageFactoryTests(unittest.TestCase):
         cls.battle_players = read_battle_player_list_source(ROOT)
         cls.editor = read("Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
-        cls.client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
+        cls.client = read_online_network_client_source(ROOT)
         cls.server = read_online_network_server_source(ROOT)
 
     def test_factory_is_pure_and_owns_only_dto_construction(self):

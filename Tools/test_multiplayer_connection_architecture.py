@@ -4,6 +4,7 @@ from pathlib import Path
 import csv
 import re
 import unittest
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +51,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         cls.log_panel = LOG_PANEL_PATH.read_text(encoding="utf-8")
         cls.log_panel_contract = LOG_PANEL_CONTRACT_PATH.read_text(encoding="utf-8")
-        cls.client = CLIENT_PATH.read_text(encoding="utf-8")
+        cls.client = read_online_network_client_source(ROOT)
         cls.scene = SCENE_PATH.read_text(encoding="utf-8")
 
     def test_multiplayer_ui_is_a_unityevent_facade_not_a_scene_or_service_owner(self):

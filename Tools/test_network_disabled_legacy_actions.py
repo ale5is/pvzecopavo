@@ -3,6 +3,7 @@
 from pathlib import Path
 import unittest
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class DisabledLegacyNetworkActionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
+        cls.client = read_online_network_client_source(ROOT)
         cls.server = read_online_network_server_source(ROOT)
         cls.slot_machine = (ROOT / "Assets/Scripts/05_UI/SlotMachine.cs").read_text(encoding="utf-8")
 

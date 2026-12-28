@@ -2,6 +2,7 @@
 """Guard the pure LoadLVBag validator and its pre-mutation call sites."""
 from pathlib import Path
 import unittest
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,7 @@ class LoadLVBagValidationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manager = MANAGER.read_text(encoding="utf-8") + STARTUP.read_text(encoding="utf-8")
         cls.level = LEVEL.read_text(encoding="utf-8")
-        cls.client = CLIENT.read_text(encoding="utf-8")
+        cls.client = read_online_network_client_source(ROOT)
         cls.runner = RUNNER.read_text(encoding="utf-8")
         cls.validator = VALIDATOR.read_text(encoding="utf-8")
 

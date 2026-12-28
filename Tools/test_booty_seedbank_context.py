@@ -3,6 +3,7 @@ from pathlib import Path
 from seedbank_source import read_seed_bank_source
 from chat_input_source import read_chat_input_source
 from online_network_server_source import read_online_network_server_source
+from online_network_client_source import read_online_network_client_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,7 +99,7 @@ class BootySeedBankContextTests(unittest.TestCase):
         self.assertIn("if (GameManager.Instance.isClient)", win)
         self.assertIn("LVManager.Instance.OnlyBooty.CollectBooty()", win)
 
-        client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
+        client = read_online_network_client_source(ROOT)
         receive = method_body(client, "public void ReceiveMessage(\n        ulong senderClientId,")
         self.assertIn("senderClientId != NetworkManager.ServerClientId", receive)
         self.assertIn("ProcessMessage(", receive)
