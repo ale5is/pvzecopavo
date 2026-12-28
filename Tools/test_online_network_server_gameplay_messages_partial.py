@@ -47,6 +47,7 @@ class OnlineNetworkServerGameplayMessagesPartialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = SERVER_PATH.read_text(encoding="utf-8")
+        cls.ingress = (SERVER_DIR / "OnlineNetworkServer.Ingress.cs").read_text(encoding="utf-8")
         cls.partial = PARTIAL_PATH.read_text(encoding="utf-8")
         cls.migration = MIGRATION_PATH.read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
@@ -67,9 +68,13 @@ class OnlineNetworkServerGameplayMessagesPartialTests(unittest.TestCase):
             self.assertRegex(self.partial, pattern, name)
             self.assertNotRegex(self.server, pattern, name)
 
-    def test_server_ingress_authentication_and_transport_stay_in_main(self):
-        for signature in ("private void HandleClientMessage(", "private void HandleConnectionMessage(", "private bool ValidatePlayer(", "private bool ConsumeMessageRate(", "public void ReceiveMessageServerRpc(", "private void SendMessage("):
+    def test_ingress_authentication_moves_to_partial_while_transport_stays_in_main(self):
+        for signature in ("private void HandleClientMessage(", "private void HandleConnectionMessage(", "private bool ValidatePlayer(", "private bool ConsumeMessageRate("):
+            self.assertIn(signature, self.ingress)
+            self.assertNotIn(signature, self.server)
+        for signature in ("public void ReceiveMessageServerRpc(", "private void SendMessage("):
             self.assertIn(signature, self.server)
+            self.assertNotIn(signature, self.ingress)
 
     def test_placement_and_chat_handlers_keep_authority_and_validation(self):
         process = method_body(self.partial, "private void ProcessGameMessage(")

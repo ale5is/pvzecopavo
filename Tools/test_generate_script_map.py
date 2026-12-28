@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "PlacePlant", "PlaceZombie", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_online_network_server_ingress_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs"]
+        self.assertEqual("Multiplayer / OnlineNetworkServer ingress partial", row["area"])
+        self.assertEqual("Multiplayer/OnlineNetworkServer ingress compatibility partial", row["destination_candidate"])
+        self.assertIn("OnlineNetworkServer", row["types_and_bases"])
+        self.assertIn("server-ingress", row["risk_tags"])
+        for method in ("HandleClientMessage", "ConsumeMessageRate", "HandleConnectionMessage", "ValidatePlayer"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_network_server_outbound_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs"]
         self.assertEqual("Multiplayer / OnlineNetworkServer outbound message partial", row["area"])

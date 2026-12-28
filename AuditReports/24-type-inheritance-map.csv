@@ -173,6 +173,8 @@ Assets/Editor/OnlineNetworkServerDiscoveryPartialMigration.cs,OnlineNetworkServe
 Assets/Editor/OnlineNetworkServerDuplicateDestroyTests.cs,OnlineNetworkServerDuplicateDestroyTests,,5
 Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs,OnlineNetworkServerGameplayMessagesPartialMigration,,7
 Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands""; Require(serverSource.Contains(declaration) && partialSource.Contains(declaration), ""Gameplay message handlers must remain on the original OnlineNetworkServer NetworkBehaviour partial.""); MethodInfo[] compiledMethods = typeof(OnlineNetworkServer).GetMethods( BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly); int compiledCount = 0; foreach (MethodInfo method in compiledMethods)",36
+Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs,OnlineNetworkServerIngressPartialMigration,,6
+Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands""; Require(serverSource.Contains(declaration) && ingressSource.Contains(declaration), ""Ingress handlers must remain on the original OnlineNetworkServer NetworkBehaviour partial.""); MethodInfo[] compiled = typeof(OnlineNetworkServer).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly); foreach (string name in MethodNames)",22
 Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs,OnlineNetworkServerOutboundMessagesPartialMigration,,7
 Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands""; Require(serverSource.Contains(declaration) && outboundSource.Contains(declaration), ""Outbound message methods must remain on the original OnlineNetworkServer NetworkBehaviour partial.""); MethodInfo[] compiledMethods = typeof(OnlineNetworkServer).GetMethods( BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly); int compiledCount = 0; foreach (MethodInfo method in compiledMethods)",62
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
@@ -1092,6 +1094,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetwork
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,78
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Discovery.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",9
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.GameplayMessages.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.Ingress.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,OnlineNetworkServerSingletonGuard,MonoBehaviour,13
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ReconnectCredentialStore,,11
