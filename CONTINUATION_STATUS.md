@@ -3156,3 +3156,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1386/1386 PASS** con `-W error` (150.482 s); `compileall Tools`: PASS. Auditoria: **1036 scripts**, 7176 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos sin resolver preservados.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; `ServerMessageRouterMigration`, PlayerAuthenticator, NetworkMessageRateService y los cuatro validadores parciales del servidor PASS; `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-server-message-router-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservan los cambios locales ajenos. Pendientes: handlers autoritativos como servicios y `ReconnectService`; Unity GUI sigue cerrado.
+
+
+## Continuacion de refactorizacion: ReconnectService player-facing credential orchestration - 28-12-2026
+
+- Se creo `ReconnectService` sobre `ReconnectCredentialStore`. El servidor ahora posee el servicio y ya no accede directamente al store; los wrappers conservan sus firmas privadas para los flujos existentes.
+- El servicio recibe `PlayerInfo` y aplica el protocolo vigente junto al nombre/token; centraliza issue, expiry, validate, consume/rotation, remove y clear. Se preservan `Time.realtimeSinceStartup`, 300 s de expiry y token single-use. El store sigue almacenando hashes, no tokens en claro.
+- Los catch/log del servidor y el cleanup de disconnect/reset permanecen; el servicio no depende de Unity ni de escenas.
+- Suite Python completa: **1393/1393 PASS** con `-W error` (102.623 s); `compileall Tools`: PASS. Auditoria: **1038 scripts**, 7178 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos sin resolver preservados.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **exit 0**; ReconnectService, ServerMessageRouter, PlayerAuthenticator, NetworkMessageRateService, los cuatro validadores parciales y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-reconnect-service-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Se preservan los cambios locales ajenos. Siguiente bloque: servicios autoritativos de colocacion/spawn de plantas y zombis; Unity GUI sigue cerrado.

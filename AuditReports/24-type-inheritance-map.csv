@@ -233,6 +233,7 @@ Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigration,,13
 Assets/Editor/ReConnectPresentationMigration.cs,ReConnectPresentationMigration,,17
+Assets/Editor/ReconnectServiceMigration.cs,ReconnectServiceMigration,,6
 Assets/Editor/RelaySmokeBuildVariant.cs,RelaySmokeBuildVariant,,8
 Assets/Editor/ResidualSceneRootsMigration.cs,ResidualSceneRootsMigration,,18
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
@@ -1104,6 +1105,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs
 Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs,PlayerAuthenticator,,7
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,ReconnectCredentialStore,,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,Credential,,15
+Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs,ReconnectService,,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/RelayNetworkSmokeRunner.cs,RelayNetworkSmokeRunner,MonoBehaviour,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs,ServerMessageRouter,,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6

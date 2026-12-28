@@ -250,6 +250,24 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "PlacePlant", "PlaceZombie", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_reconnect_service_has_explicit_orchestration_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs"]
+        self.assertEqual("Multiplayer / reconnect service", row["area"])
+        self.assertEqual("Multiplayer/ReconnectService", row["destination_candidate"])
+        self.assertIn("ReconnectService", row["types_and_bases"])
+        self.assertIn("reconnect-service", row["risk_tags"])
+        for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
+    def test_reconnect_service_has_explicit_orchestration_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs"]
+        self.assertEqual("Multiplayer / reconnect service", row["area"])
+        self.assertEqual("Multiplayer/ReconnectService", row["destination_candidate"])
+        self.assertIn("ReconnectService", row["types_and_bases"])
+        self.assertIn("reconnect-service", row["risk_tags"])
+        for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_server_message_router_has_explicit_service_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs"]
         self.assertEqual("Multiplayer / server message router", row["area"])

@@ -29,6 +29,7 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
         cls.server = read_online_network_server_source(ROOT)
         cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
         cls.reconnect_store = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs").read_text(encoding="utf-8")
+        cls.reconnect_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs").read_text(encoding="utf-8")
         cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         cls.document = (ROOT / "MULTIPLAYER_AUTH_PROTOCOL.md").read_text(encoding="utf-8")
 
@@ -51,9 +52,11 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
 
     def test_reconnect_requires_current_version_and_token_not_legacy_numeric_code(self):
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        self.assertIn("info.AuthProtocolVersion", validate)
-        self.assertIn("ReconnectCredentials.HasValidToken", validate)
+        self.assertIn("Reconnect.HasValidToken(info)", validate)
         self.assertNotIn("ReCntCode", validate)
+        service = method_body(self.reconnect_service, "public bool HasValidToken(")
+        self.assertIn("info.AuthProtocolVersion", service)
+        self.assertIn("credentials.HasValidToken", service)
         arguments = method_body(self.reconnect_store, "private bool HasValidTokenArguments(")
         self.assertIn("protocolVersion == expectedProtocolVersion", arguments)
         self.assertIn("!string.IsNullOrEmpty(token)", arguments)

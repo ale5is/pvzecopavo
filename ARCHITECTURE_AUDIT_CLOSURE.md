@@ -3505,3 +3505,13 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - Suite Python completa: **1386/1386 PASS** con `-W error` (150.482 s); `compileall Tools`: PASS. Auditoria estatica: **1036 scripts**, 7176 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas del catalogo/script map; 111 GUID no-built-in unicos siguen sin resolver y se conservan.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `ServerMessageRouterMigration`, `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-server-message-router-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Permanecen pendientes los handlers autoritativos como servicios y `ReconnectService`; la refactorizacion de red y la integral siguen abiertas.
+
+
+## 189. ReconnectService player-facing credential orchestration (28-12-2026)
+
+- Se creo `ReconnectService` como capa pura de orquestacion sobre el `ReconnectCredentialStore` hash-only ya existente. El servidor ya no posee ni invoca directamente el store; conserva wrappers privados de compatibilidad y el ciclo de vida de la lista de jugadores.
+- El servicio mapea `PlayerInfo.Name`, `AuthProtocolVersion` y `ReconnectToken` a la credencial, y centraliza issue, expiry, validation, consume/rotation, remove y clear. Se mantiene el reloj `Time.realtimeSinceStartup`, protocolo actual, ventana de desconexion de 300 s y rotacion single-use.
+- Los wrappers del servidor conservan los catch/log de `CryptographicException`, `PlatformNotSupportedException` e `InvalidOperationException`; el cleanup de disconnect y reset se delega al servicio. No se cambiaron mensajes wire ni el flujo de reconexion.
+- Suite Python completa: **1393/1393 PASS** con `-W error` (102.623 s); `compileall Tools`: PASS. Auditoria estatica: **1038 scripts**, 7178 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos sin resolver permanecen inventariados.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `ReconnectServiceMigration`, `ServerMessageRouterMigration`, `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-reconnect-service-batch.log`.
+- No se modificaron escenas, prefabs, UnityEvents ni partidas. Permanecen pendientes los servicios de handlers autoritativos de plantas/zombis; la refactorizacion integral no se declara terminada.

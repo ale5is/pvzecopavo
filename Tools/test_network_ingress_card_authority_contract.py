@@ -76,7 +76,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         disconnect = method_body(self.server, "public void HandleClientDisconnected(")
         self.assertIn("rateLimitService.RemoveClient(clientId)", remove)
         self.assertIn("rateLimitService.RemoveClient(clientId)", disconnect)
-        self.assertIn("reconnectCredentialStore?.Clear()", clear)
+        self.assertIn("reconnectService?.Clear()", clear)
 
     def test_dropped_card_ingress_is_rate_limited_and_binds_authenticated_owner(self):
         process = method_body(self.server, "private void ProcessGameMessage(")

@@ -621,6 +621,8 @@ def _responsibility_area(_path):
         return ("Multiplayer / player authentication service", "Own pure fresh-join/reconnect validation for protocol version, identity uniqueness, token validity, password, capacity, game state, save availability and command policy; keep network failure delivery in OnlineNetworkServer.")
     if _p == "03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs":
         return ("Multiplayer / server message router", "Route connection, gameplay and chat envelopes to the original OnlineNetworkServer handlers; preserve numeric message categories, authenticated-player binding, guard order and malformed-payload boundaries.")
+    if _p == "03_Multiplayer/OnlineNetcode/ReconnectService.cs":
+        return ("Multiplayer / reconnect service", "Own player-facing reconnect credential orchestration over ReconnectCredentialStore; preserve protocol binding, realtime expiry, single-use rotation and server disconnect/reset cleanup.")
     if _p == "Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the 11 private gameplay message handlers remain on the original compiled OnlineNetworkServer component with the same static/instance signatures.")
     if _p == "Editor/OnlineNetworkServerIngressPartialMigration.cs":
@@ -631,6 +633,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the compiled PlayerAuthenticator service and execute fresh-join/reconnect policy cases without scene mutation.")
     if _p == "Editor/ServerMessageRouterMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate message-category routing, authenticated-player binding, fail-closed unknown routes and ingress guard ordering without scene mutation.")
+    if _p == "Editor/ReconnectServiceMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate ReconnectService composition, player protocol binding, expiry, token rotation and cleanup without scene mutation.")
     if _p == "Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the 43 outbound message methods remain on the original compiled OnlineNetworkServer component and preserve their public API contract.")
     if _p == "03_Multiplayer/BattlePlayerList.Presentation.cs":
@@ -835,6 +839,8 @@ for _r in script_rows:
         _tags.extend(["player-authentication", "auth-protocol-version", "identity-validation", "reconnect-token-gate", "fresh-join-policy", "pure-service"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs":
         _tags.extend(["server-message-router", "connection-game-chat", "wire-category-compatibility", "authenticated-player-binding", "pure-service"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs":
+        _tags.extend(["reconnect-service", "credential-store-orchestration", "player-protocol-binding", "token-rotation", "expiry-window", "pure-service"])
     if _path == "Assets/Editor/OnlineNetworkServerGameplayMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "server-gameplay-message-handlers", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs":
@@ -845,6 +851,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "player-authentication", "runtime-policy-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/ServerMessageRouterMigration.cs":
         _tags.extend(["editor-only", "server-message-router", "runtime-routing-validation", "compiled-composition-validator"])
+    if _path == "Assets/Editor/ReconnectServiceMigration.cs":
+        _tags.extend(["editor-only", "reconnect-service", "runtime-credential-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs":
         _tags.extend(["editor-only", "server-outbound-messages", "compiled-api-compatibility", "partial-class-validator"])
     if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.Presentation.cs":

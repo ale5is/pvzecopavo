@@ -127,6 +127,7 @@ public static class ProjectAuditRunner
             NetworkMessageRateServiceMigration.ValidateCurrentProject();
             PlayerAuthenticatorMigration.ValidateCurrentProject();
             ServerMessageRouterMigration.ValidateCurrentProject();
+            ReconnectServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OnlineNetworkClientSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();

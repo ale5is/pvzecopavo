@@ -32,6 +32,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
     def setUpClass(cls):
         cls.server = read_online_network_server_source(ROOT)
         cls.authenticator = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs").read_text(encoding="utf-8")
+        cls.reconnect_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs").read_text(encoding="utf-8")
         cls.ui = UI.read_text(encoding="utf-8")
         cls.services = SERVICES.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")
@@ -216,7 +217,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
     def test_reconnect_uses_hashed_random_single_use_expiring_tokens(self):
         issue = method_body(self.server, "private string IssueReconnectToken(")
-        self.assertIn("ReconnectCredentials.IssueConnected(playerName)", issue)
+        self.assertIn("Reconnect.IssueConnected(playerName)", issue)
         store_issue = method_body(self.reconnect_store, "private string IssueConnected(string playerName, float now)")
         random_source = method_body(self.reconnect_store, "private static byte[] CreateRandomTokenBytes(")
         self.assertIn("RandomNumberGenerator.Create()", random_source)
@@ -230,16 +231,16 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         disconnect = method_body(self.server, "private void RemovePlayer(")
         self.assertIn("StartReconnectTokenExpiry(player.Name)", disconnect)
         issue = method_body(self.server, "private string IssueReconnectToken(")
-        self.assertIn("ReconnectCredentials.IssueConnected(playerName)", issue)
+        self.assertIn("Reconnect.IssueConnected(playerName)", issue)
         self.assertIn("catch (InvalidOperationException exception)", issue)
         self.assertIn("catch (CryptographicException exception)", issue)
         self.assertIn("catch (PlatformNotSupportedException exception)", issue)
-        self.assertIn("ReconnectCredentials.Remove(playerName)", issue)
+        self.assertIn("Reconnect.Remove(playerName)", issue)
         self.assertIn("return string.Empty", issue)
         expiry = method_body(self.server, "private bool StartReconnectTokenExpiry(")
-        self.assertIn("return ReconnectCredentials.StartExpiry(playerName)", expiry)
+        self.assertIn("return Reconnect.StartExpiry(playerName)", expiry)
         self.assertIn("catch (InvalidOperationException exception)", expiry)
-        self.assertIn("ReconnectCredentials.Remove(playerName)", expiry)
+        self.assertIn("Reconnect.Remove(playerName)", expiry)
         self.assertIn("return false", expiry)
         store_expiry = method_body(self.reconnect_store, "public bool StartExpiry(")
         self.assertIn("catch (InvalidOperationException)", store_expiry)
@@ -251,7 +252,9 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
                         disconnect.index("reConnectPlayer.Add(player)"))
 
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        self.assertIn("ReconnectCredentials.HasValidToken", validate)
+        self.assertIn("Reconnect.HasValidToken(info)", validate)
+        service_validate = method_body(self.reconnect_service, "public bool HasValidToken(")
+        self.assertIn("info.AuthProtocolVersion", service_validate)
         self.assertIn("catch (InvalidOperationException exception)", validate)
         self.assertIn("catch (CryptographicException exception)", validate)
         self.assertIn("catch (PlatformNotSupportedException exception)", validate)
@@ -262,7 +265,9 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("FixedTimeEquals(credential.TokenHash, HashToken(token))", store_validate)
 
         consume = method_body(self.server, "private bool TryConsumeReconnectToken(")
-        self.assertIn("ReconnectCredentials.TryConsume", consume)
+        self.assertIn("Reconnect.TryConsumeToken", consume)
+        service_consume = method_body(self.reconnect_service, "public bool TryConsumeToken(")
+        self.assertIn("credentials.TryConsume", service_consume)
         self.assertNotIn("reconnectTokens.Remove", consume)
         self.assertIn("catch (CryptographicException exception)", consume)
         self.assertIn("catch (PlatformNotSupportedException exception)", consume)
@@ -331,7 +336,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("RemoveDone(player)", expiry_failure)
         self.assertIn("return", expiry_failure)
         self.assertLess(expiry_start, disconnect.index("reConnectPlayer.Add(player)"))
-        self.assertIn("reconnectCredentialStore?.Remove(player.Name)",
+        self.assertIn("reconnectService?.Remove(player.Name)",
                       method_body(self.server, "private void RemoveDone("))
 
     def test_reconnect_rotation_keeps_the_previous_credential_until_new_hash_is_ready(self):

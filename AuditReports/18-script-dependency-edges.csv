@@ -1613,6 +1613,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/PvPSelectorPresentationMigrati
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/PvPSelectorPresentationMigration.cs,type-reference,PvPSelectorPresentationMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ReConnectPresentationMigration.cs,static-type-call,ReConnectPresentationMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ReConnectPresentationMigration.cs,type-reference,ReConnectPresentationMigration,1,
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ReconnectServiceMigration.cs,static-type-call,ReconnectServiceMigration.ValidateCurrentProject,1,71
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ReconnectServiceMigration.cs,type-reference,ReconnectServiceMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ResidualSceneRootsMigration.cs,static-type-call,ResidualSceneRootsMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ResidualSceneRootsMigration.cs,type-reference,ResidualSceneRootsMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/SceneOwnershipReferenceAudit.cs,static-type-call,SceneOwnershipReferenceAudit.RunForCurrentProject,1,71
@@ -1744,7 +1746,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieRegistryServiceMigration
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,static-type-call,ZombieSpatialQueryServiceMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,type-reference,ZombieSpatialQueryServiceMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,674
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,675
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,LegacyWindowsStorageMigrator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,MigrationResult,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
@@ -1782,7 +1784,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/VaseS
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,type-reference,WaitReconnectBag,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,type-reference,OnlineNetworkClient,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,type-reference,OnlineNetworkServer,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,602
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,603
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,type-reference,LoadLVBagValidator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BankType.cs,type-reference,BankType,2,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BgmType.cs,type-reference,BgmType,1,
@@ -1792,8 +1794,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/MapType.cs,type-refe
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/VaseType.cs,type-reference,VaseType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/ZombieType.cs,type-reference,ZombieType,2,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,962
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,962
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,963
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,963
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Sequence,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,SwfClipAsset,1,
@@ -1809,6 +1811,11 @@ Assets/Editor/ReConnectPresentationMigration.cs,Assets/Scripts/03_Multiplayer/Re
 Assets/Editor/ReConnectPresentationMigration.cs,Assets/Scripts/03_Multiplayer/ReConnect.cs,type-reference,ReConnect,5,
 Assets/Editor/ReConnectPresentationMigration.cs,Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,type-reference,ReConnectPresentationAdapter,2,
 Assets/Editor/ReConnectPresentationMigration.cs,Assets/Scripts/05_UI/SeedBank.cs,type-reference,SeedBank,1,
+Assets/Editor/ReconnectServiceMigration.cs,Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs,type-reference,OnlineAuthProtocol,1,
+Assets/Editor/ReconnectServiceMigration.cs,Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,type-reference,PlayerInfo,1,
+Assets/Editor/ReconnectServiceMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,type-reference,OnlineNetworkServer,1,
+Assets/Editor/ReconnectServiceMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs,type-reference,ReconnectCredentialStore,1,
+Assets/Editor/ReconnectServiceMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs,type-reference,ReconnectService,1,
 Assets/Editor/ResidualSceneRootsMigration.cs,Assets/Scripts/01_Gameplay/CombatEffects/Icecone.cs,type-reference,Icecone,2,
 Assets/Editor/ResidualSceneRootsMigration.cs,Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs,component-lookup,GuestInputDebug,1,76
 Assets/Editor/ResidualSceneRootsMigration.cs,Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs,type-reference,GuestInputDebug,2,
@@ -7668,7 +7675,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,Assets/Scripts/03_Multiplayer/Messages/UpdateCardCD.cs,type-reference,UpdateCardCD,1,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,singleton-reference,PlayerManager,1,427
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.OutboundMessages.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,type-reference,PlayerManager,1,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,7,250;282;363;467;625;1535;1558
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,7,250;282;363;467;625;1528;1551
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,7,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/00_Core/PlantManager.cs,singleton-reference,PlantManager,1,1131
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/00_Core/PlantManager.cs,type-reference,PlantManager,1,
@@ -7702,7 +7709,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Script
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/PlayerList.cs,type-reference,PlayerList,2,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/PvPSelector.cs,singleton-reference,PvPSelector,2,766;1288
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/PvPSelector.cs,type-reference,PvPSelector,2,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/ReConnect.cs,singleton-reference,ReConnect,2,1042;1478
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/ReConnect.cs,singleton-reference,ReConnect,2,1042;1471
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/ReConnect.cs,type-reference,ReConnect,2,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/SpectatorList.cs,singleton-reference,SpectatorList,2,766;1288
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Assets/Scripts/03_Multiplayer/SpectatorList.cs,type-reference,SpectatorList,2,

@@ -59,19 +59,19 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     private bool relayServerStarting;
     private int relayServerStartGeneration;
 
-    private ReconnectCredentialStore reconnectCredentialStore;
-    private ReconnectCredentialStore ReconnectCredentials
+    private ReconnectService reconnectService;
+    private ReconnectService Reconnect
     {
         get
         {
-            if (reconnectCredentialStore == null)
+            if (reconnectService == null)
             {
-                reconnectCredentialStore = new ReconnectCredentialStore(
+                reconnectService = new ReconnectService(
                     () => Time.realtimeSinceStartup,
                     OnlineAuthProtocol.CurrentVersion);
             }
 
-            return reconnectCredentialStore;
+            return reconnectService;
         }
     }
 
@@ -300,7 +300,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         discoveryVersion = "";
         discoveryPasswordRequired = false;
 
-        reconnectCredentialStore?.Clear();
+        reconnectService?.Clear();
         rateLimitService.Clear();
         itemId = 0;
 
@@ -1263,7 +1263,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
             player.Name +
             " Te has unido a la partida";
 
-        reconnectCredentialStore?.Remove(player.Name);
+        reconnectService?.Remove(player.Name);
 
         ChatInput.Instance?.AddMessage(
             content,
@@ -1291,7 +1291,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
         if (player == null)
             return;
 
-        reconnectCredentialStore?.Remove(player.Name);
+        reconnectService?.Remove(player.Name);
 
         string content =
             player.Name +
@@ -1360,23 +1360,23 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     {
         try
         {
-            return ReconnectCredentials.IssueConnected(playerName);
+            return Reconnect.IssueConnected(playerName);
         }
         catch (InvalidOperationException exception)
         {
-            ReconnectCredentials.Remove(playerName);
+            Reconnect.Remove(playerName);
             Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
             return string.Empty;
         }
         catch (CryptographicException exception)
         {
-            ReconnectCredentials.Remove(playerName);
+            Reconnect.Remove(playerName);
             Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
             return string.Empty;
         }
         catch (PlatformNotSupportedException exception)
         {
-            ReconnectCredentials.Remove(playerName);
+            Reconnect.Remove(playerName);
             Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
             return string.Empty;
         }
@@ -1386,11 +1386,11 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
     {
         try
         {
-            return ReconnectCredentials.StartExpiry(playerName);
+            return Reconnect.StartExpiry(playerName);
         }
         catch (InvalidOperationException exception)
         {
-            ReconnectCredentials.Remove(playerName);
+            Reconnect.Remove(playerName);
             Debug.LogError("[OnlineNetworkServer] Reconnect token expiry failed: " + exception.GetType().Name);
             return false;
         }
@@ -1403,10 +1403,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
 
         try
         {
-            return ReconnectCredentials.HasValidToken(
-                info.Name,
-                info.AuthProtocolVersion,
-                info.ReconnectToken);
+            return Reconnect.HasValidToken(info);
         }
         catch (InvalidOperationException exception)
         {
@@ -1433,11 +1430,7 @@ public partial class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkC
 
         try
         {
-            return ReconnectCredentials.TryConsume(
-                info.Name,
-                info.AuthProtocolVersion,
-                info.ReconnectToken,
-                out rotatedToken);
+            return Reconnect.TryConsumeToken(info, out rotatedToken);
         }
         catch (CryptographicException exception)
         {
