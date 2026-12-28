@@ -3021,3 +3021,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1325/1325 PASS** con `-W error`. Auditoria estatica: **1014 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[ChatInputCommandPartialsMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-chatinput-commands-batch.log`.
 - No se modificaron escenas ni prefabs; Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Validacion funcional aislada - 28-12-2026
+
+- Se preparo una copia desechable en `C:\Users\Administrator\Downloads\trabajo\pvzecopavo-functional-sandbox-20261228-01`, con `companyName=PavoAuditSandbox`, `productName=CanvasReadiness` y un `saves/Setting.smf` limpio. No se copiaron perfiles, carpetas de partidas ni contenido custom. Las pruebas comprobaron que la ruta real coincidiera exactamente con la copia y rechazaron ejecutarse fuera de ella.
+- Unity 2022.3.62f3 EditMode: **55/55 PASS**, 0 fallos, 0 inconclusas, 9 s de ejecucion. Incluye 6 pruebas de integracion que entran y salen de Play Mode desde el runner EditMode: historial ChatText, 3 escenarios de colocacion/combate/oleadas/derrota, OutChat y SceneRuntimeReadiness.
+- El runner separado `-testPlatform PlayMode` reporto **0 pruebas ejecutadas** (`No tests were executed`): los fixtures actuales estan compilados en `Assembly-CSharp-Editor.dll` y se descubren como EditMode; no se debe presentar ese resultado como una suite PlayMode independiente aprobada.
+- XML de evidencia: `AuditReports/UnityEditor/2026-12-28-sandbox-editmode-results.xml` y `AuditReports/UnityEditor/2026-12-28-sandbox-playmode-results.xml`. Los logs completos de ambas ejecuciones permanecen en `AuditReports/UnityEditor/2026-12-28-sandbox-*-tests.log`.
+- La copia desechable se elimino solo despues de confirmar que Unity habia terminado y que ambos XML existian. El proyecto original, sus partidas y sus cambios locales quedaron intactos. Espacio libre C: recuperado a **40.11 GB**.
+- La auditoria estructural vigente sigue mostrando **2 referencias SWF sin asignacion** ya conocidas: `Zombie_digger.prefab` (`Digger_rising_dirt._clip`) y `PrototypeStaging.unity` (`Zombie_boss.fla._Stage_._clip`). No se asignaron clips parecidos ni se alteraron escenas/prefabs.
+- Esta validacion no cierra la refactorizacion completa: quedan pruebas independientes de red host/cliente, persistencia real, render/plataformas y la continuacion de extracciones de arquitectura. Unity GUI sigue cerrado hasta completar la refactorizacion.
