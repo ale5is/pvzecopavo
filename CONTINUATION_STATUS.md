@@ -3194,3 +3194,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1411/1411 PASS** con `-W error` (124.868 s); `compileall Tools`: PASS. Auditoria estatica: **1045 scripts**, 7185 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS; `OnlineNetworkClientGameplayMessagesPartialMigration`, `OnlineNetworkClientOutboundMessagesPartialMigration` y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-client-outbound-partial-batch.log`.
 - Sin cambios de escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 192. OnlineNetworkClient connection lifecycle partial (28-12-2026)
+
+- Se movieron 19 metodos de join LAN/Relay, handshake, heartbeat, timeout, disconnect, cancelacion, reconexion y cleanup a `OnlineNetworkClient.ConnectionLifecycle.cs`, conservando el mismo MonoBehaviour. Se mantienen `Awake`, `Update`, `OnDestroy`, transporte/registro de callbacks y el wrapper legacy `CancelRelayJoin` en el archivo principal.
+- Los 19 cuerpos se comparan por SHA-256; se preservan las seis APIs publicas, incluidos `JoinGame` bool y `JoinRelayGame` Task<bool>, la generacion de cancelacion Relay, UDP, protocolo v1 y rotacion privada del reconnect token.
+- Se agrego `OnlineNetworkClientConnectionLifecyclePartialMigration` con reflection de las 19 firmas/return types y se registro en `ProjectAuditRunner`.
+- Suite Python completa: **1416/1416 PASS** con `-W error` (133.405 s); `compileall Tools`: PASS. Auditoria estatica: **1047 scripts**, 7187 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS ni excepciones de validacion; `OnlineNetworkClientConnectionLifecyclePartialMigration`, `OnlineNetworkClientOutboundMessagesPartialMigration`, `OnlineNetworkClientGameplayMessagesPartialMigration` y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-client-connection-lifecycle-final-batch.log`.
+- No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

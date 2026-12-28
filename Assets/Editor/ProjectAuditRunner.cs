@@ -132,6 +132,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.OnlineNetworkClientSeedBankContextMigration.ValidateCurrentProject();
             OnlineNetworkClientGameplayMessagesPartialMigration.ValidateCurrentProject();
             OnlineNetworkClientOutboundMessagesPartialMigration.ValidateCurrentProject();
+            OnlineNetworkClientConnectionLifecyclePartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.UIPlantCardNCSeedBankContextMigration.ValidateCurrentProject();
