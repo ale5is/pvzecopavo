@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
+from chat_input_source import read_chat_input_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCommandContext.cs")
-        cls.chat = read("Assets/Scripts/03_Multiplayer/ChatInput.cs")
+        cls.chat = read_chat_input_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.registry = read("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs")
         cls.editor = read("Assets/Editor/ChatInputSeedBankCommandContextMigration.cs")

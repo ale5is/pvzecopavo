@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import unittest
+from chat_input_source import read_chat_input_source
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
@@ -12,7 +13,7 @@ class ChatCommandParserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.parser = (ASSETS / "Scripts/03_Multiplayer/ChatCommandParser.cs").read_text(encoding="utf-8")
-        cls.controller = (ASSETS / "Scripts/03_Multiplayer/ChatInput.cs").read_text(encoding="utf-8")
+        cls.controller = read_chat_input_source(ROOT)
         cls.editor = (ASSETS / "Editor/ChatInputPresentationMigration.cs").read_text(encoding="utf-8")
 
     def test_all_original_slash_commands_map_to_stable_kinds(self):

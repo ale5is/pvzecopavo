@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard authoritative plant placement preflight and commit ordering."""
 from pathlib import Path
+from chat_input_source import read_chat_input_source
 from create_panel_source import read_create_panel_source
 from plantcard_source import read_plant_card_source
 from seedbank_source import read_seed_bank_source
@@ -22,6 +23,8 @@ def source(relative):
             (ROOT / relative).read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.Placement.cs").read_text(encoding="utf-8")
         )
+    if relative == "Assets/Scripts/03_Multiplayer/ChatInput.cs":
+        return read_chat_input_source(ROOT)
     return (ROOT / relative).read_text(encoding="utf-8")
 
 

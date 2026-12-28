@@ -169,6 +169,24 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("BuildPlayers", "RemovePlayerFromSlot", "ProfilesMatch"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_chat_input_gameplay_commands_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/ChatInput.GameplayCommands.cs"]
+        self.assertEqual("Multiplayer", row["area"])
+        self.assertEqual("Multiplayer/ChatInput.GameplayCommands partial", row["destination_candidate"])
+        self.assertIn("ChatInput", row["types_and_bases"])
+        self.assertIn("chat-gameplay-commands", row["risk_tags"])
+        for method in ("TestCommand", "CDCommand", "FillCommand", "WinCommand", "GameruleCommand"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
+    def test_chat_input_multiplayer_commands_partial_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/ChatInput.MultiplayerCommands.cs"]
+        self.assertEqual("Multiplayer", row["area"])
+        self.assertEqual("Multiplayer/ChatInput.MultiplayerCommands partial", row["destination_candidate"])
+        self.assertIn("ChatInput", row["types_and_bases"])
+        self.assertIn("chat-multiplayer-commands", row["risk_tags"])
+        for method in ("MsgCommand", "KickCommand"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))

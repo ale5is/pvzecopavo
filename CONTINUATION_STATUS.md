@@ -3010,3 +3010,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1319/1319 PASS** con `-W error`. Auditoria estatica: **1011 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[GuestPlayerManagerRosterPartialsMigration] PASS`, `[GuestPlayerManagerGameplayPartialsMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-guest-player-roster-batch.log`.
 - No se modificaron escenas, prefabs, datos serializados ni eventos persistentes. Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Continuacion de refactorizacion: ChatInput command-handler partials - 28-12-2026
+
+- Se movieron 15 handlers de gameplay (`TestCommand`, `CreateCmd`, `UnLockCmd`, `SunCommand`, `SummonCommand`, `TimeCommand`, `CDCommand`, `WeatherCommand`, `FillCommand`, `WinCommand`, `CardCommand`, `KillCommand`, `GameruleCommand`, `OpenCommand`, `MoneyCommand`) a `ChatInput.GameplayCommands.cs`; `MsgCommand` y `KickCommand` pasaron a `ChatInput.MultiplayerCommands.cs`. Los **17 cuerpos son identicos** a `HEAD` previo; SHA-256 verificado por metodo.
+- El `ChatInput` principal conserva el mismo `MonoBehaviour`, dispatch de `ChatCommandParser`, `CommandError`, ciclo de vida, UI/historial, facade de transporte y contexto SeedBank. `SummonCommand` se conserva aunque el dispatch mantiene su rechazo fail-closed existente.
+- Se creo `Tools/chat_input_source.py` para que las pruebas de fuente lean el tipo parcial completo; se actualizaron las pruebas de parser, contexto SeedBank, Booty, placement y debug thread. Se agrego `ChatInputCommandPartialsMigration` al `ProjectAuditRunner`.
+- Se preservaron los handlers de mensaje privado/kick y su routing server/client, permisos y errores; no se cambio el protocolo de red ni la facade de transporte.
+- Suite Python completa: **1325/1325 PASS** con `-W error`. Auditoria estatica: **1014 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[ChatInputCommandPartialsMigration] PASS` y `[PvZ Audit] Completed`, 0 errores C#. Log: `AuditReports/UnityEditor/2026-12-28-chatinput-commands-batch.log`.
+- No se modificaron escenas ni prefabs; Unity GUI/Play Mode permanecieron cerrados.

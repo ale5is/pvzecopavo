@@ -3414,3 +3414,36 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Auditoria: 956 scripts, 0 GUID `.meta` faltantes/duplicados, 0 filas de catalogo faltantes/obsoletas; grafo Managers 505 edges. Tests focalizados PASS.
 - Unity Editor/Play Mode no se abrieron; se reservan para el cierre completo.
 - Unity Editor/Play Mode siguen pendientes hasta terminar la refactorizacion; no se abrio GUI.
+
+
+## 173. UIManager provider-resolution partial (2026-12-28)
+
+Se movieron los 13 metodos `Resolve*Presentation`/`ResolveSetPanel` a `UIManager.PresentationResolution.cs`, conservando el tipo parcial original, campos serializados, singleton y orden de `Awake`. Los cuerpos se compararon exactamente. Validacion: suite Python 1291/1291 y Unity 2022.3.62f3 batch exit 0; `UIManagerPartialMigration` PASS. No se modificaron escenas ni prefabs.
+
+## 174. SetPanel battle-flow callbacks partial (2026-12-28)
+
+Se separaron los seis callbacks de flujo de batalla/pausa/confirmacion en `SetPanel.BattleFlow.cs`, manteniendo la autoridad de juego, el componente original y los eventos persistentes. Validacion batch y pruebas de contrato del componente.
+
+## 175. SetPanel quick-chat actions partial (2026-12-28)
+
+Se movieron seis acciones de chat rapido a `SetPanel.QuickChat.cs`; se conservaron estado, throttling, dispatch, bridges de presentacion y los 31 UnityEvents del controlador. Suite Python 1299/1299 y Unity batch exit 0; `SetPanelQuickChatPartialMigration` PASS.
+
+## 176. SetPanel settings-actions partial (2026-12-28)
+
+Se movieron cinco helpers de sonido, activacion, checkbox y volumen a `SetPanel.SettingsActions.cs`, incluidos los dos overloads de `SetActive` y el callback publico `VolumeChange`. Se conservaron `SaveInit`, `Awake`, `Start` y el componente. Suite Python 1303/1303 y Unity batch exit 0; `SetPanelSettingsActionsPartialMigration` PASS.
+
+## 177. GuestPlayerManager auto-assignment partial (2026-12-28)
+
+Se movieron ocho metodos de asignacion automatica de teclado/gamepad a `GuestPlayerManager.AutoAssignment.cs`, manteniendo bindings, estado de slots, prioridad de entrada y `BuildPlayers`. Suite Python 1307/1307 y Unity batch exit 0; `GuestPlayerManagerAutoAssignmentPartialMigration` PASS.
+
+## 178. GuestPlayerManager placement and collection partials (2026-12-28)
+
+Se movieron `OnPlayerConfirm` y `PlaceGuestPlant` a `GuestPlayerManager.Placement.cs`, y `CollectObjectsForPlayer` a `GuestPlayerManager.Collection.cs`. Se conservaron el contexto SeedBank, imitater, conveyor, consulta `OverlapSphereNonAlloc`, politica de triggers y limpieza del buffer. Suite Python 1313/1313 y Unity batch exit 0; `GuestPlayerManagerGameplayPartialsMigration` PASS.
+
+## 179. GuestPlayerManager slot configuration and roster partials (2026-12-28)
+
+Se movieron 14 metodos de configuracion de slots a `GuestPlayerManager.SlotConfiguration.cs` y tres metodos de roster a `GuestPlayerManager.PlayerRoster.cs`. Se conservaron los defaults serializados, firmas publicas, callbacks, identidad del componente y orden de reconstruccion. Suite Python 1319/1319 y Unity batch exit 0; `GuestPlayerManagerRosterPartialsMigration` PASS.
+
+## 180. ChatInput command-handler partials (2026-12-28)
+
+Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos handlers de mensajes privados/kick a `ChatInput.MultiplayerCommands.cs`. Se conservaron el dispatch del parser, error boundary, transporte, contexto SeedBank, permisos y routing server/client. Suite Python 1325/1325 y Unity batch exit 0; `ChatInputCommandPartialsMigration` PASS.
