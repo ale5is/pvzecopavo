@@ -2969,3 +2969,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1299/1299 PASS** con `-W error`. Auditoria estatica: **1001 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. `Assets/SCRIPT_MAP.csv` y reportes regenerados.
 - Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[SetPanelQuickChatPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-setpanel-quickchat-batch.log`. No se detectaron errores C# en el log.
 - Para respetar el umbral de espacio antes del batch se eliminaron solo cach?s regenerables de `Library/Bee`, `Library/PlayerDataCache`, `Library/BurstCache` y `Library/ScriptAssemblies`; se conservaron `Library/Artifacts`, `Library/PackageCache`, APK de validaci?n, logs, backups y partidas. Unity GUI/Play Mode permanecieron cerrados.
+
+
+## Continuacion de refactorizacion: SetPanel settings-actions partial - 28-12-2026
+
+- Se movieron `PlayButtonSound`, los dos overloads de `SetActive`, `SetCheck` y `VolumeChange` a `SetPanel.SettingsActions.cs`. `SaveInit`, `Awake` y `Start` permanecen en `SetPanel.cs`; no se movieron estado serializado ni lifecycle.
+- Comparacion contra `HEAD` previo: los **5 cuerpos de metodo son identicos**; SHA-256 de cada cuerpo verificado. `VolumeChange` mantiene su firma publica para UnityEvents y los dos overloads privados de `SetActive` siguen disponibles en el tipo parcial.
+- Se agrego `SetPanelSettingsActionsPartialMigration` al `ProjectAuditRunner`, comprobando las cinco firmas, los overloads compilados, los guards de null, sprites de checkbox, sonido y volumen. Se actualizaron validadores y pruebas que inspeccionan el tipo compuesto.
+- Suite Python completa: **1303/1303 PASS** con `-W error`. Auditoria estatica: **1003 scripts**, 0 GUID faltantes, 0 GUID duplicados, 0 filas de catalogo faltantes/obsoletas. Un basename duplicado conocido (`SwampStone.cs`) sigue siendo el mismo caso preexistente.
+- Unity **2022.3.62f3** batch `ProjectAuditRunner.RunBatch`: exit 0; `[SetPanelSettingsActionsPartialMigration] PASS`, `[SetPanelQuickChatPartialMigration] PASS` y `[PvZ Audit] Completed`. 0 errores C#; log: `AuditReports/UnityEditor/2026-12-28-setpanel-settings-actions-batch.log`.
+- No se modificaron escenas ni prefabs; se conservaron los 31 UnityEvents de SetPanel. Unity GUI/Play Mode permanecieron cerrados.

@@ -17,6 +17,7 @@ class SetPanelQuickChatPartialTests(unittest.TestCase):
     def setUpClass(cls):
         cls.main = (UI / "SetPanel.cs").read_text(encoding="utf-8")
         cls.partial = (UI / "SetPanel.QuickChat.cs").read_text(encoding="utf-8")
+        cls.helpers = (UI / "SetPanel.SettingsActions.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/SetPanelQuickChatPartialMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
@@ -39,9 +40,10 @@ class SetPanelQuickChatPartialTests(unittest.TestCase):
             "SendQuickChat(1)", "SendQuickChat(2)", "SendQuickChat(3)",
             "StartCoroutine(WaitLimit())", "ChatInput.Instance.SendMessageToAll(",
             "yield return QuickChatWait", "OpenQuickChat = !OpenQuickChat",
-            "SetCheck(", "PlayButtonSound()",
         ):
             self.assertIn(marker, self.partial)
+        self.assertIn("private void SetCheck(Image image, bool value)", self.helpers)
+        self.assertIn("private void PlayButtonSound()", self.helpers)
 
     def test_editor_migration_checks_compiled_contract_and_is_registered(self):
         self.assertIn("SetPanelQuickChatPartialMigration.ValidateCurrentProject();", self.runner)

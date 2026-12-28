@@ -51,6 +51,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
             + (ASSETS / "Scripts/05_UI/SetPanel.MoreOptions.cs").read_text(encoding="utf-8")
             + (ASSETS / "Scripts/05_UI/SetPanel.BattleFlow.cs").read_text(encoding="utf-8")
             + (ASSETS / "Scripts/05_UI/SetPanel.QuickChat.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/05_UI/SetPanel.SettingsActions.cs").read_text(encoding="utf-8")
         )
         cls.game_manager = (
             GAME_MANAGER.read_text(encoding="utf-8")

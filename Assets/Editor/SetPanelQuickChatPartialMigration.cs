@@ -17,6 +17,7 @@ public static class SetPanelQuickChatPartialMigration
         string uiPath = Path.Combine(Application.dataPath, "Scripts/05_UI");
         string mainSource = File.ReadAllText(Path.Combine(uiPath, "SetPanel.cs"));
         string partialSource = File.ReadAllText(Path.Combine(uiPath, "SetPanel.QuickChat.cs"));
+        string helperSource = File.ReadAllText(Path.Combine(uiPath, "SetPanel.SettingsActions.cs"));
 
         Require(mainSource.Contains("public partial class SetPanel : MonoBehaviour") &&
             partialSource.Contains("public partial class SetPanel") &&
@@ -56,8 +57,8 @@ public static class SetPanelQuickChatPartialMigration
             partialSource.Contains("ChatInput.Instance.SendMessageToAll(") &&
             partialSource.Contains("yield return QuickChatWait") &&
             partialSource.Contains("OpenQuickChat = !OpenQuickChat") &&
-            partialSource.Contains("SetCheck(") &&
-            partialSource.Contains("PlayButtonSound()"),
+            helperSource.Contains("private void SetCheck(Image image, bool value)") &&
+            helperSource.Contains("private void PlayButtonSound()"),
             "Quick-chat button callbacks must preserve dispatch, throttle, message delivery, toggle and sound behavior.");
 
         Debug.Log("[SetPanelQuickChatPartialMigration] PASS: six quick-chat action methods moved to a partial; public bridge methods, throttle state and compiled SetPanel API remain intact.");

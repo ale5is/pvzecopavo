@@ -116,6 +116,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("QuickChat1Btn", "QuickChat2Btn", "QuickChat3Btn", "SendQuickChat", "WaitLimit"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_setpanel_settings_actions_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/05_UI/SetPanel.SettingsActions.cs"]
+        self.assertEqual("UI/presentation", row["area"])
+        self.assertEqual("UI/SetPanel.SettingsActions partial", row["destination_candidate"])
+        self.assertIn("SetPanel", row["types_and_bases"])
+        self.assertIn("settings-actions", row["risk_tags"])
+        for method in ("PlayButtonSound", "SetActive", "SetCheck", "VolumeChange"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
