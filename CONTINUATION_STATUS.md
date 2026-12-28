@@ -3042,3 +3042,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1327/1327 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1015 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map. El unico basename duplicado sigue siendo `SwampStone.cs` en dos rutas distintas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-weather-partial-batch-final.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni datos de usuario. El bloque conserva exactamente el componente y los metodos; no se abrio Unity GUI.
+
+
+## Continuacion de refactorizacion: AudioManager effects partial - 28-12-2026
+
+- Se movieron `RandomPlayEFAudio`, `PlayEFAudio`, `RemoveEFAudio` y `ChangeMapReset` desde `AudioManager.cs` a `AudioManager.Effects.cs`, manteniendo el mismo componente `AudioManager` y sus campos serializados/registries.
+- Comparacion contra `HEAD` anterior: los **4 cuerpos de metodo son byte-por-byte identicos**; SHA-256 verificado individualmente. No se cambio el limite de concurrencia por clip, la adquisicion/devolucion de PoolManager, el filtro de mapa/camara ni el cierre de efectos activos.
+- `AudioServiceMigration` inspecciona ahora los partials Weather y Effects y verifica las firmas compiladas del API de efectos. `audio_manager_source.py` incluye automaticamente todos los partials de AudioManager para los tests estaticos.
+- Suite Python completa: **1329/1329 PASS** con `-W error`; `compileall Tools` correcto. Auditoria estatica: **1016 scripts**, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas en catalogo y script map. El unico basename duplicado sigue siendo `SwampStone.cs` en dos rutas distintas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, `[AudioServiceMigration] PASS` y `[PvZ Audit] Completed`; log: `AuditReports/UnityEditor/2026-12-28-audiomanager-effects-partial-batch-final.log`.
+- No se modificaron escenas, prefabs, UnityEvents, configuraciones ni datos de usuario. Unity GUI sigue cerrado; no se ha completado aun la refactorizacion integral ni la validacion PlayMode independiente.

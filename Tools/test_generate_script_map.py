@@ -196,6 +196,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("SetRainVolume", "SetHailVolume", "SetWindVolume", "SetWeatherVolume", "CrossFadeRoutine", "AudioFade"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_audio_manager_effects_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/00_Core/AudioManager.Effects.cs"]
+        self.assertEqual("Core/global services / AudioManager effects partial", row["area"])
+        self.assertEqual("CoreServices / original AudioManager pooled effect-audio and map-reset partial", row["destination_candidate"])
+        self.assertIn("AudioManager", row["types_and_bases"])
+        self.assertIn("effect-audio", row["risk_tags"])
+        for method in ("RandomPlayEFAudio", "PlayEFAudio", "RemoveEFAudio", "ChangeMapReset"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
         candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))

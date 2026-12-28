@@ -44,6 +44,12 @@ class AudioServiceTests(unittest.TestCase):
         self.assertIn("AudioManager.Weather.cs", self.migration)
         self.assertIn("typeof(AudioManager).GetMethod(\"SetWindVolume\"", self.migration)
 
+    def test_effect_audio_and_map_reset_remain_on_the_original_component(self):
+        for method in ("RandomPlayEFAudio(", "PlayEFAudio(", "RemoveEFAudio(", "ChangeMapReset()"):
+            self.assertIn(method, self.manager)
+        self.assertIn("AudioManager.Effects.cs", self.migration)
+        self.assertIn("typeof(AudioManager).GetMethod(\"PlayEFAudio\"", self.migration)
+
     def test_bgm_service_preserves_playback_fade_and_pause_semantics(self):
         self.assertIn("public sealed class AudioService", self.service)
         self.assertIn("private readonly MonoBehaviour coroutineHost", self.service)

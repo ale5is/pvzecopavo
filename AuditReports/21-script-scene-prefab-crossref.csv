@@ -231,6 +231,7 @@ Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,1,1,Assets/Scenes/GameplayU
 Assets/Scripts/00_Core/Allcoin.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioClipCatalog.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioConf.cs,0,0,,0,0,
+Assets/Scripts/00_Core/AudioManager.Effects.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioManager.Weather.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioManager.cs,1,1,Assets/Scenes/CoreServices.unity (1),0,0,
 Assets/Scripts/00_Core/AudioService.cs,0,0,,0,0,

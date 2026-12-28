@@ -13,7 +13,8 @@ public static class AudioServiceMigration
         string corePath = Path.Combine(Application.dataPath, "Scripts/00_Core");
         string managerSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.cs"));
         string weatherSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Weather.cs"));
-        managerSource += "\n" + weatherSource;
+        string effectsSource = File.ReadAllText(Path.Combine(corePath, "AudioManager.Effects.cs"));
+        managerSource += "\n" + weatherSource + "\n" + effectsSource;
         string serviceSource = File.ReadAllText(Path.Combine(corePath, "AudioService.cs"));
         string settingsSource = File.ReadAllText(Path.Combine(corePath, "AudioSettingsAdapter.cs"));
         string catalogSource = File.ReadAllText(Path.Combine(corePath, "AudioClipCatalog.cs"));
@@ -50,6 +51,22 @@ public static class AudioServiceMigration
             typeof(AudioManager).GetMethod("AudioFade", Flags, null,
                 new[] { typeof(bool), typeof(AudioSource) }, null)?.ReturnType == typeof(IEnumerator),
             "The compiled AudioManager partial type must preserve all weather command and coroutine signatures.");
+
+        Require(effectsSource.Contains("public partial class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands") &&
+            effectsSource.Contains("public void RandomPlayEFAudio(") &&
+            effectsSource.Contains("public EFAudio PlayEFAudio(") &&
+            effectsSource.Contains("public void RemoveEFAudio(") &&
+            effectsSource.Contains("public void ChangeMapReset()"),
+            "Effect audio playback, pool return and map-reset callbacks must remain in the AudioManager effects partial.");
+
+        Require(typeof(AudioManager).GetMethod("RandomPlayEFAudio", Flags, null,
+                new[] { typeof(System.Collections.Generic.List<AudioClip>), typeof(Vector2) }, null) != null &&
+            typeof(AudioManager).GetMethod("PlayEFAudio", Flags, null,
+                new[] { typeof(AudioClip), typeof(Vector2), typeof(bool) }, null)?.ReturnType == typeof(EFAudio) &&
+            typeof(AudioManager).GetMethod("RemoveEFAudio", Flags, null,
+                new[] { typeof(EFAudio), typeof(string) }, null) != null &&
+            typeof(AudioManager).GetMethod("ChangeMapReset", Flags, null, Type.EmptyTypes, null) != null,
+            "The compiled AudioManager partial type must preserve effect-audio and map-reset method signatures.");
 
         Require(managerSource.Contains("audioService = new AudioService(this, audioSource)") &&
             managerSource.Contains("audioService?.Dispose()") &&
@@ -105,7 +122,7 @@ public static class AudioServiceMigration
         Require(catalogSource.Contains("public static AudioClip GetMusic(AudioConf config, BgmType type)"),
             "AudioClipCatalog remains the single music lookup source.");
 
-        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade/weather partial, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
+        Debug.Log("[AudioServiceMigration] PASS: AudioManager facade/weather/effects partials, BGM fade service, serialized settings and AudioClipCatalog contract remain compatible.");
     }
 
     private static void Require(bool condition, string message)
