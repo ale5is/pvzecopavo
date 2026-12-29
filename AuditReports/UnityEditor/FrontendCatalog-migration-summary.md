@@ -39,4 +39,4 @@
 - GitHub static full-project audit run #556: **success**. `test_frontend_catalog_migration.py` passed 9 tests, `test_frontend_animator_culling.py` passed 3 tests, and `test_generate_scene_dependency_reports.py` passed 4 tests; the remaining static regression scripts also passed.
 - GitHub Unity Editor asset audit run #320 completed with its Unity audit job skipped because repository secret `UNITY_LICENSE` is unavailable. The successful Unity validation is the local `ProjectAuditRunner.RunBatch` run recorded above.
 - Static audit refreshed to 1,071 C# scripts and 18 scenes; `Assets/SCRIPT_MAP.csv` contains 1,071 entries with zero missing meta GUIDs and zero missing/stale catalog rows. The manager code dependency report now has 518 edges, including the new lazy Award scene flow.
-- AwardScene root GlobalObjectIds resolve to `FrontendAward.unity`; local fileIDs remain unchanged. The migration map retains 1,315 rows and 1,657 verified serialized references.
+- AwardScene root GlobalObjectIds now resolve to `FrontendAward.unity`; local fileIDs remain unchanged. The migration map retains 1,315 rows and 1,657 verified serialized references.
