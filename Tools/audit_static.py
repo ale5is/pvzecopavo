@@ -565,6 +565,8 @@ def _responsibility_area(_path):
         return ("Multiplayer / OnlineSeedBank authoritative card partial", "Keep host-side remote card identity/type/selection/cooldown validation and cooldown updates on the original OnlineSeedBank component; preserve local-to-online slot mapping and card state.")
     if _p == "03_Multiplayer/OnlineSeedBank.CardSelection.cs":
         return ("Multiplayer / OnlineSeedBank card selection partial", "Keep card slot construction/destruction and local/remote selection mutations on the original OnlineSeedBank component; preserve local-to-online slot IDs, source-card selected state, owner animation target and view adapter parenting.")
+    if _p == "03_Multiplayer/BattlePlayerList.CardAuthority.cs":
+        return ("Multiplayer / BattlePlayerList card authority partial", "Keep card selection, preview permission, remote SeedBank card validation/cancellation and cooldown updates on the original BattlePlayerList component; preserve host-only message origination and team/owner checks.")
     if _p in {"00_Core/AchievementCatalog.cs", "00_Core/AchievementProgressService.cs"}:
         return ("Core services", "Keep achievement ordering, localized copy and persisted progression rules independent from Unity presentation.")
     if _p == "00_Core/PlantCatalog.cs":
@@ -791,12 +793,16 @@ for _r in script_rows:
         _tags.extend(["online-card-authority", "remote-card-id-mapping", "plant-zombie-type-validation", "cooldown-guard", "partial-class"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineSeedBank.CardSelection.cs":
         _tags.extend(["online-card-selection", "slot-lifecycle", "remote-slot-mapping", "owner-show-animation", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/BattlePlayerList.CardAuthority.cs":
+        _tags.extend(["battle-card-authority", "host-origin-selection", "remote-seedbank-guard", "team-preview-policy", "partial-class"])
     if _path == "Assets/Editor/PlayerManagerResourcesPartialMigration.cs":
         _tags.extend(["editor-only", "player-resource-facade", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineSeedBankCardAuthorityPartialMigration.cs":
         _tags.extend(["editor-only", "online-card-authority", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineSeedBankCardSelectionPartialMigration.cs":
         _tags.extend(["editor-only", "online-card-selection", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/BattlePlayerListCardAuthorityPartialMigration.cs":
+        _tags.extend(["editor-only", "battle-card-authority", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs":
         _tags.extend(["il2cpp-preservation", "level-id-compatibility", "legacy-fallback"])
     if _path == "Assets/Scripts/02_StartScene/StoreCatalog.cs":

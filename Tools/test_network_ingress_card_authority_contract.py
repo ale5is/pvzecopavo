@@ -10,6 +10,7 @@ import re
 import unittest
 from online_network_server_source import read_online_network_server_source
 from online_seed_bank_source import read_online_seed_bank_source
+from battle_player_list_source import read_battle_player_list_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         cls.server = read_online_network_server_source(ROOT)
         cls.rate_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs").read_text(encoding="utf-8")
         cls.seed_bank = read_online_seed_bank_source(ROOT)
+        cls.battle_player_list = read_battle_player_list_source(ROOT)
         cls.reconnect_store = (ROOT / RECONNECT_STORE_PATH).read_text(encoding="utf-8")
 
     def test_named_message_byte_cap_precedes_client_dispatch(self):
@@ -108,6 +110,8 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("PlantPlacementService.CanPlacePlant(plant,grid,-1,player.Name,placementContext)", body)
         self.assertIn("PlantPlacementService.TryPlacePlant(plant,grid,needSun,spawn.SPcode,player.Name,placementContext)", body)
         self.assertLess(body.index("CanUsePlantCard("), body.index("TryResolveServerPlacementGrid("))
+        plant_guard = compact(method_body(self.battle_player_list, "public bool CanUsePlantCard("))
+        self.assertIn("show.SeedBank.CanUsePlantCard(cardId,plantType,isImitater)", plant_guard)
         self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CanPlacePlant("))
         self.assertLess(body.index("CanPlacePlant("), body.index("TryPlacePlant("))
         self.assertLess(body.index("TryPlacePlant("), body.index("SendJson(2,4,cd)"))
@@ -124,6 +128,8 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("ZombiePlacementService.CanPlaceZombie(spawn.Type,grid,-1,player.Name,placementContext)", body)
         self.assertIn("ZombiePlacementService.TryPlaceZombie(spawn.Type,zombie,grid,-1,player.Name,spawn.isRat,placementContext)", body)
         self.assertLess(body.index("CanUseZombieCard("), body.index("TryResolveServerPlacementGrid("))
+        zombie_guard = compact(method_body(self.battle_player_list, "public bool CanUseZombieCard("))
+        self.assertIn("show.SeedBank.CanUseZombieCard(cardId,zombieType)", zombie_guard)
         self.assertLess(body.index("TryResolveServerPlacementGrid("), body.index("CanPlaceZombie("))
         self.assertLess(body.index("CanPlaceZombie("), body.index("TryPlaceZombie("))
         self.assertLess(body.index("TryPlaceZombie("), body.index("SendJson(2,4,cd)"))

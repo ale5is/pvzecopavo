@@ -3253,3 +3253,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1441/1441 PASS** con `-W error` (95.322 s); `compileall Tools`: PASS. Auditoria estatica: **1058 scripts**, 7198 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[OnlineSeedBankCardAuthorityPartialMigration] PASS`, `[OnlineSeedBankCardSelectionPartialMigration] PASS` y `[PvZ Audit] Completed`. La validacion de presentacion OnlineSeedBank se ejecuto dentro del runner sin excepcion. Log: `AuditReports/UnityEditor/2026-12-28-online-seedbank-selection-final-pass.log`.
 - No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 199. BattlePlayerList card authority partial (28-12-2026)
+
+- Se movieron ocho metodos a `BattlePlayerList.CardAuthority.cs`: guard de preview por equipo/owner, resolucion de tarjeta, seleccion, validacion de planta/zombie, cancelacion, comprobacion de host local y actualizacion de cooldown. Los ocho cuerpos se comparan por SHA-256 contra `HEAD` previo.
+- Se preserva el mismo `BattlePlayerList` MonoBehaviour, el host-only `SeedBankSelectionMessageFactory`/`OnlineNetworkServer.SelectCard`, delegacion a los SeedBank remotos y politica de preview PvP. No se movieron campos serializados ni se altero el partial de presentacion existente.
+- Se agrego `BattlePlayerListCardAuthorityPartialMigration`, se registro en `ProjectAuditRunner`, y el contrato de ingress/tests leen la fuente compuesta.
+- Suite Python completa: **1446/1446 PASS** con `-W error` (96.639 s); `compileall Tools`: PASS. Auditoria estatica: **1060 scripts**, 7200 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[BattlePlayerListCardAuthorityPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-battle-player-list-card-authority-final-batch.log`.
+- No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

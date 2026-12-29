@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_battle_player_list_card_authority_partial_has_explicit_component_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/BattlePlayerList.CardAuthority.cs"]
+        self.assertEqual("Multiplayer / BattlePlayerList card authority partial", row["area"])
+        self.assertEqual("Multiplayer/BattlePlayerList card selection and authority partial", row["destination_candidate"])
+        self.assertIn("BattlePlayerList", row["types_and_bases"])
+        self.assertIn("battle-card-authority", row["risk_tags"])
+        for method in ("CanUsePlayerPreview", "ResolveSelectedCardInfo", "SelectCard", "CanUsePlantCard", "CanUseZombieCard", "CancelCard", "IsLocalHostPlayer", "UpdateCardCD"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_online_seed_bank_card_selection_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineSeedBank.CardSelection.cs"]
         self.assertEqual("Multiplayer / OnlineSeedBank card selection partial", row["area"])
