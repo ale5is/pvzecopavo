@@ -9,7 +9,7 @@
 "Assets/Editor/BattlePlayerListCardAuthorityPartialMigration.cs",6392,2,3,2,0,0,0
 "Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs",12460,2,9,0,9,1,0
 "Assets/Editor/BigTitlePresentationMigration.cs",13853,1,12,2,13,1,0
-"Assets/Editor/BuildCI.cs",5389,1,5,0,0,0,0
+"Assets/Editor/BuildCI.cs",6231,1,7,0,0,0,0
 "Assets/Editor/CameraPresentationSceneMigration.cs",35190,3,18,0,13,1,0
 "Assets/Editor/CameraPresentationSceneMigrationTests.cs",346,1,1,0,0,0,0
 "Assets/Editor/CameraScrollPolicyMigration.cs",3474,1,2,0,0,0,0

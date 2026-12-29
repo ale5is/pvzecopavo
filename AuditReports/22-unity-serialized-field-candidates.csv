@@ -42,6 +42,11 @@ Assets/Editor/CreatePanelSeedBankContextTestView.cs,FenceTypeText,Text,public,,p
 Assets/Editor/CreatePanelSeedBankContextTestView.cs,FenceBackTypeText,Text,public,,public-field-candidate,41,
 Assets/Editor/CustomContentPanelsMigration.cs,MapPanel,CustomMapPanel,public,,public-field-candidate,179,
 Assets/Editor/CustomContentPanelsMigration.cs,LevelPanel,CustomLevelPanel,public,,public-field-candidate,180,
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,ControllerPath,string,public,,public-field-candidate,11,
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,RequiresDefaultTransition,bool,public,,public-field-candidate,12,
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,CallerPath,string,public,,public-field-candidate,13,
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,CallTokens,string[],public,,public-field-candidate,14,
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,CalledStates,string[],public,,public-field-candidate,15,
 Assets/Editor/FrontendCatalogSceneMigration.cs,OldGlobalId,string,public,,public-field-candidate,39,
 Assets/Editor/FrontendCatalogSceneMigration.cs,RootName,string,public,,public-field-candidate,40,
 Assets/Editor/FrontendCatalogSceneMigration.cs,HierarchyPath,string,public,,public-field-candidate,41,
@@ -728,11 +733,12 @@ Assets/Scripts/00_Core/UIManager.cs,BattlePlayerRosterPresentation,IBattlePlayer
 Assets/Scripts/00_Core/UIManager.cs,MultiplayerCodePresentation,IMultiplayerCodePresentation,public,,public-field-candidate,22,
 Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,public-field-candidate,26,
 Assets/Scripts/00_Core/UIManager.cs,HasLastStandButton,bool,public,,public-field-candidate,29,
-Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,39,
-Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,40,
-Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,41,
-Assets/Scripts/00_Core/UIManager.cs,OutChatMessagePresentation,IOutChatMessagePresentation,public,,public-field-candidate,42,
-Assets/Scripts/00_Core/UIManager.cs,ChatTextHistoryPresentation,IChatTextHistoryPresentation,public,,public-field-candidate,43,
+Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,40,
+Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,41,
+Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,42,
+Assets/Scripts/00_Core/UIManager.cs,FadeEffectPresentation,IFadeEffectPresentation,public,,public-field-candidate,43,
+Assets/Scripts/00_Core/UIManager.cs,OutChatMessagePresentation,IOutChatMessagePresentation,public,,public-field-candidate,44,
+Assets/Scripts/00_Core/UIManager.cs,ChatTextHistoryPresentation,IChatTextHistoryPresentation,public,,public-field-candidate,45,
 Assets/Scripts/00_Core/ZombieManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,12,"[Header(""Runtime hierarchy"")]
 	[Tooltip(""Shared parent for spawned zombies and transient gameplay objects."")]
 	[SerializeField]"
@@ -1074,7 +1080,7 @@ Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,MapPreview,Image,pub
 Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,OptionPrefab,GameObject,public,,public-field-candidate,31,
 Assets/Scripts/05_UI/CustomSaveOption.cs,NameText,Text,public,,public-field-candidate,7,
 Assets/Scripts/05_UI/CustomSaveOption.cs,BriefText,Text,public,,public-field-candidate,9,
-Assets/Scripts/05_UI/FadeEffPanel.cs,fadeDuration,float,public,,public-field-candidate,10,
+Assets/Scripts/05_UI/FadeEffPanel.cs,fadeDuration,float,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,HasText,bool,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/Glove.cs,Indicator,Transform,public,,public-field-candidate,26,
 Assets/Scripts/05_UI/GloveViewAdapter.cs,allGlove1,Sprite,private,,SerializeField,6,[SerializeField]

@@ -87,6 +87,31 @@ namespace PavoPvZ.Editor
         /// </summary>
         public static void BuildAndroidGLES2()
         {
+            BuildAndroidGLES2("Builds/Android/Validation/PAVOPVZ-GLES2-validation.apk");
+        }
+
+        /// <summary>
+        /// Builds a 32-bit ARMv7-only GLES2 package for the Philips QM152E target.
+        /// All temporary architecture, graphics API, and color-space settings are
+        /// restored even if the build fails. The general multi-architecture GLES2
+        /// validation entry point remains unchanged.
+        /// </summary>
+        public static void BuildAndroidGLES2Armv7()
+        {
+            AndroidArchitecture originalArchitectures = PlayerSettings.Android.targetArchitectures;
+            try
+            {
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7;
+                BuildAndroidGLES2("Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk");
+            }
+            finally
+            {
+                PlayerSettings.Android.targetArchitectures = originalArchitectures;
+            }
+        }
+
+        private static void BuildAndroidGLES2(string outputPath)
+        {
             const BuildTarget target = BuildTarget.Android;
             bool originalUseDefaultGraphicsApis = PlayerSettings.GetUseDefaultGraphicsAPIs(target);
             GraphicsDeviceType[] originalGraphicsApis = PlayerSettings.GetGraphicsAPIs(target);
@@ -104,10 +129,7 @@ namespace PavoPvZ.Editor
                 EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC;
                 EditorUserBuildSettings.androidETC2Fallback = AndroidETC2Fallback.Quality16Bit;
 
-                Build(
-                    target,
-                    "Builds/Android/Validation/PAVOPVZ-GLES2-validation.apk",
-                    BuildOptions.StrictMode);
+                Build(target, outputPath, BuildOptions.StrictMode);
             }
             finally
             {

@@ -9,7 +9,7 @@ Assets/Editor/BattleEntryPresentationMigrationTests.cs,331,1,1,0,0,0,0,0,0,0,0,0
 Assets/Editor/BattlePlayerListCardAuthorityPartialMigration.cs,6392,2,3,2,0,0,0,0,0,0,0,0,0
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,12460,2,9,0,9,1,0,0,0,0,1,2,0
 Assets/Editor/BigTitlePresentationMigration.cs,13619,1,12,2,13,1,0,0,0,0,0,1,0
-Assets/Editor/BuildCI.cs,5264,1,5,0,0,0,0,0,0,0,0,0,0
+Assets/Editor/BuildCI.cs,6231,1,7,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/CameraPresentationSceneMigration.cs,34661,3,18,0,13,1,0,0,0,0,5,25,0
 Assets/Editor/CameraPresentationSceneMigrationTests.cs,333,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/CameraScrollPolicyMigration.cs,3474,1,2,0,0,0,0,0,0,0,0,0,0
@@ -41,7 +41,7 @@ Assets/Editor/CustomMapTileQueryServiceMigration.cs,3587,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardRegistryServiceMigration.cs,3759,2,5,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardSpawnServiceMigration.cs,5537,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/EditUserPresentationMigration.cs,11906,1,6,2,7,0,0,0,0,0,0,0,0
-Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,3652,1,2,0,0,0,0,0,0,0,1,0,0
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,6777,2,2,0,0,0,0,0,0,3,1,0,0
 Assets/Editor/FadeEffectPresentationMigration.cs,3922,1,1,0,0,0,0,0,0,0,0,1,0
 Assets/Editor/FlagMeterPresentationMigration.cs,18355,1,11,2,10,1,0,0,0,0,0,1,0
 Assets/Editor/FpsDisplayViewMigration.cs,16708,1,11,0,15,3,0,0,0,0,3,2,0

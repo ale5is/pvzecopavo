@@ -32,6 +32,16 @@ class AndroidGLES2BuildCITests(unittest.TestCase):
         self.assertIn("PlayerSettings.colorSpace = originalColorSpace", source)
         self.assertIn("EditorUserBuildSettings.exportAsGoogleAndroidProject = originalExportAsGoogleAndroidProject", source)
 
+    def test_philips_qm152e_profile_temporarily_targets_armv7_only(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn("public static void BuildAndroidGLES2Armv7()", source)
+        self.assertIn("AndroidArchitecture originalArchitectures = PlayerSettings.Android.targetArchitectures", source)
+        self.assertIn("PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7", source)
+        self.assertIn("BuildAndroidGLES2(\"Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk\")", source)
+        self.assertIn("PlayerSettings.Android.targetArchitectures = originalArchitectures", source)
+        self.assertIn("private static void BuildAndroidGLES2(string outputPath)", source)
+        self.assertIn("Build(target, outputPath, BuildOptions.StrictMode)", source)
+
     def test_existing_desktop_and_default_android_build_entries_remain(self):
         source = SOURCE.read_text(encoding="utf-8")
         self.assertIn('Build(BuildTarget.StandaloneWindows64, "Builds/Windows/PAVOPVZ.exe")', source)

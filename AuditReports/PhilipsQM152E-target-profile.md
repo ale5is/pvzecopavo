@@ -33,3 +33,32 @@ This is the previously reported hardware/software profile for the Philips TV tar
 ## Initial build constraints
 
 Keep the target 32-bit ARMv7 and Android 5.1-compatible. Do not select an API level, GLES version, render resolution, frame-rate target, or quality tier until the device values above are queried or measured. The 960x540 and 1280x720 modes are known candidate output modes, not a permission to lower the game's internal render scale without measurement.
+
+
+## Current Unity Android configuration (2026-12-28)
+
+Read-only inspection of the current `pvzecopavo` project found:
+
+- Unity 2022.3.62f3, URP 14.0.12.
+- `AndroidMinSdkVersion: 22` (matches Android 5.1); `AndroidTargetSdkVersion: 0` (automatic).
+- `AndroidTargetArchitectures: 3`, i.e. ARMv7 + ARM64; a TV-specific package should be ARMv7-only if the device is confirmed 32-bit.
+- Android Graphics API list is automatic and serializes to Vulkan (`GraphicsDeviceType.Vulkan`, 21) plus OpenGLES3 (11). OpenGLES2 is absent. This is the main compatibility risk for the reported Mali-450.
+- Android default quality tier is index 2 (`Medium`). The Medium URP asset has render scale 1.0, HDR off, MSAA off, opaque texture on, main-light and additional-light shadows on (1024 maps), shadow distance 20, one cascade, and one additional light per object.
+- Project color space is Linear. The generic default window size is 1920x1080; this does not prove the TV's actual Android surface size.
+
+### Compatibility implications
+
+Arm documents the Utgard Mali family as OpenGL ES 1.1/2.0 hardware; ES 3.0-3.2 and Vulkan are not supported on Utgard. Khronos conformance records the Mali-450 MP with OpenGL ES 2.0. Unity 2022.3 supports Android 5.1/API 22 and supports GLES2 at the Player level, although new projects omit GLES2 from their default API list. URP 14 changelog entries include GLES2-specific fallbacks, but the project's actual shaders/materials still need a dedicated GLES2 build and a real-device test.
+
+**The shared Android settings remain unchanged.** Added `PavoPvZ.Editor.BuildCI.BuildAndroidGLES2Armv7`, a separate TV build entry point that temporarily selects ARMv7-only, GLES2, Gamma, ETC textures and 16-bit ETC2 fallback, writes `PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk`, and restores the previous architecture/API/color-space/texture settings in `finally`. The existing multi-architecture `BuildAndroidGLES2` entry point remains unchanged.
+
+The first attempt used the existing multi-architecture entry point and began 5,645 native build tasks (ARMv7 + ARM64); it was deliberately stopped at 329 tasks to avoid spending disk/time on ARM64 for this 32-bit TV. It produced no APK. The two settings it had temporarily changed (color space and Android graphics API list) were restored to the exact Git baseline; the empty partial Burst output directory was removed.
+
+Only after the TV is reachable should quality tier, color space, render scale, opaque texture, lighting/shadows, and input mappings be tuned.
+
+References:
+
+- [Unity 2022.3 Android requirements and graphics API support](https://docs.unity.cn/2022.3/Documentation/Manual/android-requirements-and-compatibility.html)
+- [Arm Mali GPU hardware families (Utgard API support)](https://support.arm.com/documentation/100587/0101/The-Mali-GPU-Hardware-Families/About-the-Mali-GPU-hardware-families)
+- [Khronos OpenGL ES conformant products (Mali-450 MP)](https://www.khronos.org/conformance/adopters/conformant-products/opengles)
+- [URP 14.0 changelog (GLES2 fallback fixes)](https://docs.unity.cn/Packages/com.unity.render-pipelines.universal@14.0/changelog/CHANGELOG.html)
