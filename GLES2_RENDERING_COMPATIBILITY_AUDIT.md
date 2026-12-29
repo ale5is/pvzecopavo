@@ -490,3 +490,55 @@ También se verificó la ruta de calidad que usa Android al arrancar: `ProjectSe
 No se modificó `Library/PackageCache`, no se parcheó el shader de URP y no se suprimió el warning. En el dispositivo ARMv7/GLES2 se debe registrar `SystemInfo.supportsMultisampledTextures`, verificar que el renderer desactiva las variantes MSAA cuando corresponde y comprobar la textura de profundidad/oclusiones. Si un driver GLES2 devuelve soporte distinto de cero, hay que investigar ese caso antes de aprobar el perfil.
 
 Fuentes primarias: `Library/PackageCache/com.unity.render-pipelines.universal@14.0.12/Shaders/Utils/CopyDepthPass.hlsl:55`, `Library/PackageCache/com.unity.render-pipelines.core@14.0.12/ShaderLibrary/API/GLES2.hlsl:164` y `.../Runtime/Passes/CopyDepthPass.cs:129-158`, junto con el log `Logs/android-gles2-buildci.log:2760-2774` de la copia de validación.
+
+## 4.23 Revalidación documental y ejecución GLES2 ARMv7 (29-12-2026)
+
+### Compatibilidad oficial y límite de hardware
+
+- Unity 2022.3 documenta Android 5.1/API 22 como mínimo soportado y GLES 2.0 como Graphics API Android compatible, aunque obsoleta. La guía indica que los proyectos nuevos no incluyen GLES2 por defecto; debe agregarse manualmente desactivando Auto Graphics API.
+- La tabla de requisitos de Unity 2022.3 establece 1 GB+ de RAM para Android y advierte que los emuladores no son plataformas soportadas para validar el Player; la validación final requiere hardware Android real.
+- ARM especifica Mali-450 MP con OpenGL ES 1.1/2.0. No ofrece GLES3 ni Vulkan. Por eso el target real del QM152E es el backend GLES2 y no se puede validar sustituyéndolo por GLES3.
+- URP 14.0.12 conserva código y variantes GLES2. El changelog 14.x registra compilación GLES2, fallback de cascadas y correcciones GLES. La retirada explícita de GLES2 se registra en URP 15.0.3, no en URP 14.0.12. No migrar a Built-in ni actualizar a URP 15 para este objetivo sin rediseñar la compatibilidad.
+
+Referencias primarias:
+- https://docs.unity.cn/2022.3/Documentation/Manual/android-requirements-and-compatibility.html
+- https://docs.unity.cn/2022.3/Documentation/Manual/system-requirements
+- https://docs.unity.cn/Packages/com.unity.render-pipelines.universal@14.0/changelog/CHANGELOG.html
+- https://docs.unity.cn/Packages/com.unity.render-pipelines.universal@15.0/changelog/CHANGELOG.html
+- https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/arm-mali-450-overview
+
+### Build de proyecto completo
+
+- Unity 2022.3.62f3, URP 14.0.12, Android API 22, ABI armeabi-v7a, Graphics API OpenGLES2 (uses-gl-es=0x20000), target SDK 36.
+- BuildPipeline.BuildPlayer: Succeeded, 0 errores, 17 warnings; BuildSummary size 1,056,304,822 bytes.
+- APK: Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk, 116,117,807 bytes; SHA-256 3C7C5162974736721EE335A1A17F8D2C318FD7ECDAE12653BA274D721922C67E.
+- BuildCI.BuildAndroidGLES2Armv7 restauró las opciones temporales de API/color/arquitectura. ProjectSettings/ProjectSettings.asset no se modificó por esta ejecución. No se publicó el APK en Git.
+
+### Ejecución en emulador ARMv7/API22
+
+- El APK se instaló con adb install -r en emulator-5554; PackageManager informó Retaining data y actualizó lastUpdateTime, sin desinstalar ni borrar datos de usuario.
+- El dispositivo reporta armeabi-v7a, Android 5.1.1/API22 y OpenGL ES 2.0, pero el renderer es Google Android Emulator / SwiftShader, no Mali-450. Es una comprobación de ejecución del backend GLES2 en emulación, no una prueba del driver del Philips.
+- La aplicación inició y recorrió Boot, level0 y las cargas aditivas CoreServices, WorldRuntime, GameplayWorld, GameplayEffects y CameraPresentation. En el proceso observado: 0 FATAL EXCEPTION, 0 NullReferenceException y 0 excepciones UniversalRenderPipeline.SetupPerFrameShaderConstants.
+- La pantalla continuó negra tras la carga. Persisten mensajes del emulador glDrawArrays: no data bound y advertencias JobTempAlloc; todavía no se ha aislado si el render vacío procede del renderer/cámara, de una ruta de shaders/materiales o de las limitaciones de SwiftShader.
+- El CSV de esa ejecución contiene 24 filas, 14 muestras FPS, RSS de proceso 215.7–238.4 MiB, memoria Unity asignada 71.6–146.3 MiB y CPU muestreada 23.3–75.8%. Las muestras de arranque varían entre 0 y 14.3 FPS (mediana 6.7); no usar estas cifras como benchmark de hardware ni como prueba de rendimiento estable.
+- Evidencia local: AuditReports/UnityEditor/2026-12-29-pvz-5554-urp14-gles2-current.png, 2026-12-29-pvz-5554-urp14-gles2-30s.png, 2026-12-29-pvz-5554-urp14-gles2-logcat.txt y 2026-12-29-pvz-5554-runlogs/.
+
+### Corrección de configuración URP detectada durante la build
+
+- Los perfiles High, Low, Very High y Very Low tenían m_LODCrossFadeDitheringType: 1 (Blue Noise) pero una referencia blueNoise64LTex vacía. Se conectó el asset Blue Noise de URP 14 (e3d24661c1e055f45a7560c033dbb837) en esos cuatro perfiles; Medium y Ultra ya tenían referencia.
+- Se añadió una regresión estática a Tools/test_philips_android_quality_profile.py que exige textura Blue Noise válida en cada perfil cuyo dithering está en modo Blue Noise.
+- La build completa GLES2 anterior se ejecutó después de esta corrección y terminó correctamente. La corrección de asset no resolvió por sí sola la pantalla negra; la validación visual sigue abierta.
+
+**Conclusión:** Android 5.1/API22 + ARMv7 + GLES2 es una combinación admitida por Unity 2022.3 y el backend GLES2 de URP 14.0.12 no es un bloqueo absoluto. El APK completo ya compila y arranca en un emulador ARMv7 SwiftShader, pero no presenta imagen y no valida Mali-450. La siguiente investigación debe centrarse en la ruta de cámara/Renderer2D, los pases de shaders realmente activos y los mensajes de draw del backend; no en volver a cambiar a URP 15 ni en bajar indiscriminadamente todos los shader targets.
+## 4.24 Diagnóstico del render bloqueado en SwiftShader (29-12-2026)
+
+Se obtuvo un volcado nativo de hilos del proceso PvZ (PID 2945) sin cerrar la aplicación ni reiniciar el emulador:
+
+- El hilo UnityMain (TID 2961) estaba dentro de libGLESv2_emulation.so!glGenTextures; la pila continúa por libGLESv2_enc.so y QemuPipeStream::readFully. Es una llamada de creación de texturas que espera respuesta del canal gráfico emulado.
+- UnityChoreographer (TID 3006) estaba esperando en el Looper; el hilo principal Android también estaba esperando eventos. No se observó un ANR ni un cierre fatal.
+- El CSV dejó de registrar muestras después de scene_loaded:GameplayUI:Additive; FrontendCatalog, Multiplayer y WorldLighting todavía no aparecían como cargadas en esa evidencia.
+- La pantalla capturada seguía negra y logcat no mostraba errores de shader ni excepciones C# en el proceso. El emulador también emitía glDrawArrays: no data bound y EGL_BAD_ATTRIBUTE.
+
+Esto acota la investigación: el render está atascado dentro de una operación GLES emulada al crear texturas, y el bootstrap aún no había registrado todas las escenas requeridas. No demuestra que Mali-450 tenga el mismo bloqueo ni descarta un segundo problema de carga de escenas. La siguiente comparación útil es ejecutar la misma APK GLES2 en otra instancia aislada con un backend gráfico distinto, manteniendo este emulador y sus datos intactos; después comparar si la carga de FrontendCatalog/Multiplayer/WorldLighting y el render progresan.
+
+Evidencia local adicional: AuditReports/UnityEditor/2026-12-29-pvz-5554-native-thread-dump.txt y AuditReports/UnityEditor/2026-12-29-pvz-5554-after-full-startup.png.
