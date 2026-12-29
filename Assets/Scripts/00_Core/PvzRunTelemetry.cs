@@ -44,6 +44,8 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
         {
             Application.lowMemory += OnLowMemory;
             Application.logMessageReceived += OnLogMessage;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
             OpenRunLog();
         }
 
@@ -97,6 +99,8 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
         {
             Application.lowMemory -= OnLowMemory;
             Application.logMessageReceived -= OnLogMessage;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
             CloseRunLog("destroy");
             if (PvzRunTelemetry.runner == this)
                 PvzRunTelemetry.runner = null;
@@ -105,6 +109,16 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
         private void OnLowMemory()
         {
             WriteEvent("low_memory");
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            WriteEvent("scene_loaded:" + scene.name + ":" + mode);
+        }
+
+        private void OnSceneUnloaded(Scene scene)
+        {
+            WriteEvent("scene_unloaded:" + scene.name);
         }
 
         private void OnLogMessage(string condition, string stackTrace, LogType type)

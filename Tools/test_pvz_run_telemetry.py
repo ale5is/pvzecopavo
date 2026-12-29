@@ -30,6 +30,12 @@ class PvzRunTelemetryTests(unittest.TestCase):
             self.assertIn(event, source)
         self.assertIn("Application.logMessageReceived", source)
         self.assertIn('condition + "\\n" + stackTrace', source)
+        self.assertIn("SceneManager.sceneLoaded += OnSceneLoaded", source)
+        self.assertIn("SceneManager.sceneUnloaded += OnSceneUnloaded", source)
+        self.assertIn('WriteEvent("scene_loaded:" + scene.name', source)
+        self.assertIn('WriteEvent("scene_unloaded:" + scene.name', source)
+        self.assertIn("SceneManager.sceneLoaded -= OnSceneLoaded", source)
+        self.assertIn("SceneManager.sceneUnloaded -= OnSceneUnloaded", source)
 
     def test_existing_fps_counter_displays_telemetry_without_replacing_owner(self):
         source = (ROOT / "Assets/Scripts/05_UI/FpsDisplay.cs").read_text(encoding="utf-8")
