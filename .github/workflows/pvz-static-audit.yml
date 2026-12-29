@@ -42,6 +42,7 @@ on:
       - "Tools/generate_scene_dependency_reports.py"
       - "Tools/test_generate_scene_dependency_reports.py"
       - "Tools/test_frontend_catalog_migration.py"
+      - "Tools/test_frontend_animator_culling.py"
       - "Tools/refresh_canvas_field_inventory.py"
       - "Tools/generate_scene_component_binding_reports.py"
       - "Tools/test_generate_scene_component_binding_reports.py"
@@ -295,6 +296,7 @@ jobs:
       - name: Test scene dependency report generators and rebuild matrix
         run: |
           python Tools/test_frontend_catalog_migration.py
+          python Tools/test_frontend_animator_culling.py
           python Tools/test_generate_scene_dependency_reports.py
           python Tools/test_generate_scene_component_binding_reports.py
           python Tools/test_scene_rebuild_dependency_matrix.py

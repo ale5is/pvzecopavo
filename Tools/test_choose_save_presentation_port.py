@@ -46,6 +46,7 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
         cls.frontend_catalog = (ROOT / "Assets/Scenes/FrontendCatalog.unity").read_text(encoding="utf-8")
+        cls.frontend_start = (ROOT / "Assets/Scenes/FrontendStart.unity").read_text(encoding="utf-8")
         cls.lawn_mower = (ROOT / "Assets/GameObject/LawnMower.prefab").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/51-persistent-game-manager-binding-inventory.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.game_manager_bindings = list(csv.DictReader(stream))
@@ -102,9 +103,9 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
     def test_frontend_background_and_lawn_mower_use_unlit_sprite_materials(self):
         sprite_lit_default = "a97c105638bdf8b4a8650670310a4cd3"
         mower_lit_default = "7b3a32f523b95544381f0a22f8d69938"
-        self.assertNotIn(sprite_lit_default, self.frontend_catalog)
+        self.assertNotIn(sprite_lit_default, self.frontend_catalog + self.frontend_start)
         self.assertNotIn(mower_lit_default, self.lawn_mower)
-        self.assertIn("guid: c5fbb8e77561da446b4ff4b9b91b8fd3", self.frontend_catalog)
+        self.assertIn("guid: c5fbb8e77561da446b4ff4b9b91b8fd3", self.frontend_start)
         self.assertIn("guid: 0ccacc35eee34124cb37862146e05e2b", self.lawn_mower)
         self.assertIn("guid: 510f1af58a2d1a245bbf72def84a865b", self.lawn_mower)
 

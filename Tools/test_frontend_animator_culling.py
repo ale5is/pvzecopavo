@@ -6,7 +6,12 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
+SCENES = (
+    ROOT / "Assets/Scenes/FrontendCatalog.unity",
+    ROOT / "Assets/Scenes/FrontendStart.unity",
+    ROOT / "Assets/Scenes/FrontendAlmanac.unity",
+    ROOT / "Assets/Scenes/FrontendStore.unity",
+)
 
 CULLED_PATHS = {
     "StoreScence/CrazyDave",
@@ -76,7 +81,9 @@ def animator_culling_by_path(source: str) -> dict[str, int]:
 class FrontendAnimatorCullingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.animators = animator_culling_by_path(SCENE.read_text(encoding="utf-8"))
+        cls.animators = {}
+        for scene in SCENES:
+            cls.animators.update(animator_culling_by_path(scene.read_text(encoding="utf-8")))
 
     def test_offscreen_catalog_animators_cull_completely(self):
         for path in sorted(CULLED_PATHS):
