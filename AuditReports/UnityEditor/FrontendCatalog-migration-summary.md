@@ -28,6 +28,11 @@
 - El mapa de 1.315 objetos conserva los fileIDs locales y ahora dirige los GUID de `StartScenes`, `AlmanacScence`, `StoreScence` y `CustomScence` a sus escenas finales. Se mantienen verificadas 1.657 referencias serializadas.
 - Unity 2022.3.62f3: `FrontendOptionalScenesMigration.RunBatch` y `ProjectAuditRunner.RunBatch` terminaron con exit 0. El resumen local inspecciono 17 escenas y 960 componentes de las escenas frontend; 0 Missing Scripts y 0 fallos de migracion.
 - Build Settings contiene 15 escenas (Boot, level0 y 13 escenas aditivas/runtime/frontend). El smoke PlayMode sigue pendiente de un sandbox aislado.
-- GitHub `PvZ static full-project audit` run #555: success; las regresiones de migracion, animadores, ChooseSave y grafo de escenas pasaron. El job Unity remoto se omite por falta de `UNITY_LICENSE`; la auditoria Unity indicada arriba fue local.
-- No se genero APK: C: tenia 25.2 GiB libres, por debajo del umbral de 30 GiB. El workflow Android de fallback necesita licencia; usar el bridge de build autorizado o liberar espacio antes de un build local.
+- GitHub `PvZ static full-project audit` run #556: success; las regresiones de migracion, animadores, ChooseSave y grafo de escenas pasaron. El job Unity remoto se omite por falta de `UNITY_LICENSE`; la auditoria Unity indicada arriba fue local.
+- No se genero APK: C: tenia 25.65 GiB libres, por debajo del umbral de 30 GiB. El workflow Android de fallback necesita licencia; usar el bridge de build autorizado o liberar espacio antes de un build local.
 - Para pruebas PvZ se mantiene exclusivamente `PavoPvZ_API22_ARMv7_Isolated` en `emulator-5558`: imagen de datos propia de 2 GiB (`userdata-qemu.img`), `/data` con 1.8 GiB libres, Android API 22 y ABI `armeabi-v7a`. No se uso ni se mezclo el almacenamiento de Minecraft/Crash. El AVD esta limpio, aun sin APK PvZ instalado. `hw.ramSize=2048` es la configuracion solicitada; no se certifica que el guest exponga los 2 GiB completos.
+## CI confirmation after FrontendCustom split — 29-12-2026
+
+- Commit `5641b25f` is pushed to `refactor/architecture-audit`; local HEAD and origin are equal.
+- GitHub static full-project audit run #556: **success**. `test_frontend_catalog_migration.py` passed 9 tests, `test_frontend_animator_culling.py` passed 3 tests, and `test_generate_scene_dependency_reports.py` passed 4 tests; the remaining static regression scripts also passed.
+- GitHub Unity Editor asset audit run #320 completed with its Unity audit job skipped because repository secret `UNITY_LICENSE` is unavailable. The successful Unity validation is the local `ProjectAuditRunner.RunBatch` run recorded above.
