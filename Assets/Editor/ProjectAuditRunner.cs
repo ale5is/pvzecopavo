@@ -1883,16 +1883,23 @@ public static class ProjectAuditRunner
         Summary.AppendLine("## FrontendCatalog additive scene migration");
         const string sourcePath = "Assets/Scenes/level0.unity";
         const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
-        string[] requiredRoots = { "AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table", "CustomScence" };
+        string[] requiredRoots = { "AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table" };
         const string startScenePath = "Assets/Scenes/FrontendStart.unity";
         const string almanacScenePath = "Assets/Scenes/FrontendAlmanac.unity";
         const string storeScenePath = "Assets/Scenes/FrontendStore.unity";
+        const string customScenePath = "Assets/Scenes/FrontendCustom.unity";
         Scene sourceScene = SceneManager.GetSceneByPath(sourcePath);
         Scene targetScene = SceneManager.GetSceneByPath(targetPath);
         bool closeSource = false;
         bool closeTarget = false;
         Scene startScene = SceneManager.GetSceneByPath(startScenePath);
         bool closeStart = false;
+        Scene almanacScene = SceneManager.GetSceneByPath(almanacScenePath);
+        bool closeAlmanac = false;
+        Scene storeScene = SceneManager.GetSceneByPath(storeScenePath);
+        bool closeStore = false;
+        Scene customScene = SceneManager.GetSceneByPath(customScenePath);
+        bool closeCustom = false;
 
         try
         {
@@ -1910,6 +1917,21 @@ public static class ProjectAuditRunner
             {
                 startScene = EditorSceneManager.OpenScene(startScenePath, OpenSceneMode.Additive);
                 closeStart = true;
+            }
+            if (!almanacScene.IsValid() || !almanacScene.isLoaded)
+            {
+                almanacScene = EditorSceneManager.OpenScene(almanacScenePath, OpenSceneMode.Additive);
+                closeAlmanac = true;
+            }
+            if (!storeScene.IsValid() || !storeScene.isLoaded)
+            {
+                storeScene = EditorSceneManager.OpenScene(storeScenePath, OpenSceneMode.Additive);
+                closeStore = true;
+            }
+            if (!customScene.IsValid() || !customScene.isLoaded)
+            {
+                customScene = EditorSceneManager.OpenScene(customScenePath, OpenSceneMode.Additive);
+                closeCustom = true;
             }
 
             bool rootsValid = targetScene.IsValid() && targetScene.isLoaded &&
@@ -1956,13 +1978,58 @@ public static class ProjectAuditRunner
                 }
             }
 
+            GameObject sourceCustomRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == "CustomScence");
+            GameObject targetCustomRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == "CustomScence");
+            GameObject dedicatedCustomRoot = customScene.GetRootGameObjects().FirstOrDefault(root => root.name == "CustomScence");
+            bool customRootValid = sourceCustomRoot == null && targetCustomRoot == null && dedicatedCustomRoot != null;
+            if (!customRootValid)
+            {
+                rootsValid = false;
+                Summary.AppendLine("- FAIL: CustomScence must exist only in FrontendCustom.");
+            }
+            else
+            {
+                Component[] customComponents = dedicatedCustomRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += customComponents.Length;
+                for (int i = 0; i < customComponents.Length; i++)
+                {
+                    if (customComponents[i] == null)
+                        missingComponents++;
+                }
+            }
+
+            foreach (var optionalRoot in new[]
+            {
+                new { Name = "AlmanacScence", Scene = almanacScene },
+                new { Name = "StoreScence", Scene = storeScene }
+            })
+            {
+                GameObject sourceRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == optionalRoot.Name);
+                GameObject targetRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == optionalRoot.Name);
+                GameObject dedicatedRoot = optionalRoot.Scene.GetRootGameObjects().FirstOrDefault(root => root.name == optionalRoot.Name);
+                if (sourceRoot != null || targetRoot != null || dedicatedRoot == null)
+                {
+                    rootsValid = false;
+                    Summary.AppendLine("- FAIL: " + optionalRoot.Name + " must exist only in " + optionalRoot.Scene.name + ".");
+                    continue;
+                }
+
+                Component[] optionalComponents = dedicatedRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += optionalComponents.Length;
+                for (int i = 0; i < optionalComponents.Length; i++)
+                {
+                    if (optionalComponents[i] == null)
+                        missingComponents++;
+                }
+            }
+
             if (!rootsValid)
                 frontendCatalogMigrationFailures++;
             if (missingComponents > 0)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- Five catalog roots remain in FrontendCatalog; StartScenes, AlmanacScence and StoreScence are isolated in dedicated scenes: " +
+            Summary.AppendLine("- Four catalog roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence and StoreScence are isolated in dedicated scenes: " +
                 (rootsValid ? "PASS" : "FAIL") + ".");
-            Summary.AppendLine("- Components inspected across FrontendCatalog and FrontendStart: " + mappedComponents +
+            Summary.AppendLine("- Components inspected across FrontendCatalog and four dedicated frontend scenes: " + mappedComponents +
                 "; Missing Scripts: " + missingComponents + ".");
 
             bool buildSettingsContainScene = EditorBuildSettings.scenes.Any(
@@ -1973,6 +2040,8 @@ public static class ProjectAuditRunner
                 scene => scene.enabled && scene.path == almanacScenePath);
             bool buildSettingsContainStoreScene = EditorBuildSettings.scenes.Any(
                 scene => scene.enabled && scene.path == storeScenePath);
+            bool buildSettingsContainCustomScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == customScenePath);
             if (!buildSettingsContainScene)
                 frontendCatalogMigrationFailures++;
             if (!buildSettingsContainStartScene)
@@ -1981,12 +2050,16 @@ public static class ProjectAuditRunner
                 frontendCatalogMigrationFailures++;
             if (!buildSettingsContainStoreScene)
                 frontendCatalogMigrationFailures++;
+            if (!buildSettingsContainCustomScene)
+                frontendCatalogMigrationFailures++;
             Summary.AppendLine("- FrontendCatalog is enabled in Build Settings: " +
                 (buildSettingsContainScene ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- FrontendStart is enabled in Build Settings: " +
                 (buildSettingsContainStartScene ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- FrontendAlmanac and FrontendStore are enabled for lazy additive loading: " +
                 (buildSettingsContainAlmanacScene && buildSettingsContainStoreScene ? "PASS" : "FAIL") + ".");
+            Summary.AppendLine("- FrontendCustom is enabled for lazy additive loading: " +
+                (buildSettingsContainCustomScene ? "PASS" : "FAIL") + ".");
 
             string mappingPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-map.csv");
             string migrationSummaryPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-summary.md");
@@ -2000,6 +2073,7 @@ public static class ProjectAuditRunner
                 string startGuid = AssetDatabase.AssetPathToGUID(startScenePath);
                 string almanacGuid = AssetDatabase.AssetPathToGUID(almanacScenePath);
                 string storeGuid = AssetDatabase.AssetPathToGUID(storeScenePath);
+                string customGuid = AssetDatabase.AssetPathToGUID(customScenePath);
                 for (int i = 1; mappingValid && i < mappingLines.Length; i++)
                 {
                     string[] fields = SplitCsvLine(mappingLines[i]);
@@ -2016,7 +2090,8 @@ public static class ProjectAuditRunner
                     string rootName = fields[0];
                     string destinationGuid = rootName == "StartScenes" ? startGuid :
                         rootName == "AlmanacScence" ? almanacGuid :
-                        rootName == "StoreScence" ? storeGuid : targetGuid;
+                        rootName == "StoreScence" ? storeGuid :
+                        rootName == "CustomScence" ? customGuid : targetGuid;
                     string oldLocalFileId = fields[9];
                     string newLocalFileId = fields[10];
                     string oldId = fields[11];
@@ -2107,6 +2182,12 @@ public static class ProjectAuditRunner
                 EditorSceneManager.CloseScene(targetScene, true);
             if (closeStart && startScene.IsValid() && startScene.isLoaded)
                 EditorSceneManager.CloseScene(startScene, true);
+            if (closeAlmanac && almanacScene.IsValid() && almanacScene.isLoaded)
+                EditorSceneManager.CloseScene(almanacScene, true);
+            if (closeStore && storeScene.IsValid() && storeScene.isLoaded)
+                EditorSceneManager.CloseScene(storeScene, true);
+            if (closeCustom && customScene.IsValid() && customScene.isLoaded)
+                EditorSceneManager.CloseScene(customScene, true);
             if (closeSource && sourceScene.IsValid() && sourceScene.isLoaded)
                 EditorSceneManager.CloseScene(sourceScene, true);
         }

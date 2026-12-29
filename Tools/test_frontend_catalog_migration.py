@@ -7,12 +7,13 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table", "CustomScence"}
-ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence"}
+ROOT_NAMES = {"AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table"}
+ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence", "CustomScence"}
 TARGET_SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
 START_SCENE = ROOT / "Assets/Scenes/FrontendStart.unity"
 ALMANAC_SCENE = ROOT / "Assets/Scenes/FrontendAlmanac.unity"
 STORE_SCENE = ROOT / "Assets/Scenes/FrontendStore.unity"
+CUSTOM_SCENE = ROOT / "Assets/Scenes/FrontendCustom.unity"
 SOURCE_SCENE = ROOT / "Assets/Scenes/level0.unity"
 MAPPING = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-map.csv"
 MIGRATION_SUMMARY = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-summary.md"
@@ -48,12 +49,15 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         cls.start_text = START_SCENE.read_text(encoding="utf-8")
         cls.almanac_text = ALMANAC_SCENE.read_text(encoding="utf-8")
         cls.store_text = STORE_SCENE.read_text(encoding="utf-8")
+        cls.custom_text = CUSTOM_SCENE.read_text(encoding="utf-8")
         cls.source_text = SOURCE_SCENE.read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
+        cls.optional_migration = (ROOT / "Assets/Editor/FrontendOptionalScenesMigration.cs").read_text(encoding="utf-8")
         cls.store_entry = (ROOT / "Assets/Scripts/02_StartScene/Store.cs").read_text(encoding="utf-8")
         cls.almanac_entry = (ROOT / "Assets/Scripts/02_StartScene/Almanac.cs").read_text(encoding="utf-8")
         cls.store_close = (ROOT / "Assets/Scripts/02_StartScene/StoreButton.cs").read_text(encoding="utf-8")
         cls.almanac_close = (ROOT / "Assets/Scripts/02_StartScene/AlmanacAllBtn.cs").read_text(encoding="utf-8")
+        cls.custom_entry = (ROOT / "Assets/Scripts/02_StartScene/CustomBtn.cs").read_text(encoding="utf-8")
         cls.game_manager = (
             (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
@@ -74,7 +78,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             with self.subTest(root=name):
                 self.assertIn("m_Name: " + name, self.target_text)
                 self.assertNotIn("m_Name: " + name, self.source_text)
-        self.assertEqual(5, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertEqual(4, self.target_text.count("m_Father: {fileID: 0}"))
         self.assertIn("m_Name: StartScenes", self.start_text)
         self.assertEqual(1, self.start_text.count("m_Father: {fileID: 0}"))
         self.assertNotIn("m_Name: StartScenes", self.target_text)
@@ -84,11 +88,15 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("m_Name: StoreScence", self.store_text)
         self.assertEqual(1, self.store_text.count("m_Father: {fileID: 0}"))
         self.assertNotIn("m_Name: StoreScence", self.target_text)
+        self.assertIn("m_Name: CustomScence", self.custom_text)
+        self.assertEqual(1, self.custom_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: CustomScence", self.target_text)
         build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
         self.assertIn("Assets/Scenes/FrontendCatalog.unity", build_settings)
         self.assertIn("Assets/Scenes/FrontendStart.unity", build_settings)
         self.assertIn("Assets/Scenes/FrontendAlmanac.unity", build_settings)
         self.assertIn("Assets/Scenes/FrontendStore.unity", build_settings)
+        self.assertIn("Assets/Scenes/FrontendCustom.unity", build_settings)
 
     def test_store_and_almanac_are_loaded_and_unloaded_on_demand(self):
         self.assertIn("EnsureOptionalSceneLoaded(", self.store_entry)
@@ -102,8 +110,20 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("FrontendCatalogSceneBootstrap.StoreSceneName", self.store_close)
         self.assertIn("UnloadOptionalScene(", self.almanac_close)
         self.assertIn("FrontendCatalogSceneBootstrap.AlmanacSceneName", self.almanac_close)
+        self.assertIn("EnsureOptionalSceneLoaded(", self.custom_entry)
+        self.assertIn("FrontendCatalogSceneBootstrap.CustomSceneName", self.custom_entry)
+        self.assertIn("UnloadOptionalScene(", self.custom_entry)
+        self.assertIn("OpenCustomSceneAfterLoad", self.custom_entry)
+        self.assertIn("yield return null", self.custom_entry)
+        self.assertIn("CustomSceneName = \"FrontendCustom\"", self.bootstrap)
         self.assertIn("public static void EnsureOptionalSceneLoaded(", self.bootstrap)
         self.assertIn("public static void UnloadOptionalScene(", self.bootstrap)
+
+    def test_optional_scene_extraction_is_repeatable_after_roots_are_moved(self):
+        self.assertIn("GameObject sourceRoot = FindRootOptional(source, rootName);", self.optional_migration)
+        self.assertIn("if (sourceRoot == null && destinationRoot != null)", self.optional_migration)
+        self.assertIn("NewSceneMode.Additive", self.optional_migration)
+        self.assertIn('"CustomScence"', self.optional_migration)
 
     def test_additive_bootstrap_loads_before_profile_startup(self):
         self.assertIn("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)", self.bootstrap)
@@ -163,6 +183,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("ReferenceEquals(Current, panels)", self.custom_panels_registry)
         self.assertIn("CustomContentPanelsMigration.ValidateCurrentProject()", self.project_audit)
         self.assertIn("CustomContentPanelsMigration.RunBatch", self.custom_panels_migration)
+        self.assertIn('CustomScenePath = "Assets/Scenes/FrontendCustom.unity"', self.custom_panels_migration)
         self.assertNotIn("mapPanel: {fileID: 5363}", self.source_text)
         self.assertNotIn("levelPanel: {fileID: 5158}", self.source_text)
 
@@ -175,6 +196,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         start_guid = meta_guid(START_SCENE)
         almanac_guid = meta_guid(ROOT / "Assets/Scenes/FrontendAlmanac.unity")
         store_guid = meta_guid(ROOT / "Assets/Scenes/FrontendStore.unity")
+        custom_guid = meta_guid(ROOT / "Assets/Scenes/FrontendCustom.unity")
         for row in rows:
             old_id = row["old_global_object_id"]
             new_id = row["new_global_object_id"]
@@ -182,6 +204,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
                 "StartScenes": start_guid,
                 "AlmanacScence": almanac_guid,
                 "StoreScence": store_guid,
+                "CustomScence": custom_guid,
             }.get(row["root"], target_guid)
             self.assertEqual(new_id, old_id.replace(source_guid, destination_guid))
             old_asset_guid = row["old_asset_guid"]

@@ -1,6 +1,6 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-29T22:08:24.7433144Z
+Generated UTC: 2026-12-29T22:30:20.5945992Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
@@ -11,7 +11,7 @@ Read-only: yes. No project assets are modified.
 - Prefabs: 250
 - Materials: 167
 - Shaders: 56
-- Scenes: 16
+- Scenes: 17
 
 ## Script static index
 - C# files indexed: 1071
@@ -24,14 +24,15 @@ Read-only: yes. No project assets are modified.
 - SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.
 - Prefabs traversed with component and serialized-reference inspection: 250
 
-- Scenes opened and traversed: 16
+- Scenes opened and traversed: 17
 
 ## FrontendCatalog additive scene migration
-- Five catalog roots remain in FrontendCatalog; StartScenes, AlmanacScence and StoreScence are isolated in dedicated scenes: PASS.
-- Components inspected across FrontendCatalog and FrontendStart: 359; Missing Scripts: 0.
+- Four catalog roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence and StoreScence are isolated in dedicated scenes: PASS.
+- Components inspected across FrontendCatalog and four dedicated frontend scenes: 960; Missing Scripts: 0.
 - FrontendCatalog is enabled in Build Settings: PASS.
 - FrontendStart is enabled in Build Settings: PASS.
 - FrontendAlmanac and FrontendStore are enabled for lazy additive loading: PASS.
+- FrontendCustom is enabled for lazy additive loading: PASS.
 - 1,315 persistent fileIDs, 3 transient MeshFilters and 1,657 serialized references verified across disk reload: PASS.
 - Runtime additive loader and GameManager startup gate: PASS.
 - FrontendCatalog migration failures: 0.
@@ -68,6 +69,7 @@ Read-only: yes. No project assets are modified.
 - [enabled] Assets/Scenes/FrontendStart.unity
 - [enabled] Assets/Scenes/FrontendAlmanac.unity
 - [enabled] Assets/Scenes/FrontendStore.unity
+- [enabled] Assets/Scenes/FrontendCustom.unity
 
 ## URP Renderer2D configuration
 - CameraPresentation gameplay camera selects Renderer2DData index 1: PASS.
@@ -160,8 +162,8 @@ Read-only: yes. No project assets are modified.
 - Persistent UnityEvent calls with no matching public target method: 0
 - Prefabs inspected: 250
 - Prefabs expected: 250
-- Scenes inspected: 16
-- Scenes expected: 16
+- Scenes inspected: 17
+- Scenes expected: 17
 - SWF prefab-load guard ready: yes
 
 Important: a matching method name is only a static candidate. Reflection, inherited/private methods, generated code, Unity message dispatch, and runtime wiring still require manual review and Play Mode validation.

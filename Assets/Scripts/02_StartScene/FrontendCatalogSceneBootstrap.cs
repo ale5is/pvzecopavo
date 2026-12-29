@@ -20,6 +20,7 @@ public static class FrontendCatalogSceneBootstrap
     public const string StartSceneName = "FrontendStart";
     public const string AlmanacSceneName = "FrontendAlmanac";
     public const string StoreSceneName = "FrontendStore";
+    public const string CustomSceneName = "FrontendCustom";
     public const string MultiplayerSceneName = "Multiplayer";
     public const string WorldLightingSceneName = "WorldLighting";
 

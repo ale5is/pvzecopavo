@@ -12,7 +12,7 @@ namespace Pavo.EditorAudit
     {
         private const string GameplayScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string LevelScenePath = "Assets/Scenes/level0.unity";
-        private const string FrontendScenePath = "Assets/Scenes/FrontendCatalog.unity";
+        private const string CustomScenePath = "Assets/Scenes/FrontendCustom.unity";
 
         [MenuItem("Tools/PvZ/Migrations/Bind Custom Content Panels Adapter")]
         public static void RunBatch()
@@ -46,7 +46,7 @@ namespace Pavo.EditorAudit
             Scene previousActiveScene = SceneManager.GetActiveScene();
             Scene gameplayScene = GetOrOpenScene(GameplayScenePath, out bool closeGameplayAfterValidation);
             Scene levelScene = GetOrOpenScene(LevelScenePath, out bool closeLevelAfterValidation);
-            Scene frontendScene = GetOrOpenScene(FrontendScenePath, out bool closeFrontendAfterValidation);
+            Scene customScene = GetOrOpenScene(CustomScenePath, out bool closeCustomAfterValidation);
             try
             {
                 GameObject canvasRoot = FindRoot(gameplayScene, "Canvas");
@@ -57,9 +57,9 @@ namespace Pavo.EditorAudit
 
                 CustomScence[] gameplayCustomScenes = GetComponentsInScene<CustomScence>(gameplayScene);
                 CustomScence[] levelCustomScenes = GetComponentsInScene<CustomScence>(levelScene);
-                CustomScence[] frontendCustomScenes = GetComponentsInScene<CustomScence>(frontendScene);
-                if (gameplayCustomScenes.Length != 0 || levelCustomScenes.Length != 0 || frontendCustomScenes.Length != 1)
-                    throw new InvalidOperationException("Expected exactly one CustomScence component in FrontendCatalog and none in GameplayUI or level0.");
+                CustomScence[] customScenes = GetComponentsInScene<CustomScence>(customScene);
+                if (gameplayCustomScenes.Length != 0 || levelCustomScenes.Length != 0 || customScenes.Length != 1)
+                    throw new InvalidOperationException("Expected exactly one CustomScence component in FrontendCustom and none in GameplayUI or level0.");
 
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                 Type customSceneType = typeof(CustomScence);
@@ -76,8 +76,8 @@ namespace Pavo.EditorAudit
             }
             finally
             {
-                if (closeFrontendAfterValidation && frontendScene.IsValid() && frontendScene.isLoaded)
-                    EditorSceneManager.CloseScene(frontendScene, true);
+                if (closeCustomAfterValidation && customScene.IsValid() && customScene.isLoaded)
+                    EditorSceneManager.CloseScene(customScene, true);
                 if (closeLevelAfterValidation && levelScene.IsValid() && levelScene.isLoaded)
                     EditorSceneManager.CloseScene(levelScene, true);
                 if (closeGameplayAfterValidation && gameplayScene.IsValid() && gameplayScene.isLoaded)
