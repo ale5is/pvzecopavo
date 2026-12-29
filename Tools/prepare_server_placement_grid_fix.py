@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Prepare (without applying) strict server-side map/grid resolution for plant/zombie placement."""
+"""Validate strict server-side map/grid resolution across server partial files."""
 from __future__ import annotations
 from map_manager_source import read_map_manager_source
+from online_network_server_source import read_online_network_server_source
 
 import argparse
 import difflib
@@ -10,7 +11,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 MAP_MANAGER = ROOT / "Assets/Scripts/01_Gameplay/World/MapManager.cs"
 MAP_BASE = ROOT / "Assets/Scripts/01_Gameplay/World/MapBase.cs"
 
@@ -238,10 +238,9 @@ def validate_transformed(server: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true", help="print the proposed unified patch")
-    args = parser.parse_args()
+    parser.parse_args()
     try:
-        server = SERVER.read_text(encoding="utf-8")
+        server = read_online_network_server_source(ROOT)
         map_manager = read_map_manager_source(ROOT)
         map_base = MAP_BASE.read_text(encoding="utf-8")
         validate_map_contract(map_manager, map_base)
@@ -260,13 +259,14 @@ def main() -> int:
         )
     )
     if not patch:
-        print("Plant/zombie server placement-grid patch is already present; no replacement needed.")
+        print("Plant/zombie server placement-grid patch is already present across server partials; no replacement needed.")
         return 0
-    if args.write:
-        sys.stdout.write(patch)
-    else:
-        print("Plant/zombie server map-boundary patch validated; exact diff available with --write.")
-    return 0
+    print(
+        "Plant/zombie placement-grid change is pending across multiple server partials; "
+        "refusing to emit a misleading single-file patch.",
+        file=sys.stderr,
+    )
+    return 1
 
 
 if __name__ == "__main__":
