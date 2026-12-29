@@ -1883,7 +1883,7 @@ public static class ProjectAuditRunner
         Summary.AppendLine("## FrontendCatalog additive scene migration");
         const string sourcePath = "Assets/Scenes/level0.unity";
         const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
-        string[] requiredRoots = { "AcvmentScence", "MoregameScene", "Mailbox_table" };
+        string[] requiredRoots = { "AcvmentScence", "MoregameScene" };
         const string startScenePath = "Assets/Scenes/FrontendStart.unity";
         const string almanacScenePath = "Assets/Scenes/FrontendAlmanac.unity";
         const string storeScenePath = "Assets/Scenes/FrontendStore.unity";
@@ -1969,11 +1969,15 @@ public static class ProjectAuditRunner
             GameObject sourceStartRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
             GameObject targetStartRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
             GameObject dedicatedStartRoot = startScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
-            bool startRootValid = sourceStartRoot == null && targetStartRoot == null && dedicatedStartRoot != null;
+            GameObject sourceMailboxRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == "Mailbox_table");
+            GameObject targetMailboxRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == "Mailbox_table");
+            GameObject dedicatedMailboxRoot = startScene.GetRootGameObjects().FirstOrDefault(root => root.name == "Mailbox_table");
+            bool startRootValid = sourceStartRoot == null && targetStartRoot == null && dedicatedStartRoot != null &&
+                sourceMailboxRoot == null && targetMailboxRoot == null && dedicatedMailboxRoot != null;
             if (!startRootValid)
             {
                 rootsValid = false;
-                Summary.AppendLine("- FAIL: StartScenes must exist only in FrontendStart.");
+                Summary.AppendLine("- FAIL: StartScenes and Mailbox_table must exist only in FrontendStart.");
             }
             else
             {
@@ -1982,6 +1986,14 @@ public static class ProjectAuditRunner
                 for (int i = 0; i < startComponents.Length; i++)
                 {
                     if (startComponents[i] == null)
+                        missingComponents++;
+                }
+
+                Component[] mailboxComponents = dedicatedMailboxRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += mailboxComponents.Length;
+                for (int i = 0; i < mailboxComponents.Length; i++)
+                {
+                    if (mailboxComponents[i] == null)
                         missingComponents++;
                 }
             }
@@ -2055,7 +2067,7 @@ public static class ProjectAuditRunner
                 frontendCatalogMigrationFailures++;
             if (missingComponents > 0)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- Three service/navigation roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence, StoreScence and AwardScene are isolated in dedicated scenes: " +
+            Summary.AppendLine("- Two service roots remain in FrontendCatalog; StartScenes and Mailbox_table share FrontendStart, while CustomScence, AlmanacScence, StoreScence and AwardScene each have dedicated scenes: " +
                 (rootsValid ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- Components inspected across FrontendCatalog and five dedicated frontend scenes: " + mappedComponents +
                 "; Missing Scripts: " + missingComponents + ".");
@@ -2126,6 +2138,7 @@ public static class ProjectAuditRunner
                     string destinationGuid = rootName == "StartScenes" ? startGuid :
                         rootName == "AlmanacScence" ? almanacGuid :
                         rootName == "StoreScence" ? storeGuid :
+                        rootName == "Mailbox_table" ? startGuid :
                         rootName == "CustomScence" ? customGuid :
                         rootName == "AwardScene" ? awardGuid : targetGuid;
                     string oldLocalFileId = fields[9];

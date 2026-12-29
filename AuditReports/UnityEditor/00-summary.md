@@ -1,6 +1,6 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-29T23:18:06.3472809Z
+Generated UTC: 2026-12-29T23:50:09.3403939Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
@@ -27,7 +27,7 @@ Read-only: yes. No project assets are modified.
 - Scenes opened and traversed: 18
 
 ## FrontendCatalog additive scene migration
-- Three service/navigation roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence, StoreScence and AwardScene are isolated in dedicated scenes: PASS.
+- Two service roots remain in FrontendCatalog; StartScenes and Mailbox_table share FrontendStart, while CustomScence, AlmanacScence, StoreScence and AwardScene each have dedicated scenes: PASS.
 - Components inspected across FrontendCatalog and five dedicated frontend scenes: 960; Missing Scripts: 0.
 - FrontendCatalog is enabled in Build Settings: PASS.
 - FrontendStart is enabled in Build Settings: PASS.

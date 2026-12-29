@@ -7,8 +7,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"AcvmentScence", "MoregameScene", "Mailbox_table"}
-ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence", "CustomScence", "AwardScene"}
+ROOT_NAMES = {"AcvmentScence", "MoregameScene"}
+ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"Mailbox_table", "StartScenes", "AlmanacScence", "StoreScence", "CustomScence", "AwardScene"}
 TARGET_SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
 START_SCENE = ROOT / "Assets/Scenes/FrontendStart.unity"
 ALMANAC_SCENE = ROOT / "Assets/Scenes/FrontendAlmanac.unity"
@@ -86,13 +86,17 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             with self.subTest(root=name):
                 self.assertIn("m_Name: " + name, self.target_text)
                 self.assertNotIn("m_Name: " + name, self.source_text)
-        self.assertEqual(3, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertEqual(2, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: Mailbox_table", self.target_text)
+        self.assertNotIn("m_Name: Mailbox_table", self.source_text)
+        self.assertIn("m_Name: Mailbox_table", self.start_text)
+        self.assertEqual(2, self.start_text.count("m_Father: {fileID: 0}"))
         self.assertNotIn("m_Name: AwardScene", self.target_text)
         self.assertNotIn("m_Name: AwardScene", self.source_text)
         self.assertIn("m_Name: AwardScene", self.award_text)
         self.assertEqual(1, self.award_text.count("m_Father: {fileID: 0}"))
         self.assertIn("m_Name: StartScenes", self.start_text)
-        self.assertEqual(1, self.start_text.count("m_Father: {fileID: 0}"))
+        self.assertEqual(2, self.start_text.count("m_Father: {fileID: 0}"))
         self.assertNotIn("m_Name: StartScenes", self.target_text)
         self.assertIn("m_Name: AlmanacScence", self.almanac_text)
         self.assertEqual(1, self.almanac_text.count("m_Father: {fileID: 0}"))
@@ -154,7 +158,8 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("NewSceneMode.Additive", self.optional_migration)
         self.assertIn('"CustomScence"', self.optional_migration)
         self.assertIn('"AwardScene"', self.optional_migration)
-        self.assertIn("UpdateAwardSceneMapping", self.optional_migration)
+        self.assertIn('"Mailbox_table"', self.optional_migration)
+        self.assertIn("UpdateRootMapping", self.optional_migration)
         self.assertIn("optionalSceneUnloadRequested", self.bootstrap)
 
     def test_additive_bootstrap_loads_before_profile_startup(self):
@@ -235,6 +240,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             new_id = row["new_global_object_id"]
             destination_guid = {
                 "StartScenes": start_guid,
+                "Mailbox_table": start_guid,
                 "AlmanacScence": almanac_guid,
                 "StoreScence": store_guid,
                 "CustomScence": custom_guid,
@@ -264,6 +270,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("Transient non-persistent MeshFilter components skipped (not serialized): 3", summary)
         self.assertIn("serialized object references verified before and after disk reload: 1657", summary)
         self.assertIn("AwardScene root GlobalObjectIds now resolve to `FrontendAward.unity`", summary)
+        self.assertIn("Mailbox_table root GlobalObjectIds now resolve to `FrontendStart.unity`", summary)
         with ROOT_EDGES.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 source = row["source_root"]
