@@ -38,4 +38,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/GameplayUI.unity
     guid: 8798e6ff2052ff34b93b3f0afa08e010
+  - enabled: 1
+    path: Assets/Scenes/FrontendStart.unity
+    guid: 6aeb13cd70bf0e94d9ed5e914b96779d
+  - enabled: 1
+    path: Assets/Scenes/FrontendAlmanac.unity
+    guid: 4d2eba53f6297f74aa0aa1dd9c862828
+  - enabled: 1
+    path: Assets/Scenes/FrontendStore.unity
+    guid: ee423eb5e03e2564ebc9ea50aac17b3d
   m_configObjects: {}

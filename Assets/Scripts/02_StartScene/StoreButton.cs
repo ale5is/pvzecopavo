@@ -44,7 +44,11 @@ namespace StartScene
 					if (StartSceneManager.Instance != null)
 						StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
 					if (StoreScence.Instance != null)
+					{
 						StoreScence.Instance.Close();
+					}
+					FrontendCatalogSceneBootstrap.UnloadOptionalScene(
+						FrontendCatalogSceneBootstrap.StoreSceneName);
 					break;
 				case 2:
 					if (StoreScence.Instance != null)

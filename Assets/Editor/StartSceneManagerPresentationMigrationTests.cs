@@ -5,7 +5,7 @@ namespace Pavo.EditorAudit.Tests
     public sealed class StartSceneManagerPresentationMigrationTests
     {
         [Test]
-        public void FrontendCatalogPreservesStartSceneBindingsAndCompatibility()
+        public void FrontendStartPreservesStartSceneBindingsAndCompatibility()
         {
             StartSceneManagerPresentationMigration.ValidateCurrentProject();
         }

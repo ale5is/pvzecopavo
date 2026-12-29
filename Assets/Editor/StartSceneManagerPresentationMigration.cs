@@ -11,7 +11,7 @@ namespace Pavo.EditorAudit
 {
     public static class StartSceneManagerPresentationMigration
     {
-        private const string ScenePath = "Assets/Scenes/FrontendCatalog.unity";
+        private const string ScenePath = "Assets/Scenes/FrontendStart.unity";
         private const string AdapterGuid = "3a55c5a50d4841dcb7ad7b572ff4a85f";
         private const long GameObjectId = 1357;
         private const long ControllerId = 6182;
@@ -62,7 +62,7 @@ namespace Pavo.EditorAudit
             bool wasLoaded = scene.IsValid() && scene.isLoaded;
             bool wasActive = wasLoaded && previous == scene;
             if (wasLoaded && scene.isDirty)
-                throw new InvalidOperationException("FrontendCatalog has unsaved changes; refusing to close it for StartSceneManager validation.");
+                throw new InvalidOperationException("FrontendStart has unsaved changes; refusing to close it for StartSceneManager validation.");
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             Scene anchor = default(Scene);
@@ -70,15 +70,15 @@ namespace Pavo.EditorAudit
             {
                 ValidateScene(scene);
                 if (scene.isDirty)
-                    throw new InvalidOperationException("StartSceneManager validation dirtied FrontendCatalog; refusing to serialize unrelated scene data.");
+                    throw new InvalidOperationException("StartSceneManager validation dirtied FrontendStart; refusing to serialize unrelated scene data.");
                 if (SceneManager.sceneCount <= 1)
                     anchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))
-                    throw new IOException("Could not close FrontendCatalog before StartSceneManager disk-reopen validation.");
+                    throw new IOException("Could not close FrontendStart before StartSceneManager disk-reopen validation.");
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
                 ValidateScene(scene);
                 if (scene.isDirty)
-                    throw new InvalidOperationException("StartSceneManager disk-reopen validation dirtied FrontendCatalog.");
+                    throw new InvalidOperationException("StartSceneManager disk-reopen validation dirtied FrontendStart.");
             }
             finally
             {
@@ -135,7 +135,7 @@ namespace Pavo.EditorAudit
         private static void ValidateScene(Scene scene)
         {
             if (!scene.IsValid() || !scene.isLoaded || scene.path != ScenePath)
-                throw new InvalidOperationException("FrontendCatalog was not reopened for StartSceneManager validation.");
+                throw new InvalidOperationException("FrontendStart was not reopened for StartSceneManager validation.");
             StartSceneManager controller = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<StartSceneManager>(true))
                 .SingleOrDefault(item => item.gameObject.scene == scene);

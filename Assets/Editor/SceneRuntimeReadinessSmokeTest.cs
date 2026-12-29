@@ -55,16 +55,19 @@ public sealed class SceneRuntimeReadinessSmokeTest
             " CameraPresentationBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/CameraPresentation.unity") +
             " GameplayUIBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/GameplayUI.unity") +
             " FrontendCatalogBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendCatalog.unity") +
+            " FrontendStartBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendStart.unity") +
             " MultiplayerBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/Multiplayer.unity") +
             " WorldLightingBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/WorldLighting.unity") +
             " BuildSceneCount=" + SceneManager.sceneCountInBuildSettings);
-        Assert.AreEqual(11, SceneManager.sceneCountInBuildSettings,
-            "Build Settings must include Boot, level0 and all nine additive runtime scenes.");
+        Assert.AreEqual(14, SceneManager.sceneCountInBuildSettings,
+            "Build Settings must include Boot, level0 and all twelve additive runtime/frontend scenes.");
         foreach (string scenePath in new[]
         {
             "Assets/Scenes/Boot.unity", "Assets/Scenes/level0.unity", "Assets/Scenes/CoreServices.unity",
             "Assets/Scenes/WorldRuntime.unity", "Assets/Scenes/GameplayWorld.unity", "Assets/Scenes/GameplayEffects.unity",
             "Assets/Scenes/CameraPresentation.unity", "Assets/Scenes/GameplayUI.unity", "Assets/Scenes/FrontendCatalog.unity",
+            "Assets/Scenes/FrontendStart.unity",
+            "Assets/Scenes/FrontendAlmanac.unity", "Assets/Scenes/FrontendStore.unity",
             "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity"
         })
             Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(scenePath), 0,
@@ -149,7 +152,7 @@ public sealed class SceneRuntimeReadinessSmokeTest
         string[] requiredScenes =
         {
             "CoreServices", "WorldRuntime", "GameplayWorld", "GameplayEffects",
-            "CameraPresentation", "GameplayUI", "FrontendCatalog", "Multiplayer", "WorldLighting"
+            "CameraPresentation", "GameplayUI", "FrontendCatalog", "FrontendStart", "Multiplayer", "WorldLighting"
         };
         foreach (string sceneName in requiredScenes)
         {

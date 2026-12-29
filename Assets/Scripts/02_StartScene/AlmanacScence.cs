@@ -48,6 +48,12 @@ namespace StartScene
 			Instance = this;
 		}
 
+		private void OnDestroy()
+		{
+			if (Instance == this)
+				Instance = null;
+		}
+
 		public void InitAlmanac()
 		{
 			if (CardPage == null || GameManager.Instance == null ||

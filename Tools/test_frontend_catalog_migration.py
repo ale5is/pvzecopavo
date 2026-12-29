@@ -7,8 +7,12 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence", "MoregameScene", "Mailbox_table", "StartScenes", "CustomScence"}
+ROOT_NAMES = {"AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table", "CustomScence"}
+ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence"}
 TARGET_SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
+START_SCENE = ROOT / "Assets/Scenes/FrontendStart.unity"
+ALMANAC_SCENE = ROOT / "Assets/Scenes/FrontendAlmanac.unity"
+STORE_SCENE = ROOT / "Assets/Scenes/FrontendStore.unity"
 SOURCE_SCENE = ROOT / "Assets/Scenes/level0.unity"
 MAPPING = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-map.csv"
 MIGRATION_SUMMARY = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-summary.md"
@@ -41,8 +45,15 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target_text = TARGET_SCENE.read_text(encoding="utf-8")
+        cls.start_text = START_SCENE.read_text(encoding="utf-8")
+        cls.almanac_text = ALMANAC_SCENE.read_text(encoding="utf-8")
+        cls.store_text = STORE_SCENE.read_text(encoding="utf-8")
         cls.source_text = SOURCE_SCENE.read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
+        cls.store_entry = (ROOT / "Assets/Scripts/02_StartScene/Store.cs").read_text(encoding="utf-8")
+        cls.almanac_entry = (ROOT / "Assets/Scripts/02_StartScene/Almanac.cs").read_text(encoding="utf-8")
+        cls.store_close = (ROOT / "Assets/Scripts/02_StartScene/StoreButton.cs").read_text(encoding="utf-8")
+        cls.almanac_close = (ROOT / "Assets/Scripts/02_StartScene/AlmanacAllBtn.cs").read_text(encoding="utf-8")
         cls.game_manager = (
             (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
@@ -58,25 +69,55 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         cls.custom_panels_migration = (ROOT / "Assets/Editor/CustomContentPanelsMigration.cs").read_text(encoding="utf-8")
         cls.project_audit = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
-    def test_eight_frontend_roots_exist_only_in_additive_scene(self):
+    def test_frontend_roots_are_split_between_start_catalog_and_lazy_scenes(self):
         for name in ROOT_NAMES:
             with self.subTest(root=name):
                 self.assertIn("m_Name: " + name, self.target_text)
                 self.assertNotIn("m_Name: " + name, self.source_text)
-        self.assertEqual(8, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertEqual(5, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertIn("m_Name: StartScenes", self.start_text)
+        self.assertEqual(1, self.start_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: StartScenes", self.target_text)
+        self.assertIn("m_Name: AlmanacScence", self.almanac_text)
+        self.assertEqual(1, self.almanac_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: AlmanacScence", self.target_text)
+        self.assertIn("m_Name: StoreScence", self.store_text)
+        self.assertEqual(1, self.store_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: StoreScence", self.target_text)
         build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
         self.assertIn("Assets/Scenes/FrontendCatalog.unity", build_settings)
+        self.assertIn("Assets/Scenes/FrontendStart.unity", build_settings)
+        self.assertIn("Assets/Scenes/FrontendAlmanac.unity", build_settings)
+        self.assertIn("Assets/Scenes/FrontendStore.unity", build_settings)
+
+    def test_store_and_almanac_are_loaded_and_unloaded_on_demand(self):
+        self.assertIn("EnsureOptionalSceneLoaded(", self.store_entry)
+        self.assertIn("FrontendCatalogSceneBootstrap.StoreSceneName", self.store_entry)
+        self.assertIn("EnsureOptionalSceneLoaded(", self.almanac_entry)
+        self.assertIn("FrontendCatalogSceneBootstrap.AlmanacSceneName", self.almanac_entry)
+        self.assertIn("OpenStoreAfterSceneStart", self.store_entry)
+        self.assertIn("IsOpen", self.store_entry)
+        self.assertIn("isOpening", self.almanac_entry)
+        self.assertIn("UnloadOptionalScene(", self.store_close)
+        self.assertIn("FrontendCatalogSceneBootstrap.StoreSceneName", self.store_close)
+        self.assertIn("UnloadOptionalScene(", self.almanac_close)
+        self.assertIn("FrontendCatalogSceneBootstrap.AlmanacSceneName", self.almanac_close)
+        self.assertIn("public static void EnsureOptionalSceneLoaded(", self.bootstrap)
+        self.assertIn("public static void UnloadOptionalScene(", self.bootstrap)
 
     def test_additive_bootstrap_loads_before_profile_startup(self):
         self.assertIn("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)", self.bootstrap)
         self.assertIn("SceneManager.sceneLoaded += OnSceneLoaded", self.bootstrap)
         self.assertIn("SceneManager.LoadSceneAsync(", self.bootstrap)
         self.assertIn("EnsureRequiredSceneLoaded(CatalogSceneName)", self.bootstrap)
+        self.assertIn("StartSceneName = \"FrontendStart\"", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(StartSceneName)", self.bootstrap)
         self.assertIn("EnsureRequiredSceneLoaded(CameraPresentationSceneName,", self.bootstrap)
         self.assertIn("EnsureRequiredSceneLoaded(GameplayEffectsSceneName,", self.bootstrap)
         self.assertIn("EnsureRequiredSceneLoaded(MultiplayerSceneName)", self.bootstrap)
         self.assertIn("EnsureRequiredSceneLoaded(WorldLightingSceneName)", self.bootstrap)
         self.assertIn("catalog.IsValid() && catalog.isLoaded", self.bootstrap)
+        self.assertIn("startScene.IsValid() && startScene.isLoaded", self.bootstrap)
         self.assertIn("multiplayer.IsValid() && multiplayer.isLoaded", self.bootstrap)
         self.assertIn("worldLighting.IsValid() && worldLighting.isLoaded", self.bootstrap)
         self.assertIn("cameraPresentation.IsValid() && cameraPresentation.isLoaded", self.bootstrap)
@@ -107,7 +148,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("[SerializeField] private TextMesh adventureText", self.start_scene_adapter)
         self.assertIn("view.AdventureText.text = value", self.start_scene_manager)
         self.assertIn("SetAdventureLevelText(string value)", self.start_scene_manager)
-        self.assertIn("adventureText: {fileID: 2303}", self.target_text)
+        self.assertIn("adventureText: {fileID: 2303}", self.start_text)
         self.assertNotIn("AdventureText: {fileID: 2303}", self.source_text)
         self.assertNotIn("AdventureText: {fileID: 2303}", self.target_text)
 
@@ -131,18 +172,26 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertEqual(1315, len(rows))
         source_guid = meta_guid(SOURCE_SCENE)
         target_guid = meta_guid(TARGET_SCENE)
+        start_guid = meta_guid(START_SCENE)
+        almanac_guid = meta_guid(ROOT / "Assets/Scenes/FrontendAlmanac.unity")
+        store_guid = meta_guid(ROOT / "Assets/Scenes/FrontendStore.unity")
         for row in rows:
             old_id = row["old_global_object_id"]
             new_id = row["new_global_object_id"]
-            self.assertEqual(new_id, old_id.replace(source_guid, target_guid))
+            destination_guid = {
+                "StartScenes": start_guid,
+                "AlmanacScence": almanac_guid,
+                "StoreScence": store_guid,
+            }.get(row["root"], target_guid)
+            self.assertEqual(new_id, old_id.replace(source_guid, destination_guid))
             old_asset_guid = row["old_asset_guid"]
-            expected_asset_guid = target_guid if old_asset_guid == source_guid else old_asset_guid
+            expected_asset_guid = destination_guid if old_asset_guid == source_guid else old_asset_guid
             self.assertEqual(expected_asset_guid, row["new_asset_guid"])
             self.assertEqual(row["old_local_file_id"], row["new_local_file_id"])
             old_owner = row["old_owner_gameobject_global_id"]
             new_owner = row["new_owner_gameobject_global_id"]
             if old_owner:
-                self.assertEqual(new_owner, old_owner.replace(source_guid, target_guid))
+                self.assertEqual(new_owner, old_owner.replace(source_guid, destination_guid))
 
         adapters = [row for row in rows if row["object_type"] == "StartSceneManagerPresentationAdapter"]
         self.assertEqual(1, len(adapters))
@@ -162,12 +211,12 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
                 source = row["source_root"]
                 target = row["target_root"]
                 if source != target:
-                    self.assertFalse(source in ROOT_NAMES or target in ROOT_NAMES, row)
+                    self.assertFalse(source in ALL_FRONTEND_ROOT_NAMES or target in ALL_FRONTEND_ROOT_NAMES, row)
         with UNITY_EVENTS.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 source_root = row["source_gameobject_path"].split("/")[0]
                 target_root = row["target_gameobject_path"].split("/")[0]
-                self.assertFalse(target_root in ROOT_NAMES and source_root not in ROOT_NAMES, row)
+                self.assertFalse(target_root in ALL_FRONTEND_ROOT_NAMES and source_root not in ALL_FRONTEND_ROOT_NAMES, row)
 
 
 if __name__ == "__main__":

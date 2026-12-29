@@ -167,6 +167,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.WorldRuntimeSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CobCannonTargetWorldRuntimeMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameplayWorldSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.FrontendOptionalScenesMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ManagersGameplayWorldMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ManagersServiceOwnershipSplitMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameplayManagersInspectorMigration.ValidateCurrentProject();
@@ -1882,11 +1883,16 @@ public static class ProjectAuditRunner
         Summary.AppendLine("## FrontendCatalog additive scene migration");
         const string sourcePath = "Assets/Scenes/level0.unity";
         const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
-        string[] requiredRoots = { "AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence", "MoregameScene", "Mailbox_table", "StartScenes", "CustomScence" };
+        string[] requiredRoots = { "AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table", "CustomScence" };
+        const string startScenePath = "Assets/Scenes/FrontendStart.unity";
+        const string almanacScenePath = "Assets/Scenes/FrontendAlmanac.unity";
+        const string storeScenePath = "Assets/Scenes/FrontendStore.unity";
         Scene sourceScene = SceneManager.GetSceneByPath(sourcePath);
         Scene targetScene = SceneManager.GetSceneByPath(targetPath);
         bool closeSource = false;
         bool closeTarget = false;
+        Scene startScene = SceneManager.GetSceneByPath(startScenePath);
+        bool closeStart = false;
 
         try
         {
@@ -1899,6 +1905,11 @@ public static class ProjectAuditRunner
             {
                 targetScene = EditorSceneManager.OpenScene(targetPath, OpenSceneMode.Additive);
                 closeTarget = true;
+            }
+            if (!startScene.IsValid() || !startScene.isLoaded)
+            {
+                startScene = EditorSceneManager.OpenScene(startScenePath, OpenSceneMode.Additive);
+                closeStart = true;
             }
 
             bool rootsValid = targetScene.IsValid() && targetScene.isLoaded &&
@@ -1925,21 +1936,57 @@ public static class ProjectAuditRunner
                 }
             }
 
+            GameObject sourceStartRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
+            GameObject targetStartRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
+            GameObject dedicatedStartRoot = startScene.GetRootGameObjects().FirstOrDefault(root => root.name == "StartScenes");
+            bool startRootValid = sourceStartRoot == null && targetStartRoot == null && dedicatedStartRoot != null;
+            if (!startRootValid)
+            {
+                rootsValid = false;
+                Summary.AppendLine("- FAIL: StartScenes must exist only in FrontendStart.");
+            }
+            else
+            {
+                Component[] startComponents = dedicatedStartRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += startComponents.Length;
+                for (int i = 0; i < startComponents.Length; i++)
+                {
+                    if (startComponents[i] == null)
+                        missingComponents++;
+                }
+            }
+
             if (!rootsValid)
                 frontendCatalogMigrationFailures++;
             if (missingComponents > 0)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- Eight frontend roots moved to additive scene; no duplicates in level0: " +
+            Summary.AppendLine("- Five catalog roots remain in FrontendCatalog; StartScenes, AlmanacScence and StoreScence are isolated in dedicated scenes: " +
                 (rootsValid ? "PASS" : "FAIL") + ".");
-            Summary.AppendLine("- Components inspected in moved roots: " + mappedComponents +
+            Summary.AppendLine("- Components inspected across FrontendCatalog and FrontendStart: " + mappedComponents +
                 "; Missing Scripts: " + missingComponents + ".");
 
             bool buildSettingsContainScene = EditorBuildSettings.scenes.Any(
                 scene => scene.enabled && scene.path == targetPath);
+            bool buildSettingsContainStartScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == startScenePath);
+            bool buildSettingsContainAlmanacScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == almanacScenePath);
+            bool buildSettingsContainStoreScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == storeScenePath);
             if (!buildSettingsContainScene)
+                frontendCatalogMigrationFailures++;
+            if (!buildSettingsContainStartScene)
+                frontendCatalogMigrationFailures++;
+            if (!buildSettingsContainAlmanacScene)
+                frontendCatalogMigrationFailures++;
+            if (!buildSettingsContainStoreScene)
                 frontendCatalogMigrationFailures++;
             Summary.AppendLine("- FrontendCatalog is enabled in Build Settings: " +
                 (buildSettingsContainScene ? "PASS" : "FAIL") + ".");
+            Summary.AppendLine("- FrontendStart is enabled in Build Settings: " +
+                (buildSettingsContainStartScene ? "PASS" : "FAIL") + ".");
+            Summary.AppendLine("- FrontendAlmanac and FrontendStore are enabled for lazy additive loading: " +
+                (buildSettingsContainAlmanacScene && buildSettingsContainStoreScene ? "PASS" : "FAIL") + ".");
 
             string mappingPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-map.csv");
             string migrationSummaryPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-summary.md");
@@ -1950,6 +1997,9 @@ public static class ProjectAuditRunner
                 mappingValid = mappingLines.Length == 1316;
                 string sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath);
                 string targetGuid = AssetDatabase.AssetPathToGUID(targetPath);
+                string startGuid = AssetDatabase.AssetPathToGUID(startScenePath);
+                string almanacGuid = AssetDatabase.AssetPathToGUID(almanacScenePath);
+                string storeGuid = AssetDatabase.AssetPathToGUID(storeScenePath);
                 for (int i = 1; mappingValid && i < mappingLines.Length; i++)
                 {
                     string[] fields = SplitCsvLine(mappingLines[i]);
@@ -1963,20 +2013,24 @@ public static class ProjectAuditRunner
                     string newOwner = fields[6];
                     string oldAssetGuid = fields[7];
                     string newAssetGuid = fields[8];
+                    string rootName = fields[0];
+                    string destinationGuid = rootName == "StartScenes" ? startGuid :
+                        rootName == "AlmanacScence" ? almanacGuid :
+                        rootName == "StoreScence" ? storeGuid : targetGuid;
                     string oldLocalFileId = fields[9];
                     string newLocalFileId = fields[10];
                     string oldId = fields[11];
                     string newId = fields[12];
-                    string expectedAssetGuid = oldAssetGuid == sourceGuid ? targetGuid : oldAssetGuid;
+                    string expectedAssetGuid = oldAssetGuid == sourceGuid ? destinationGuid : oldAssetGuid;
                     if (newAssetGuid != expectedAssetGuid || oldLocalFileId != newLocalFileId ||
-                        oldId.Replace(sourceGuid, targetGuid) != newId)
+                        oldId.Replace(sourceGuid, destinationGuid) != newId)
                     {
                         mappingValid = false;
                         break;
                     }
                     if (!string.IsNullOrEmpty(oldOwner) &&
-                        (!oldOwner.Contains(sourceGuid) || !newOwner.Contains(targetGuid) ||
-                         oldOwner.Replace(sourceGuid, targetGuid) != newOwner))
+                        (!oldOwner.Contains(sourceGuid) || !newOwner.Contains(destinationGuid) ||
+                         oldOwner.Replace(sourceGuid, destinationGuid) != newOwner))
                     {
                         mappingValid = false;
                         break;
@@ -2019,9 +2073,11 @@ public static class ProjectAuditRunner
                     bootstrap.Contains("EnsureRequiredSceneLoaded(CameraPresentationSceneName,") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(GameplayUISceneName,") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(CatalogSceneName)") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(StartSceneName)") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(MultiplayerSceneName)") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(WorldLightingSceneName)") &&
                     bootstrap.Contains("catalog.IsValid() && catalog.isLoaded") &&
+                    bootstrap.Contains("startScene.IsValid() && startScene.isLoaded") &&
                     bootstrap.Contains("multiplayer.IsValid() && multiplayer.isLoaded") &&
                     bootstrap.Contains("worldLighting.IsValid() && worldLighting.isLoaded") &&
                     bootstrap.Contains("cameraPresentation.IsValid() && cameraPresentation.isLoaded") &&
@@ -2049,6 +2105,8 @@ public static class ProjectAuditRunner
         {
             if (closeTarget && targetScene.IsValid() && targetScene.isLoaded)
                 EditorSceneManager.CloseScene(targetScene, true);
+            if (closeStart && startScene.IsValid() && startScene.isLoaded)
+                EditorSceneManager.CloseScene(startScene, true);
             if (closeSource && sourceScene.IsValid() && sourceScene.isLoaded)
                 EditorSceneManager.CloseScene(sourceScene, true);
         }

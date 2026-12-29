@@ -10,7 +10,7 @@ namespace Pavo.EditorAudit
 {
     public static class StoreGoodsCatalogMigration
     {
-        private const string ScenePath = "Assets/Scenes/FrontendCatalog.unity";
+        private const string ScenePath = "Assets/Scenes/FrontendStore.unity";
         private const string StoreGoodsGuid = "e73a5750d63eacf181d180fba565a0f4";
 
         public static void ValidateCurrentProject()
@@ -18,7 +18,7 @@ namespace Pavo.EditorAudit
             string sceneYaml = File.ReadAllText(ScenePath);
             int componentReferences = CountOccurrences(sceneYaml, "guid: " + StoreGoodsGuid + ", type: 3}");
             if (componentReferences != 18)
-                throw new InvalidOperationException("FrontendCatalog must retain all 18 StoreGoods component bindings.");
+                throw new InvalidOperationException("FrontendStore must retain all 18 StoreGoods component bindings.");
 
             string controllerSource = File.ReadAllText("Assets/Scripts/02_StartScene/StoreGoods.cs");
             int initStart = controllerSource.IndexOf("public void InitGoods()", StringComparison.Ordinal);

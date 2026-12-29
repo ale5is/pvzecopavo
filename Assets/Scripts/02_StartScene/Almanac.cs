@@ -5,6 +5,7 @@ namespace StartScene
 	public class Almanac : MonoBehaviour
 	{
 		public Renderer REnderer;
+		private bool isOpening;
 
 		private void OnMouseEnter()
 		{
@@ -37,6 +38,8 @@ namespace StartScene
 		{
 			if (MyTool.IsPointerOverGameObject())
 				return;
+			if (isOpening || AlmanacScence.Instance != null)
+				return;
 
 			if (AudioManager.Instance != null &&
 				GameManager.Instance != null &&
@@ -49,10 +52,22 @@ namespace StartScene
 					AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
 			}
 
-			if (AlmanacScence.Instance != null)
-				AlmanacScence.Instance.InitAlmanac();
-			if (CameraControl.Instance != null)
-				CameraControl.Instance.SetPosition(new Vector2(-25f, -50f));
+			isOpening = true;
+			FrontendCatalogSceneBootstrap.EnsureOptionalSceneLoaded(
+				FrontendCatalogSceneBootstrap.AlmanacSceneName,
+				() =>
+				{
+					isOpening = false;
+					if (AlmanacScence.Instance != null)
+						AlmanacScence.Instance.InitAlmanac();
+					if (CameraControl.Instance != null)
+						CameraControl.Instance.SetPosition(new Vector2(-25f, -50f));
+				},
+				error =>
+				{
+					isOpening = false;
+					Debug.LogError("[Almanac] Could not open almanac: " + error);
+				});
 		}
 	}
 }
