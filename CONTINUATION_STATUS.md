@@ -3262,3 +3262,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1446/1446 PASS** con `-W error` (96.639 s); `compileall Tools`: PASS. Auditoria estatica: **1060 scripts**, 7200 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[BattlePlayerListCardAuthorityPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-battle-player-list-card-authority-final-batch.log`.
 - No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 200. Pure PvP team rules service (28-12-2026)
+
+- Se extrajeron a `PvPTeamRules` las reglas puras de modo a tipo de SeedBank, comparacion de dos jugadores en un mismo equipo y capacidad/movimiento de join. `PvPSelector` conserva sus APIs y efectos UI/red; el resolver de un jugador con host/espectador permanece en el componente porque depende de estado vivo y short-circuit de SpectatorList.
+- Se preserva la condicion historica `Count <= 2` (permite tres integrantes), rechazo de duplicados y movimiento desde el equipo contrario. No se movieron listas publicas serializadas ni se cambiaron DTOs.
+- Se agrego `PvPTeamRulesMigration` con comparacion exhaustiva de mascaras de pertenencia y limites de capacidad, se registro en `ProjectAuditRunner` y se incorporo test/ledger/mapa.
+- Suite Python completa: **1452/1452 PASS** con `-W error` (83.197 s); `compileall Tools`: PASS. Auditoria estatica: **1062 scripts**, 7202 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[PvPTeamRulesMigration] PASS` tras 25.600 combinaciones de membership y pruebas de capacidad. Log: `AuditReports/UnityEditor/2026-12-28-pvp-team-rules-final-batch.log`.
+- No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

@@ -252,6 +252,7 @@ Assets/Editor/PortalGridQueryServiceMigration.cs,PortalGridQueryServiceMigration
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigration,,13
+Assets/Editor/PvPTeamRulesMigration.cs,PvPTeamRulesMigration,,6
 Assets/Editor/ReConnectPresentationMigration.cs,ReConnectPresentationMigration,,17
 Assets/Editor/ReconnectServiceMigration.cs,ReconnectServiceMigration,,6
 Assets/Editor/RelaySmokeBuildVariant.cs,RelaySmokeBuildVariant,,8
@@ -510,6 +511,7 @@ Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,PlayerManagerSeed
 Assets/Scripts/00_Core/PlayerResourceLedger.cs,PlayerResourceLedger,,2
 Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,ProfileSelectionPresentationRegistry,,6
 Assets/Scripts/00_Core/ProfileStorageService.cs,ProfileStorageService,,9
+Assets/Scripts/00_Core/PvPTeamRules.cs,PvPTeamRules,,4
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
 Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs,SeedBankCardChooserContextRegistry,,6
 Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs,SeedBankCardPlacementCancellationRegistry,,6

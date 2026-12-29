@@ -169,8 +169,9 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,119273,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,119333,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
+Assets/Editor/PvPTeamRulesMigration.cs,5522,1,5,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/ReConnectPresentationMigration.cs,12971,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ReconnectServiceMigration.cs,5374,1,2,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/RelaySmokeBuildVariant.cs,1967,1,1,0,0,0,0,0,0,0,0,0,0
@@ -376,6 +377,7 @@ Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,760,1,3,0,0,0,0,0
 Assets/Scripts/00_Core/PlayerResourceLedger.cs,1750,1,6,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,775,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ProfileStorageService.cs,9532,1,8,0,0,0,0,0,0,0,5,0,0
+Assets/Scripts/00_Core/PvPTeamRules.cs,1767,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/SceneInputCompat.cs,5993,1,12,3,0,6,0,0,0,0,1,0,0
 Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs,733,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs,802,1,3,0,0,0,0,0,0,0,0,0,0
@@ -471,7 +473,7 @@ Assets/Scripts/03_Multiplayer/PlayerManager.cs,1475,1,2,2,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/PlayerManager.Resources.cs,13297,1,15,0,0,7,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/PlayerShow.cs,3339,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/PvPButton.cs,1104,1,3,3,0,0,0,0,0,2,0,1,0
-Assets/Scripts/03_Multiplayer/PvPSelector.cs,11339,1,33,2,0,0,0,0,0,0,0,2,0
+Assets/Scripts/03_Multiplayer/PvPSelector.cs,10780,1,33,2,0,0,0,0,0,0,0,2,0
 Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs,1855,1,0,0,0,0,0,0,0,0,0,0,18
 Assets/Scripts/03_Multiplayer/PvpYard.cs,6744,1,6,0,0,2,1,0,1,0,0,6,0
 Assets/Scripts/03_Multiplayer/ReConnect.cs,3139,1,10,2,0,0,0,0,0,0,1,0,0

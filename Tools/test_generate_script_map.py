@@ -250,6 +250,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("ProcessGameMessage", "ApplyTool", "HandleChatMessage"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_pvp_team_rules_service_has_explicit_pure_service_ownership(self):
+        row = self.by_path["Assets/Scripts/00_Core/PvPTeamRules.cs"]
+        self.assertEqual("Core / PvP team rules", row["area"])
+        self.assertEqual("Core/PvPTeamRules", row["destination_candidate"])
+        self.assertIn("PvPTeamRules", row["types_and_bases"])
+        self.assertIn("pvp-team-rules", row["risk_tags"])
+        for method in ("GetSeedBankType", "AreSameTeam", "TryJoinTeam"):
+            self.assertIn(method, row["method_signatures_and_lines"])
+
     def test_battle_player_list_card_authority_partial_has_explicit_component_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/BattlePlayerList.CardAuthority.cs"]
         self.assertEqual("Multiplayer / BattlePlayerList card authority partial", row["area"])

@@ -132,23 +132,7 @@ public class PvPSelector : MonoBehaviour
 
 	public SeedBankType GetSeedBankType()
 	{
-		SeedBankType result = SeedBankType.SunBank;
-		switch (CurrMode)
-		{
-		case PvPMode.PlantVsPlant:
-			result = SeedBankType.SunBank;
-			break;
-		case PvPMode.PlantVsZomibe:
-			result = ((!LocalIsRedTeam) ? SeedBankType.MoonBank : SeedBankType.SunBank);
-			break;
-		case PvPMode.ZombieVsZombie:
-			result = SeedBankType.MoonBank;
-			break;
-		case PvPMode.PlZomVsPlZom:
-			result = SeedBankType.SunAndMoonBank;
-			break;
-		}
-		return result;
+	    return PvPTeamRules.GetSeedBankType(CurrMode, LocalIsRedTeam);
 	}
 
 	public bool IsSameTeam(string PlayerName)
@@ -199,15 +183,11 @@ public class PvPSelector : MonoBehaviour
 
 	public bool IsSameTeam(string PlayerName, string Name2)
 	{
-		if (RedTeamNames.Contains(PlayerName) && RedTeamNames.Contains(Name2))
-		{
-			return true;
-		}
-		if (BlueTeamNames.Contains(PlayerName) && BlueTeamNames.Contains(Name2))
-		{
-			return true;
-		}
-		return false;
+	    return PvPTeamRules.AreSameTeam(
+	        PlayerName,
+	        Name2,
+	        RedTeamNames,
+	        BlueTeamNames);
 	}
 
 	private void TapAudio()
@@ -334,13 +314,11 @@ public class PvPSelector : MonoBehaviour
 
 	public void JoinRed(string playerName)
 	{
-		SpectatorList.Instance.ClearPlayer(playerName);
-		if (!RedTeamNames.Contains(playerName) && RedTeamNames.Count <= 2)
-		{
-			BlueTeamNames.Remove(playerName);
-			RedTeamNames.Add(playerName);
-			UpdateNameText();
-		}
+	    SpectatorList.Instance.ClearPlayer(playerName);
+	    if (PvPTeamRules.TryJoinTeam(playerName, RedTeamNames, BlueTeamNames))
+	    {
+	        UpdateNameText();
+	    }
 	}
 
 	public void JoinBlueBtn()
@@ -359,13 +337,11 @@ public class PvPSelector : MonoBehaviour
 
 	public void JoinBlue(string playerName)
 	{
-		SpectatorList.Instance.ClearPlayer(playerName);
-		if (!BlueTeamNames.Contains(playerName) && BlueTeamNames.Count <= 2)
-		{
-			RedTeamNames.Remove(playerName);
-			BlueTeamNames.Add(playerName);
-			UpdateNameText();
-		}
+	    SpectatorList.Instance.ClearPlayer(playerName);
+	    if (PvPTeamRules.TryJoinTeam(playerName, BlueTeamNames, RedTeamNames))
+	    {
+	        UpdateNameText();
+	    }
 	}
 
 	public void ClientSynTeam(PvPTeamList list)

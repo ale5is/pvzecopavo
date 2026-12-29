@@ -699,6 +699,8 @@ def _responsibility_area(_path):
         return ("UI/CreatePanel persistence partial", "Keep custom-map save/close, tile, house and fence editing callbacks on the original CreatePanel component; preserve serialized view adapter and save behavior.")
     if _p == "00_Core/UIManager.PresentationResolution.cs":
         return ("Core/UIManager presentation provider resolution partial", "Keep all 13 hierarchy-provider discovery methods on the original UIManager MonoBehaviour; preserve inactive-child lookup, exact-one diagnostics, cached interface owners and Awake ordering.")
+    if _p == "00_Core/PvPTeamRules.cs":
+        return ("Core / PvP team rules", "Keep seed-bank mode mapping, two-player team membership and team-capacity/move rules as a pure service; keep Unity/network/spectator side effects in PvPSelector.")
     if _p == "00_Core/CardDistributionService.cs":
         return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
     if _p == "01_Gameplay/World/MapCatalog.cs":
@@ -801,6 +803,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "online-card-authority", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Editor/OnlineSeedBankCardSelectionPartialMigration.cs":
         _tags.extend(["editor-only", "online-card-selection", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/PvPTeamRulesMigration.cs":
+        _tags.extend(["editor-only", "pvp-team-rules", "pure-service-validation", "behavioral-characterization"])
     if _path == "Assets/Editor/BattlePlayerListCardAuthorityPartialMigration.cs":
         _tags.extend(["editor-only", "battle-card-authority", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs":
@@ -943,6 +947,8 @@ for _r in script_rows:
         _tags.extend(["battle-player-presentation", "plant-zombie-preview", "grid-selector", "shovel-animation", "partial-class"])
     if _path == "Assets/Editor/MapManagerZombieSpawningPartialMigration.cs":
         _tags.extend(["map-manager", "zombie-spawn-orchestration", "compiled-api-compatibility", "editor-validator"])
+    if _path == "Assets/Scripts/00_Core/PvPTeamRules.cs":
+        _tags.extend(["pvp-team-rules", "pure-service", "team-membership", "team-capacity", "seedbank-mode-mapping", "no-unity-dependency"])
     if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
         _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
     if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":
