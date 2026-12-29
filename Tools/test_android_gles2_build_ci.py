@@ -45,6 +45,15 @@ class AndroidGLES2BuildCITests(unittest.TestCase):
         self.assertIn("private static void BuildAndroidGLES2(string outputPath)", source)
         self.assertIn("Build(target, outputPath, BuildOptions.StrictMode)", source)
 
+    def test_manual_github_workflow_builds_armv7_only_philips_profile(self):
+        workflow = (ROOT / ".github/workflows/pvz-validation-builds.yml").read_text(encoding="utf-8")
+        self.assertIn("PavoPvZ.Editor.BuildCI.BuildAndroidGLES2Armv7", workflow)
+        self.assertIn("Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk", workflow)
+        self.assertIn("lib/armeabi-v7a/", workflow)
+        self.assertIn("must not contain ARM64 libraries", workflow)
+        self.assertIn("if grep -q 'lib/arm64-v8a/'", workflow)
+        self.assertIn("pvz-philips-qm152e-android5-armv7-gles2", workflow)
+
     def test_existing_desktop_and_default_android_build_entries_remain(self):
         source = SOURCE.read_text(encoding="utf-8")
         self.assertIn('Build(BuildTarget.StandaloneWindows64, "Builds/Windows/PAVOPVZ.exe")', source)

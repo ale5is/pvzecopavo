@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-android-gles2:
-    name: Android ARMv7 + ARM64 GLES2
+    name: Philips QM152E Android 5 ARMv7 GLES2
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout audit branch
@@ -37,30 +37,33 @@ jobs:
           projectPath: .
           unityVersion: 2022.3.62f3
           targetPlatform: Android
-          buildMethod: PavoPvZ.Editor.BuildCI.BuildAndroidGLES2
+          buildMethod: PavoPvZ.Editor.BuildCI.BuildAndroidGLES2Armv7
           allowDirtyBuild: true
 
       - name: Validate APK and calculate checksum
         shell: bash
         run: |
           set -euo pipefail
-          apk="Builds/Android/PAVOPVZ-GLES2-validation.apk"
+          apk="Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk"
           test -s "$apk"
           artifact_dir="$RUNNER_TEMP/pvz-android-artifacts"
           mkdir -p "$artifact_dir"
-          cp "$apk" "$artifact_dir/PAVOPVZ-GLES2-validation.apk"
-          sha256sum "$artifact_dir/PAVOPVZ-GLES2-validation.apk" > "$artifact_dir/PAVOPVZ-GLES2-validation.apk.sha256"
-          unzip -l "$artifact_dir/PAVOPVZ-GLES2-validation.apk" | grep -E 'lib/armeabi-v7a/|lib/arm64-v8a/' > "$artifact_dir/native-abi-validation.txt"
+          cp "$apk" "$artifact_dir/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk"
+          sha256sum "$artifact_dir/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk" > "$artifact_dir/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk.sha256"
+          unzip -l "$artifact_dir/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk" | grep -E 'lib/armeabi-v7a/|lib/arm64-v8a/' > "$artifact_dir/native-abi-validation.txt"
           grep -q 'lib/armeabi-v7a/' "$artifact_dir/native-abi-validation.txt"
-          grep -q 'lib/arm64-v8a/' "$artifact_dir/native-abi-validation.txt"
+          if grep -q 'lib/arm64-v8a/' "$artifact_dir/native-abi-validation.txt"; then
+            echo "::error::The Philips QM152E package must not contain ARM64 libraries."
+            exit 1
+          fi
 
       - name: Upload Android GLES2 APK
         uses: actions/upload-artifact@v4
         with:
-          name: pvz-android-gles2-armv7-arm64
+          name: pvz-philips-qm152e-android5-armv7-gles2
           path: |
-            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-GLES2-validation.apk
-            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-GLES2-validation.apk.sha256
+            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk
+            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk.sha256
             ${{ runner.temp }}/pvz-android-artifacts/native-abi-validation.txt
           if-no-files-found: error
           retention-days: 14
