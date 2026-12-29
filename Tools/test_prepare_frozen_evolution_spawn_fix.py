@@ -66,6 +66,11 @@ class FrozenEvolutionSpawnFixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TOOL.transform(CLIENT + CLIENT)
 
+    def test_preparation_tool_reads_combined_server_partials(self):
+        source = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("read_online_network_server_source(ROOT)", source)
+        self.assertNotIn("SERVER.read_text(encoding=\"utf-8\")", source)
+
     def test_real_repository_contract_and_server_authority(self):
         root = MODULE_PATH.resolve().parents[1]
         plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")

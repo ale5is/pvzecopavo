@@ -13,12 +13,13 @@ import re
 import sys
 from pathlib import Path
 
+from online_network_server_source import read_online_network_server_source
+
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs"
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.Placement.cs"
 PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
-SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 
 
 def matching_brace(source: str, opening: int) -> int:
@@ -188,7 +189,7 @@ def main() -> int:
         seed_bank = SEED_BANK.read_text(encoding="utf-8")
         placement_service = PLANT_PLACEMENT_SERVICE.read_text(encoding="utf-8")
         client = CLIENT.read_text(encoding="utf-8")
-        server = SERVER.read_text(encoding="utf-8")
+        server = read_online_network_server_source(ROOT)
         validate_producer_and_authority(plant_base, seed_bank, placement_service, client, server)
         updated = transform(client)
         validate_producer_and_authority(plant_base, seed_bank, placement_service, updated, server)
