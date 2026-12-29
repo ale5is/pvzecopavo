@@ -240,8 +240,8 @@ public sealed class GameplayPlacementCombatSmokeTest
             "Booty", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(awardBootyField, "AwardScence private reward slot was not found.");
         float awardDeadline = Time.realtimeSinceStartup + 8f;
-        while (AwardScence.Instance != null &&
-               !ReferenceEquals(awardBootyField.GetValue(AwardScence.Instance), reward) &&
+        while ((AwardScence.Instance == null ||
+                !ReferenceEquals(awardBootyField.GetValue(AwardScence.Instance), reward)) &&
                Time.realtimeSinceStartup < awardDeadline)
             yield return null;
 
@@ -643,8 +643,11 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsFalse(restartDialog.gameObject.activeSelf,
             "The LogPanel confirmation handler did not close the dialog before restarting.");
 
-        Assert.IsNotNull(AwardScence.Instance,
-            "The extracted FrontendCatalog scene did not register the AwardScence presentation.");
+        float awardUnloadDeadline = Time.realtimeSinceStartup + 8f;
+        while (AwardScence.Instance != null && Time.realtimeSinceStartup < awardUnloadDeadline)
+            yield return null;
+        Assert.IsNull(AwardScence.Instance,
+            "FrontendAward should remain unloaded until a level is won.");
         Assert.IsNotNull(StartSceneManager.Instance,
             "The extracted frontend did not register StartSceneManager.");
         Assert.IsNotNull(SelectMap.Instance,
@@ -657,6 +660,14 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.Greater(adventureCount, LV.Instance.CurrLvId % 10000,
             "The smoke level is outside the selected adventure series; victory must not auto-advance it.");
         levelManager.GameWin(null);
+        float awardLoadDeadline = Time.realtimeSinceStartup + 15f;
+        while ((AwardScence.Instance == null ||
+                typeof(AwardScence).GetField("ContinueEvent", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?.GetValue(AwardScence.Instance) == null) &&
+               Time.realtimeSinceStartup < awardLoadDeadline)
+            yield return null;
+        Assert.IsNotNull(AwardScence.Instance,
+            "GameWin did not load the optional FrontendAward scene.");
         Assert.AreEqual(LVState.Start, levelManager.CurrLVState,
             "GameWin did not reset the level state before presenting the award scene.");
         Assert.AreEqual(0, MapManager.Instance.mapList.Count,

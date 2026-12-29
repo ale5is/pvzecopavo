@@ -11,8 +11,8 @@ namespace Pavo.EditorAudit
 {
     /// <summary>
     /// Separates the start menu from the frontend catalog and extracts optional
-    /// Custom, Store and Almanac roots. The start menu remains required; these
-    /// content screens are loaded only when their entry points are selected.
+    /// Custom, Store, Almanac and Award roots. The award scene is loaded only
+    /// when a level is won; its gameplay state is retained outside the scene.
     /// </summary>
     public static class FrontendOptionalScenesMigration
     {
@@ -21,7 +21,9 @@ namespace Pavo.EditorAudit
         private const string AlmanacPath = "Assets/Scenes/FrontendAlmanac.unity";
         private const string StorePath = "Assets/Scenes/FrontendStore.unity";
         private const string CustomPath = "Assets/Scenes/FrontendCustom.unity";
-        private static readonly string[] ExtractedRoots = { "StartScenes", "AlmanacScence", "StoreScence", "CustomScence" };
+        private const string AwardPath = "Assets/Scenes/FrontendAward.unity";
+        private const string MappingPath = "AuditReports/UnityEditor/FrontendCatalog-migration-map.csv";
+        private static readonly string[] ExtractedRoots = { "StartScenes", "AlmanacScence", "StoreScence", "CustomScence", "AwardScene" };
 
         [MenuItem("Tools/PvZ/Migrations/Extract Lazy Frontend Scenes")]
         public static void RunBatch()
@@ -33,41 +35,47 @@ namespace Pavo.EditorAudit
             ValidateNoCrossSceneRootEdges();
 
             Scene catalog = EditorSceneManager.OpenScene(CatalogPath, OpenSceneMode.Single);
-            Save(catalog, CatalogPath);
             EnsureSceneAssetExists(StartPath);
             EnsureSceneAssetExists(AlmanacPath);
             EnsureSceneAssetExists(StorePath);
             EnsureSceneAssetExists(CustomPath);
+            EnsureSceneAssetExists(AwardPath);
 
             catalog = SceneManager.GetSceneByPath(CatalogPath);
             Scene start = GetOrOpenScene(StartPath);
             Scene almanac = GetOrOpenScene(AlmanacPath);
             Scene store = GetOrOpenScene(StorePath);
             Scene custom = GetOrOpenScene(CustomPath);
+            Scene award = GetOrOpenScene(AwardPath);
 
             if (!catalog.IsValid() || !catalog.isLoaded)
                 throw new InvalidOperationException("FrontendCatalog was not loaded for optional-root extraction.");
 
-            MoveRoot(catalog, start, "StartScenes");
-            MoveRoot(catalog, almanac, "AlmanacScence");
-            MoveRoot(catalog, store, "StoreScence");
-            MoveRoot(catalog, custom, "CustomScence");
+            bool catalogChanged = false;
+            catalogChanged |= MoveRoot(catalog, start, "StartScenes");
+            catalogChanged |= MoveRoot(catalog, almanac, "AlmanacScence");
+            catalogChanged |= MoveRoot(catalog, store, "StoreScence");
+            catalogChanged |= MoveRoot(catalog, custom, "CustomScence");
+            bool awardChanged = MoveRoot(catalog, award, "AwardScene");
 
-            EditorSceneManager.MarkSceneDirty(catalog);
-            EditorSceneManager.MarkSceneDirty(start);
-            EditorSceneManager.MarkSceneDirty(almanac);
-            EditorSceneManager.MarkSceneDirty(store);
-            EditorSceneManager.MarkSceneDirty(custom);
-            Save(catalog, CatalogPath);
-            Save(start, StartPath);
-            Save(almanac, AlmanacPath);
-            Save(store, StorePath);
-            Save(custom, CustomPath);
+            if (catalogChanged || awardChanged)
+            {
+                EditorSceneManager.MarkSceneDirty(catalog);
+                Save(catalog, CatalogPath);
+            }
+            if (awardChanged)
+            {
+                EditorSceneManager.MarkSceneDirty(award);
+                Save(award, AwardPath);
+            }
+            AssetDatabase.Refresh();
+            UpdateAwardSceneMapping();
 
             AddBuildSettingsScene(StartPath);
             AddBuildSettingsScene(AlmanacPath);
             AddBuildSettingsScene(StorePath);
             AddBuildSettingsScene(CustomPath);
+            AddBuildSettingsScene(AwardPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -82,6 +90,7 @@ namespace Pavo.EditorAudit
             Scene almanac = GetOrOpenScene(AlmanacPath);
             Scene store = GetOrOpenScene(StorePath);
             Scene custom = GetOrOpenScene(CustomPath);
+            Scene award = GetOrOpenScene(AwardPath);
 
             AssertRoot(catalog, "StartScenes", false);
             AssertRoot(catalog, "AlmanacScence", false);
@@ -91,15 +100,19 @@ namespace Pavo.EditorAudit
             AssertRoot(store, "StoreScence", true);
             AssertRoot(catalog, "CustomScence", false);
             AssertRoot(custom, "CustomScence", true);
+            AssertRoot(catalog, "AwardScene", false);
+            AssertRoot(award, "AwardScene", true);
             AssertBuildSettingsScene(StartPath);
             AssertBuildSettingsScene(AlmanacPath);
             AssertBuildSettingsScene(StorePath);
             AssertBuildSettingsScene(CustomPath);
+            AssertBuildSettingsScene(AwardPath);
 
             string bootstrap = File.ReadAllText("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs");
             string storeEntry = File.ReadAllText("Assets/Scripts/02_StartScene/Store.cs");
             string almanacEntry = File.ReadAllText("Assets/Scripts/02_StartScene/Almanac.cs");
             string customEntry = File.ReadAllText("Assets/Scripts/02_StartScene/CustomBtn.cs");
+            string gameOverEntry = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs");
             if (!bootstrap.Contains("EnsureRequiredSceneLoaded(StartSceneName)") ||
                 !bootstrap.Contains("StartSceneName = \"FrontendStart\"") ||
                 !bootstrap.Contains("EnsureOptionalSceneLoaded(") ||
@@ -112,9 +125,13 @@ namespace Pavo.EditorAudit
                 !bootstrap.Contains("CustomSceneName = \"FrontendCustom\"") ||
                 !customEntry.Contains("EnsureOptionalSceneLoaded(") ||
                 !customEntry.Contains("FrontendCatalogSceneBootstrap.CustomSceneName") ||
-                !customEntry.Contains("UnloadOptionalScene("))
+                !customEntry.Contains("UnloadOptionalScene(") ||
+                !bootstrap.Contains("AwardSceneName = \"FrontendAward\"") ||
+                !gameOverEntry.Contains("EnsureOptionalSceneLoaded(") ||
+                !gameOverEntry.Contains("FrontendCatalogSceneBootstrap.AwardSceneName") ||
+                !gameOverEntry.Contains("ContinueAfterAward"))
             {
-                throw new InvalidOperationException("Custom, Store and Almanac must be loaded lazily from their frontend entry points.");
+                throw new InvalidOperationException("Custom, Store, Almanac and Award must use additive scene loading with the award flow decoupled from its presentation scene.");
             }
 
             Debug.Log("[PvZ Audit] FrontendOptionalScenesMigration: PASS");
@@ -161,18 +178,64 @@ namespace Pavo.EditorAudit
             Save(empty, path);
         }
 
-        private static void MoveRoot(Scene source, Scene destination, string rootName)
+        private static bool MoveRoot(Scene source, Scene destination, string rootName)
         {
             GameObject sourceRoot = FindRootOptional(source, rootName);
             GameObject destinationRoot = FindRootOptional(destination, rootName);
             if (sourceRoot != null && destinationRoot != null)
                 throw new InvalidOperationException("Refusing to duplicate optional root " + rootName + ".");
             if (sourceRoot == null && destinationRoot != null)
-                return;
+                return false;
             if (sourceRoot == null)
                 throw new InvalidOperationException("Optional root is missing from both scenes: " + rootName);
             SceneManager.MoveGameObjectToScene(sourceRoot, destination);
             EditorUtility.SetDirty(sourceRoot);
+            return true;
+        }
+
+        private static void UpdateAwardSceneMapping()
+        {
+            string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", MappingPath));
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("The original frontend migration map is required to preserve AwardScene GlobalObjectIds.", fullPath);
+
+            string catalogGuid = AssetDatabase.AssetPathToGUID(CatalogPath);
+            string awardGuid = AssetDatabase.AssetPathToGUID(AwardPath);
+            string[] lines = File.ReadAllLines(fullPath);
+            int mappedRows = 0;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                if (!lines[i].StartsWith("\"AwardScene\",", StringComparison.Ordinal))
+                    continue;
+                if (lines[i].Contains(catalogGuid))
+                    lines[i] = lines[i].Replace(catalogGuid, awardGuid);
+                else if (!lines[i].Contains(awardGuid))
+                    throw new InvalidOperationException("AwardScene mapping row does not contain the expected FrontendCatalog GUID: " + lines[i]);
+                mappedRows++;
+            }
+
+            if (mappedRows == 0)
+                throw new InvalidOperationException("No AwardScene rows were found in the original frontend migration map.");
+
+            string temporaryPath = fullPath + ".award.tmp";
+            File.WriteAllLines(temporaryPath, lines, new System.Text.UTF8Encoding(false));
+            string[] verifiedLines = File.ReadAllLines(temporaryPath);
+            if (verifiedLines.Length != lines.Length ||
+                verifiedLines.Skip(1).Count(line => line.StartsWith("\"AwardScene\",", StringComparison.Ordinal) && line.Contains(awardGuid)) != mappedRows)
+            {
+                File.Delete(temporaryPath);
+                throw new IOException("AwardScene migration map failed its temporary-file verification.");
+            }
+            File.Replace(temporaryPath, fullPath, null);
+
+            string summaryPath = Path.Combine(Path.GetDirectoryName(fullPath), "FrontendCatalog-migration-summary.md");
+            if (File.Exists(summaryPath))
+            {
+                string summary = File.ReadAllText(summaryPath);
+                const string note = "- AwardScene root GlobalObjectIds now resolve to `FrontendAward.unity`; local fileIDs remain unchanged.\n";
+                if (!summary.Contains(note))
+                    File.AppendAllText(summaryPath, note, new System.Text.UTF8Encoding(false));
+            }
         }
 
         private static void Save(Scene scene, string path)

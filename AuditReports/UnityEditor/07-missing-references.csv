@@ -30398,6 +30398,135 @@
 "Assets/Scenes/FrontendAlmanac.unity","AlmanacScence/MapPage/Tip (1)","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
 "Assets/Scenes/FrontendAlmanac.unity","AlmanacScence/MapPage/Tip (1)","UnityEngine.Rendering.SortingGroup","",false
 "Assets/Scenes/FrontendAlmanac.unity","AlmanacScence/MapPage/Tip (1)","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[0]","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[1]","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[2]","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[3]","AwardPos","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.SpriteRenderer","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.SpriteRenderer","m_Sprite","AlmanacBack","UnityEngine.Sprite","Assets/Sprite/AlmanacBack.asset","55ae08191eb0f9746a8af41d5d782107",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","Assets/Scripts/05_UI/AwardScence.cs",false
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","m_Script","AwardScence","UnityEditor.MonoScript","Assets/Scripts/05_UI/AwardScence.cs","a47df601c89011f19ff96861a1dd1e99",11500000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","AwardPos","AwardPos","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","BtnLight","SeedChooser_Button_Glow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","Title","Title","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","TitleShadow","TitleShadow","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","ItemName","Tip","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","AwardScence","Content","Tip (1)","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.BoxCollider2D","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene","UnityEngine.BoxCollider2D","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_GameObject","AlmanacBar3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Children.Array.data[0]","Title","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Children.Array.data[1]","TitleShadow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_GameObject","AlmanacBar3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_Sprite","AlmanacBar3","UnityEngine.Sprite","Assets/Sprite/AlmanacBar3.asset","4c0bcd43ae8acc64a850bef64a0aa658",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","m_Father","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",2100000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","m_Font","ZIZHIQUXIMAITI-2","UnityEngine.Font","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",12800000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Rendering.SortingGroup","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Rendering.SortingGroup","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","m_Father","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",2100000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","m_Font","ZIZHIQUXIMAITI-2","UnityEngine.Font","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",12800000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Rendering.SortingGroup","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Rendering.SortingGroup","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_GameObject","AwardBack","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[0]","Tip","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[1]","Tip (1)","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[2]","Mask","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[3]","bgImg","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_GameObject","AwardBack","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_Sprite","AwardBack","UnityEngine.Sprite","Assets/Sprite/AwardBack.asset","05095efdd91711e4fa98332516556745",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.Rendering.SortingGroup","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Rendering.SortingGroup","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","m_GameObject","Mask","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_GameObject","Mask","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_Materials.Array.data[0]","Sprites-Mask","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10758,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_Sprite","BlockSprite","UnityEngine.Sprite","Assets/Sprite/BlockSprite.asset","46eff2bfa5ff457479bd977946ae1287",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","m_GameObject","bgImg","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_GameObject","bgImg","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_Sprite","background1Day","UnityEngine.Sprite","Assets/Sprite/background1Day.asset","2d8878fbfceafea4fa0bff06b27aade7",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_GameObject","SeedChooser_Button","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Children.Array.data[0]","SeedChooser_Button_Glow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Children.Array.data[1]","Tip","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_GameObject","SeedChooser_Button","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_Sprite","SeedChooser_Button","UnityEngine.Sprite","Assets/Sprite/SeedChooser_Button.asset","607a950d2826d0d4cb08d850d9cae11b",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","m_GameObject","SeedChooser_Button_Glow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","m_Father","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_GameObject","SeedChooser_Button_Glow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_Sprite","SeedChooser_Button_Glow","UnityEngine.Sprite","Assets/Sprite/SeedChooser_Button_Glow.asset","1ade0b40ac189cb47b29190f9e50be10",21300000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","m_Father","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Rendering.SortingGroup","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardPos","UnityEngine.Transform","",false
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardPos","UnityEngine.Transform","m_GameObject","AwardPos","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendAward.unity","AwardScene/AwardPos","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence","UnityEngine.Transform","",false
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence","UnityEngine.Transform","m_GameObject","AcvmentScence","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence","UnityEngine.Transform","m_Children.Array.data[0]","acvmentBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -30487,135 +30616,6 @@
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence/acvmentDown (4)","UnityEngine.SpriteRenderer","m_GameObject","acvmentDown (4)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence/acvmentDown (4)","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","AcvmentScence/acvmentDown (4)","UnityEngine.SpriteRenderer","m_Sprite","acvmentDown","UnityEngine.Sprite","Assets/Sprite/acvmentDown.asset","78da6cfd4dde49d4bab72d43c82773fd",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[0]","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[1]","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[2]","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.Transform","m_Children.Array.data[3]","AwardPos","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.SpriteRenderer","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.SpriteRenderer","m_Sprite","AlmanacBack","UnityEngine.Sprite","Assets/Sprite/AlmanacBack.asset","55ae08191eb0f9746a8af41d5d782107",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","Assets/Scripts/05_UI/AwardScence.cs",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","m_Script","AwardScence","UnityEditor.MonoScript","Assets/Scripts/05_UI/AwardScence.cs","a47df601c89011f19ff96861a1dd1e99",11500000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","AwardPos","AwardPos","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","BtnLight","SeedChooser_Button_Glow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","Title","Title","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","TitleShadow","TitleShadow","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","ItemName","Tip","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","AwardScence","Content","Tip (1)","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.BoxCollider2D","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene","UnityEngine.BoxCollider2D","m_GameObject","AwardScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_GameObject","AlmanacBar3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Children.Array.data[0]","Title","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Children.Array.data[1]","TitleShadow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_GameObject","AlmanacBar3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3","UnityEngine.SpriteRenderer","m_Sprite","AlmanacBar3","UnityEngine.Sprite","Assets/Sprite/AlmanacBar3.asset","4c0bcd43ae8acc64a850bef64a0aa658",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Transform","m_Father","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",2100000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.TextMesh","m_Font","ZIZHIQUXIMAITI-2","UnityEngine.Font","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",12800000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Rendering.SortingGroup","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/Title","UnityEngine.Rendering.SortingGroup","m_GameObject","Title","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Transform","m_Father","AlmanacBar3","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",2100000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.TextMesh","m_Font","ZIZHIQUXIMAITI-2","UnityEngine.Font","Assets/Font/ZIZHIQUXIMAITI-2.ttf","732698784fdb28e4ba2ffc1315e21b88",12800000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Rendering.SortingGroup","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AlmanacBar3/TitleShadow","UnityEngine.Rendering.SortingGroup","m_GameObject","TitleShadow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_GameObject","AwardBack","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[0]","Tip","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[1]","Tip (1)","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[2]","Mask","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Children.Array.data[3]","bgImg","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_GameObject","AwardBack","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack","UnityEngine.SpriteRenderer","m_Sprite","AwardBack","UnityEngine.Sprite","Assets/Sprite/AwardBack.asset","05095efdd91711e4fa98332516556745",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.Rendering.SortingGroup","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Rendering.SortingGroup","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Tip (1)","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","m_GameObject","Mask","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_GameObject","Mask","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_Materials.Array.data[0]","Sprites-Mask","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10758,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/Mask","UnityEngine.SpriteMask","m_Sprite","BlockSprite","UnityEngine.Sprite","Assets/Sprite/BlockSprite.asset","46eff2bfa5ff457479bd977946ae1287",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","m_GameObject","bgImg","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.Transform","m_Father","AwardBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_GameObject","bgImg","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardBack/bgImg","UnityEngine.SpriteRenderer","m_Sprite","background1Day","UnityEngine.Sprite","Assets/Sprite/background1Day.asset","2d8878fbfceafea4fa0bff06b27aade7",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_GameObject","SeedChooser_Button","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Children.Array.data[0]","SeedChooser_Button_Glow","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Children.Array.data[1]","Tip","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_GameObject","SeedChooser_Button","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button","UnityEngine.SpriteRenderer","m_Sprite","SeedChooser_Button","UnityEngine.Sprite","Assets/Sprite/SeedChooser_Button.asset","607a950d2826d0d4cb08d850d9cae11b",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","m_GameObject","SeedChooser_Button_Glow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.Transform","m_Father","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_GameObject","SeedChooser_Button_Glow","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_Materials.Array.data[0]","Sprites-Default","UnityEngine.Material","Resources/unity_builtin_extra","0000000000000000f000000000000000",10754,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/SeedChooser_Button_Glow","UnityEngine.SpriteRenderer","m_Sprite","SeedChooser_Button_Glow","UnityEngine.Sprite","Assets/Sprite/SeedChooser_Button_Glow.asset","1ade0b40ac189cb47b29190f9e50be10",21300000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Transform","m_Father","SeedChooser_Button","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.MeshRenderer","m_Materials.Array.data[0]","Font Material","UnityEngine.Material","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",2100000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.TextMesh","m_Font","字魂扁桃体","UnityEngine.Font","Assets/Font/字魂扁桃体.ttf","8849bb553a9772844960d8f77c54f760",12800000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Rendering.SortingGroup","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/SeedChooser_Button/Tip","UnityEngine.Rendering.SortingGroup","m_GameObject","Tip","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardPos","UnityEngine.Transform","",false
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardPos","UnityEngine.Transform","m_GameObject","AwardPos","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","AwardScene/AwardPos","UnityEngine.Transform","m_Father","AwardScene","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","MoregameScene","UnityEngine.Transform","",false
 "Assets/Scenes/FrontendCatalog.unity","MoregameScene","UnityEngine.Transform","m_GameObject","MoregameScene","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","MoregameScene","UnityEngine.Transform","m_Children.Array.data[0]","mainmenuback_highlight","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference

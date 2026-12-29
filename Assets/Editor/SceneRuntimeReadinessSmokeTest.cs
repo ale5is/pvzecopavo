@@ -56,11 +56,12 @@ public sealed class SceneRuntimeReadinessSmokeTest
             " GameplayUIBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/GameplayUI.unity") +
             " FrontendCatalogBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendCatalog.unity") +
             " FrontendStartBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendStart.unity") +
+            " FrontendAwardBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendAward.unity") +
             " MultiplayerBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/Multiplayer.unity") +
             " WorldLightingBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/WorldLighting.unity") +
             " BuildSceneCount=" + SceneManager.sceneCountInBuildSettings);
-        Assert.AreEqual(15, SceneManager.sceneCountInBuildSettings,
-            "Build Settings must include Boot, level0 and all thirteen additive runtime/frontend scenes.");
+        Assert.AreEqual(16, SceneManager.sceneCountInBuildSettings,
+            "Build Settings must include Boot, level0 and all fourteen additive runtime/frontend scenes.");
         foreach (string scenePath in new[]
         {
             "Assets/Scenes/Boot.unity", "Assets/Scenes/level0.unity", "Assets/Scenes/CoreServices.unity",
@@ -69,6 +70,7 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "Assets/Scenes/FrontendStart.unity",
             "Assets/Scenes/FrontendAlmanac.unity", "Assets/Scenes/FrontendStore.unity",
             "Assets/Scenes/FrontendCustom.unity",
+            "Assets/Scenes/FrontendAward.unity",
             "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity"
         })
             Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(scenePath), 0,

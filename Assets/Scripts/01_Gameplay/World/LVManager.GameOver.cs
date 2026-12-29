@@ -8,6 +8,15 @@ using UnityEngine.Events;
 
     public partial class LVManager
 {
+    private bool isPresentingAward;
+    private int awardPresentationVersion;
+
+    public void CancelAwardPresentation()
+    {
+        awardPresentationVersion++;
+        isPresentingAward = false;
+    }
+
     public void ZombieGameOver(Vector2 overPos)
     {
         if (LvDontFail || GameManager.Instance == null)
@@ -178,6 +187,9 @@ using UnityEngine.Events;
 
     public void GameWin(Booty booty)
     {
+        if (isPresentingAward)
+            return;
+
         CurrLVState = LVState.End;
 
         if (LV.Instance == null)
@@ -194,20 +206,54 @@ using UnityEngine.Events;
 
         OnlyBooty = null;
 
-        if (AwardScence.Instance == null)
+        isPresentingAward = true;
+        int version = ++awardPresentationVersion;
+        StartCoroutine(LoadAwardAndPresent(booty, version));
+    }
+
+    private IEnumerator LoadAwardAndPresent(Booty booty, int version)
+    {
+        bool completed = false;
+        bool succeeded = false;
+        string loadError = string.Empty;
+
+        FrontendCatalogSceneBootstrap.EnsureOptionalSceneLoaded(
+            FrontendCatalogSceneBootstrap.AwardSceneName,
+            () =>
+            {
+                succeeded = true;
+                completed = true;
+            },
+            error =>
+            {
+                loadError = error;
+                completed = true;
+            }
+        );
+
+        float deadline = Time.realtimeSinceStartup + 30f;
+        while (!completed && Time.realtimeSinceStartup < deadline)
+            yield return null;
+
+        if (version != awardPresentationVersion)
+            yield break;
+
+        if (!completed || !succeeded || AwardScence.Instance == null)
         {
+            isPresentingAward = false;
             Debug.LogWarning(
-                "LVManager: AwardScence is unavailable; returning to the start menu."
+                "LVManager: Could not load FrontendAward; returning to the start menu. " +
+                loadError
             );
             QuitBattleGame();
-            return;
+            yield break;
         }
 
-        // ResetScence clears RuntimeObjectsRoot. Preserve the collected reward
-        // in the award scene before that cleanup destroys gameplay objects.
-        if (booty != null && AwardScence.Instance != null)
+        // Move the collected reward only after the destination scene exists,
+        // but before ResetScence clears RuntimeObjectsRoot.
+        Transform awardRoot = AwardScence.Instance.transform;
+        if (booty != null)
         {
-            Transform awardRoot = AwardScence.Instance.transform;
             booty.transform.SetParent(null, true);
             if (booty.gameObject.scene != awardRoot.gameObject.scene)
             {
@@ -218,44 +264,36 @@ using UnityEngine.Events;
             }
             booty.transform.SetParent(awardRoot, true);
         }
+
         ResetScence();
+        AwardScence.Instance.JumpTo(booty, ContinueAfterAward);
+    }
 
-        AwardScence.Instance.JumpTo(
-            booty,
-            () =>
-            {
-                if (GameManager.Instance == null ||
-                    GameManager.Instance.isClient)
-                {
-                    return;
-                }
+    private void ContinueAfterAward()
+    {
+        isPresentingAward = false;
+        if (GameManager.Instance == null || GameManager.Instance.isClient)
+            return;
 
-                if (LV.Instance == null)
-                {
-                    QuitBattleGame();
-                    return;
-                }
+        if (LV.Instance == null)
+        {
+            QuitBattleGame();
+            return;
+        }
 
-                if (GameManager.Instance.TryGetSelectedSeriesCounts(
-                        out int adventureCount,
-                        out _,
-                        out _) &&
-                    LevelSelector.Instance != null &&
-                    LV.Instance.CurrLvId % 10000 <
-                    adventureCount)
-                {
-                    LevelSelector.Instance.LoadLastLv();
-
-                    StartGame(
-                        null,
-                        LV.Instance.CurrLvId
-                    );
-                }
-                else
-                {
-                    QuitBattleGame();
-                }
-            }
-        );
+        if (GameManager.Instance.TryGetSelectedSeriesCounts(
+                out int adventureCount,
+                out _,
+                out _) &&
+            LevelSelector.Instance != null &&
+            LV.Instance.CurrLvId % 10000 < adventureCount)
+        {
+            LevelSelector.Instance.LoadLastLv();
+            StartGame(null, LV.Instance.CurrLvId);
+        }
+        else
+        {
+            QuitBattleGame();
+        }
     }
 }

@@ -12,6 +12,7 @@ SCENES = (
     ROOT / "Assets/Scenes/FrontendAlmanac.unity",
     ROOT / "Assets/Scenes/FrontendStore.unity",
     ROOT / "Assets/Scenes/FrontendCustom.unity",
+    ROOT / "Assets/Scenes/FrontendAward.unity",
 )
 
 CULLED_PATHS = {

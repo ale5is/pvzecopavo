@@ -170,8 +170,7 @@ public partial class LV : MonoBehaviour
 
 	private void ShowAwardText(string title, string name, string description)
 	{
-		if (AwardScence.Instance != null)
-			AwardScence.Instance.LoadText(title, name, description);
+		AwardPresentationState.SetText(title, name, description);
 	}
 
 	private void GiveTrophy()
@@ -209,6 +208,12 @@ public partial class LV : MonoBehaviour
 
 	public void LoadLV(int LVId, bool isEasy, bool onlyInfo, bool isRun)
 	{
+		if (LVManager.Instance != null)
+			LVManager.Instance.CancelAwardPresentation();
+		FrontendCatalogSceneBootstrap.UnloadOptionalScene(
+			FrontendCatalogSceneBootstrap.AwardSceneName
+		);
+
 		if (LVManager.Instance != null && LVManager.Instance.InGame)
 		{
 			Debug.Log("错误加载地图" + onlyInfo);
@@ -400,7 +405,6 @@ public partial class LV : MonoBehaviour
 		BootyEvent = null;
 		BootyPlant = PlantType.Nope;
 		BootySprite = BootySprite.MoneyBag;
-		if (AwardScence.Instance != null)
 			ShowAwardText("你获得了一个新的道具!", "???", "???");
 		ProphaseLimitWave = 3;
 		ProphaseLimitZombie = new List<ZombieType>

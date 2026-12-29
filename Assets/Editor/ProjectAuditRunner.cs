@@ -1883,11 +1883,12 @@ public static class ProjectAuditRunner
         Summary.AppendLine("## FrontendCatalog additive scene migration");
         const string sourcePath = "Assets/Scenes/level0.unity";
         const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
-        string[] requiredRoots = { "AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table" };
+        string[] requiredRoots = { "AcvmentScence", "MoregameScene", "Mailbox_table" };
         const string startScenePath = "Assets/Scenes/FrontendStart.unity";
         const string almanacScenePath = "Assets/Scenes/FrontendAlmanac.unity";
         const string storeScenePath = "Assets/Scenes/FrontendStore.unity";
         const string customScenePath = "Assets/Scenes/FrontendCustom.unity";
+        const string awardScenePath = "Assets/Scenes/FrontendAward.unity";
         Scene sourceScene = SceneManager.GetSceneByPath(sourcePath);
         Scene targetScene = SceneManager.GetSceneByPath(targetPath);
         bool closeSource = false;
@@ -1900,6 +1901,8 @@ public static class ProjectAuditRunner
         bool closeStore = false;
         Scene customScene = SceneManager.GetSceneByPath(customScenePath);
         bool closeCustom = false;
+        Scene awardScene = SceneManager.GetSceneByPath(awardScenePath);
+        bool closeAward = false;
 
         try
         {
@@ -1932,6 +1935,11 @@ public static class ProjectAuditRunner
             {
                 customScene = EditorSceneManager.OpenScene(customScenePath, OpenSceneMode.Additive);
                 closeCustom = true;
+            }
+            if (!awardScene.IsValid() || !awardScene.isLoaded)
+            {
+                awardScene = EditorSceneManager.OpenScene(awardScenePath, OpenSceneMode.Additive);
+                closeAward = true;
             }
 
             bool rootsValid = targetScene.IsValid() && targetScene.isLoaded &&
@@ -1998,6 +2006,26 @@ public static class ProjectAuditRunner
                 }
             }
 
+            GameObject sourceAwardRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == "AwardScene");
+            GameObject targetAwardRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == "AwardScene");
+            GameObject dedicatedAwardRoot = awardScene.GetRootGameObjects().FirstOrDefault(root => root.name == "AwardScene");
+            bool awardRootValid = sourceAwardRoot == null && targetAwardRoot == null && dedicatedAwardRoot != null;
+            if (!awardRootValid)
+            {
+                rootsValid = false;
+                Summary.AppendLine("- FAIL: AwardScene must exist only in FrontendAward.");
+            }
+            else
+            {
+                Component[] awardComponents = dedicatedAwardRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += awardComponents.Length;
+                for (int i = 0; i < awardComponents.Length; i++)
+                {
+                    if (awardComponents[i] == null)
+                        missingComponents++;
+                }
+            }
+
             foreach (var optionalRoot in new[]
             {
                 new { Name = "AlmanacScence", Scene = almanacScene },
@@ -2027,9 +2055,9 @@ public static class ProjectAuditRunner
                 frontendCatalogMigrationFailures++;
             if (missingComponents > 0)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- Four catalog roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence and StoreScence are isolated in dedicated scenes: " +
+            Summary.AppendLine("- Three service/navigation roots remain in FrontendCatalog; StartScenes, CustomScence, AlmanacScence, StoreScence and AwardScene are isolated in dedicated scenes: " +
                 (rootsValid ? "PASS" : "FAIL") + ".");
-            Summary.AppendLine("- Components inspected across FrontendCatalog and four dedicated frontend scenes: " + mappedComponents +
+            Summary.AppendLine("- Components inspected across FrontendCatalog and five dedicated frontend scenes: " + mappedComponents +
                 "; Missing Scripts: " + missingComponents + ".");
 
             bool buildSettingsContainScene = EditorBuildSettings.scenes.Any(
@@ -2042,6 +2070,8 @@ public static class ProjectAuditRunner
                 scene => scene.enabled && scene.path == storeScenePath);
             bool buildSettingsContainCustomScene = EditorBuildSettings.scenes.Any(
                 scene => scene.enabled && scene.path == customScenePath);
+            bool buildSettingsContainAwardScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == awardScenePath);
             if (!buildSettingsContainScene)
                 frontendCatalogMigrationFailures++;
             if (!buildSettingsContainStartScene)
@@ -2052,6 +2082,8 @@ public static class ProjectAuditRunner
                 frontendCatalogMigrationFailures++;
             if (!buildSettingsContainCustomScene)
                 frontendCatalogMigrationFailures++;
+            if (!buildSettingsContainAwardScene)
+                frontendCatalogMigrationFailures++;
             Summary.AppendLine("- FrontendCatalog is enabled in Build Settings: " +
                 (buildSettingsContainScene ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- FrontendStart is enabled in Build Settings: " +
@@ -2060,6 +2092,8 @@ public static class ProjectAuditRunner
                 (buildSettingsContainAlmanacScene && buildSettingsContainStoreScene ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- FrontendCustom is enabled for lazy additive loading: " +
                 (buildSettingsContainCustomScene ? "PASS" : "FAIL") + ".");
+            Summary.AppendLine("- FrontendAward is enabled for lazy victory presentation: " +
+                (buildSettingsContainAwardScene ? "PASS" : "FAIL") + ".");
 
             string mappingPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-map.csv");
             string migrationSummaryPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-summary.md");
@@ -2074,6 +2108,7 @@ public static class ProjectAuditRunner
                 string almanacGuid = AssetDatabase.AssetPathToGUID(almanacScenePath);
                 string storeGuid = AssetDatabase.AssetPathToGUID(storeScenePath);
                 string customGuid = AssetDatabase.AssetPathToGUID(customScenePath);
+                string awardGuid = AssetDatabase.AssetPathToGUID(awardScenePath);
                 for (int i = 1; mappingValid && i < mappingLines.Length; i++)
                 {
                     string[] fields = SplitCsvLine(mappingLines[i]);
@@ -2091,7 +2126,8 @@ public static class ProjectAuditRunner
                     string destinationGuid = rootName == "StartScenes" ? startGuid :
                         rootName == "AlmanacScence" ? almanacGuid :
                         rootName == "StoreScence" ? storeGuid :
-                        rootName == "CustomScence" ? customGuid : targetGuid;
+                        rootName == "CustomScence" ? customGuid :
+                        rootName == "AwardScene" ? awardGuid : targetGuid;
                     string oldLocalFileId = fields[9];
                     string newLocalFileId = fields[10];
                     string oldId = fields[11];
@@ -2151,6 +2187,7 @@ public static class ProjectAuditRunner
                     bootstrap.Contains("EnsureRequiredSceneLoaded(StartSceneName)") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(MultiplayerSceneName)") &&
                     bootstrap.Contains("EnsureRequiredSceneLoaded(WorldLightingSceneName)") &&
+                    bootstrap.Contains("AwardSceneName = \"FrontendAward\"") &&
                     bootstrap.Contains("catalog.IsValid() && catalog.isLoaded") &&
                     bootstrap.Contains("startScene.IsValid() && startScene.isLoaded") &&
                     bootstrap.Contains("multiplayer.IsValid() && multiplayer.isLoaded") &&
@@ -2160,6 +2197,21 @@ public static class ProjectAuditRunner
                     bootstrap.Contains("gameplayUI.IsValid() && gameplayUI.isLoaded") &&
                     bootstrap.Contains("LoadSceneMode.Additive") &&
                     waitIndex >= 0 && settingsIndex > waitIndex;
+                string gameOverPath = Path.Combine(projectRoot, "Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs");
+                string awardScriptPath = Path.Combine(projectRoot, "Assets/Scripts/05_UI/AwardScence.cs");
+                bootstrapValid &= File.Exists(gameOverPath) && File.Exists(awardScriptPath);
+                if (bootstrapValid)
+                {
+                    string gameOver = File.ReadAllText(gameOverPath);
+                    string awardScript = File.ReadAllText(awardScriptPath);
+                    string lifecyclePath = Path.Combine(projectRoot, "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs");
+                    string lifecycle = File.Exists(lifecyclePath) ? File.ReadAllText(lifecyclePath) : string.Empty;
+                    bootstrapValid = gameOver.Contains("EnsureOptionalSceneLoaded(") &&
+                        gameOver.Contains("FrontendCatalogSceneBootstrap.AwardSceneName") &&
+                        gameOver.Contains("ContinueAfterAward") &&
+                        awardScript.Contains("AwardPresentationState.ApplyTo(this)") &&
+                        lifecycle.Contains("FrontendCatalogSceneBootstrap.AwardSceneName");
+                }
             }
             if (!bootstrapValid)
             {
@@ -2188,6 +2240,8 @@ public static class ProjectAuditRunner
                 EditorSceneManager.CloseScene(storeScene, true);
             if (closeCustom && customScene.IsValid() && customScene.isLoaded)
                 EditorSceneManager.CloseScene(customScene, true);
+            if (closeAward && awardScene.IsValid() && awardScene.isLoaded)
+                EditorSceneManager.CloseScene(awardScene, true);
             if (closeSource && sourceScene.IsValid() && sourceScene.isLoaded)
                 EditorSceneManager.CloseScene(sourceScene, true);
         }

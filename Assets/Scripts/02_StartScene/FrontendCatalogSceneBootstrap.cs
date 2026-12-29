@@ -21,6 +21,7 @@ public static class FrontendCatalogSceneBootstrap
     public const string AlmanacSceneName = "FrontendAlmanac";
     public const string StoreSceneName = "FrontendStore";
     public const string CustomSceneName = "FrontendCustom";
+    public const string AwardSceneName = "FrontendAward";
     public const string MultiplayerSceneName = "Multiplayer";
     public const string WorldLightingSceneName = "WorldLighting";
 
@@ -32,6 +33,10 @@ public static class FrontendCatalogSceneBootstrap
 
     private static readonly Dictionary<string, List<Action<bool, string>>> optionalSceneCallbacks =
         new Dictionary<string, List<Action<bool, string>>>();
+    private static readonly HashSet<string> optionalSceneUnloadRequested =
+        new HashSet<string>();
+    private static readonly Dictionary<string, List<Action>> optionalSceneUnloadCallbacks =
+        new Dictionary<string, List<Action>>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterSceneLifecycle()
@@ -40,6 +45,8 @@ public static class FrontendCatalogSceneBootstrap
         IsReady = false;
         LoadError = string.Empty;
         optionalSceneCallbacks.Clear();
+        optionalSceneUnloadRequested.Clear();
+        optionalSceneUnloadCallbacks.Clear();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -48,7 +55,7 @@ public static class FrontendCatalogSceneBootstrap
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == CoreServicesSceneName || scene.name == WorldRuntimeSceneName || scene.name == GameplayWorldSceneName || scene.name == GameplayEffectsSceneName || scene.name == CameraPresentationSceneName || scene.name == GameplayUISceneName || scene.name == CatalogSceneName || scene.name == StartSceneName ||
+        if (scene.name == CoreServicesSceneName || scene.name == WorldRuntimeSceneName || scene.name == GameplayWorldSceneName || scene.name == GameplayEffectsSceneName || scene.name == CameraPresentationSceneName || scene.name == GameplayUISceneName || scene.name == CatalogSceneName || scene.name == StartSceneName || scene.name == AwardSceneName ||
             scene.name == MultiplayerSceneName || scene.name == WorldLightingSceneName)
         {
             UpdateReadiness();
@@ -189,6 +196,21 @@ public static class FrontendCatalogSceneBootstrap
     /// <summary>Unloads an optional scene after its owning UI has closed.</summary>
     public static void UnloadOptionalScene(string sceneName, Action onUnloaded = null)
     {
+        if (optionalSceneCallbacks.ContainsKey(sceneName))
+        {
+            optionalSceneUnloadRequested.Add(sceneName);
+            if (onUnloaded != null)
+            {
+                if (!optionalSceneUnloadCallbacks.TryGetValue(sceneName, out List<Action> callbacks))
+                {
+                    callbacks = new List<Action>();
+                    optionalSceneUnloadCallbacks.Add(sceneName, callbacks);
+                }
+                callbacks.Add(onUnloaded);
+            }
+            return;
+        }
+
         Scene existing = SceneManager.GetSceneByName(sceneName);
         if (!existing.IsValid() || !existing.isLoaded)
         {
@@ -229,6 +251,19 @@ public static class FrontendCatalogSceneBootstrap
             {
                 Debug.LogException(exception);
             }
+        }
+
+        if (optionalSceneUnloadRequested.Remove(sceneName))
+        {
+            optionalSceneUnloadCallbacks.TryGetValue(sceneName, out List<Action> unloadCallbacks);
+            optionalSceneUnloadCallbacks.Remove(sceneName);
+            UnloadOptionalScene(sceneName, () =>
+            {
+                if (unloadCallbacks == null)
+                    return;
+                for (int i = 0; i < unloadCallbacks.Count; i++)
+                    unloadCallbacks[i]?.Invoke();
+            });
         }
     }
 

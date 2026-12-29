@@ -376,14 +376,11 @@ public partial class LVManager : MonoBehaviour
 
         if (GameManager.Instance.isClient && syn1 != null)
         {
-            if (AwardScence.Instance != null)
-            {
-                AwardScence.Instance.LoadText(
-                    syn1.info1,
-                    syn1.info2,
-                    syn1.info3
-                );
-            }
+            AwardPresentationState.SetText(
+                syn1.info1,
+                syn1.info2,
+                syn1.info3
+            );
             booty.InitThis(syn1, seedBankCardChooserContext);
         }
         else
@@ -428,12 +425,11 @@ public partial class LVManager : MonoBehaviour
 
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
-            string info1 = AwardScence.Instance != null && AwardScence.Instance.Title != null
-                ? AwardScence.Instance.Title.text : string.Empty;
-            string info2 = AwardScence.Instance != null && AwardScence.Instance.ItemName != null
-                ? AwardScence.Instance.ItemName.text : string.Empty;
-            string info3 = AwardScence.Instance != null && AwardScence.Instance.Content != null
-                ? AwardScence.Instance.Content.text : string.Empty;
+            AwardPresentationState.GetText(
+                out string info1,
+                out string info2,
+                out string info3
+            );
 
             OnlineNetworkServer.Instance.SendSynBooty(
                 new SynBooty

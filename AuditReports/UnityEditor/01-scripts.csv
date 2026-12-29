@@ -46,7 +46,7 @@
 "Assets/Editor/FlagMeterPresentationMigration.cs",18670,1,11,2,10,1,0
 "Assets/Editor/FpsDisplayViewMigration.cs",16708,1,11,0,15,3,0
 "Assets/Editor/FrontendCatalogSceneMigration.cs",30967,3,21,0,7,0,0
-"Assets/Editor/FrontendOptionalScenesMigration.cs",10937,1,13,0,0,0,0
+"Assets/Editor/FrontendOptionalScenesMigration.cs",14605,1,14,0,0,0,0
 "Assets/Editor/GameManagerBootSceneMigration.cs",9235,1,7,0,7,0,0
 "Assets/Editor/GameManagerChooseSavePresentationMigration.cs",9356,2,5,0,0,0,0
 "Assets/Editor/GameManagerCustomContentPartialMigration.cs",3116,3,2,0,0,0,0
@@ -56,7 +56,7 @@
 "Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs",7703,2,4,0,6,6,0
 "Assets/Editor/GameManagerStartupPartialMigration.cs",2585,3,2,0,0,0,0
 "Assets/Editor/GameplayManagersInspectorMigration.cs",23592,2,15,0,1,1,0
-"Assets/Editor/GameplayPlacementCombatSmokeTest.cs",191694,1,20,8,76,18,0
+"Assets/Editor/GameplayPlacementCombatSmokeTest.cs",192377,1,20,8,77,18,0
 "Assets/Editor/GameplayUISceneMigration.cs",12075,1,10,0,1,0,0
 "Assets/Editor/GameplayWorldSceneMigration.cs",11879,1,8,0,0,0,0
 "Assets/Editor/GameSettingsStoreMigration.cs",10072,1,4,0,0,0,0
@@ -174,7 +174,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8554,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",127962,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",131474,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/PvPTeamRulesMigration.cs",5522,1,5,0,3,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12971,1,7,2,8,0,0
@@ -182,7 +182,7 @@
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
 "Assets/Editor/ResidualSceneRootsMigration.cs",21153,1,13,0,3,4,0
 "Assets/Editor/SceneOwnershipReferenceAudit.cs",16663,1,9,0,7,0,0
-"Assets/Editor/SceneRuntimeReadinessSmokeTest.cs",44993,1,7,0,11,2,0
+"Assets/Editor/SceneRuntimeReadinessSmokeTest.cs",45163,1,7,0,11,2,0
 "Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs",29890,2,16,0,2,0,0
 "Assets/Editor/SeedBankCardPlacementCancellationMigration.cs",8803,2,7,0,0,0,0
 "Assets/Editor/SeedBankCardSelectionServiceMigration.cs",4841,2,1,0,0,0,0
@@ -264,7 +264,7 @@
 "Assets/Scripts/00_Core/AudioService.cs",2799,1,7,0,0,4,0
 "Assets/Scripts/00_Core/AudioSettingsAdapter.cs",922,1,2,0,0,0,0
 "Assets/Scripts/00_Core/BootLoader/BootLoader.cs",4231,1,2,1,0,0,5
-"Assets/Scripts/00_Core/Booty.cs",6781,1,12,1,0,1,0
+"Assets/Scripts/00_Core/Booty.cs",6783,1,12,1,0,1,0
 "Assets/Scripts/00_Core/CameraControl.cs",6462,1,16,3,0,8,0
 "Assets/Scripts/00_Core/CameraScrollPolicy.cs",1410,1,2,0,0,0,0
 "Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs",1095,1,3,0,0,2,0
@@ -588,7 +588,7 @@
 "Assets/Scripts/01_Gameplay/World/LawnMower.cs",8318,1,12,1,0,3,0
 "Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs",5582,1,2,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/Lightning.cs",4058,1,2,0,0,1,0
-"Assets/Scripts/01_Gameplay/World/LV.cs",19756,1,18,2,0,0,0
+"Assets/Scripts/01_Gameplay/World/LV.cs",19878,1,18,2,0,0,0
 "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs",14025,2,3,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVFlag.cs",863,1,4,0,0,1,0
 "Assets/Scripts/01_Gameplay/World/LVInfo.cs",429,1,0,0,0,0,0
@@ -597,9 +597,9 @@
 "Assets/Scripts/01_Gameplay/World/LVLevels_11.cs",96083,1,35,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVLevels_12.cs",17775,1,10,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVLevels_20.cs",44156,1,25,0,0,0,0
-"Assets/Scripts/01_Gameplay/World/LVManager.cs",11241,1,10,2,0,0,3
-"Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs",8158,1,5,0,0,0,0
-"Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs",5894,1,6,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/LVManager.cs",10710,1,10,2,0,0,3
+"Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs",9120,1,8,0,0,1,0
+"Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs",6057,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs",30803,1,20,0,0,7,0
 "Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs",27816,1,20,0,0,11,0
 "Assets/Scripts/01_Gameplay/World/MapBase.cs",9450,1,27,0,0,1,4
@@ -738,7 +738,7 @@
 "Assets/Scripts/02_StartScene/AlmcPlantLoader.cs",32530,1,4,1,0,0,0
 "Assets/Scripts/02_StartScene/CustomBtn.cs",4191,1,6,3,0,1,0
 "Assets/Scripts/02_StartScene/CustomScence.cs",1210,1,8,3,0,0,0
-"Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs",11947,1,10,0,0,6,0
+"Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs",13446,1,10,0,0,7,0
 "Assets/Scripts/02_StartScene/GoodsType.cs",410,1,0,0,0,0,0
 "Assets/Scripts/02_StartScene/Helps.cs",1753,1,5,4,0,0,0
 "Assets/Scripts/02_StartScene/MapStoneBase.cs",1970,1,5,3,0,0,0
@@ -892,7 +892,7 @@
 "Assets/Scripts/04_Save/Models/UserSave.cs",819,1,0,0,0,0,0
 "Assets/Scripts/04_Save/Models/ZombieStats.cs",145,1,0,0,0,0,0
 "Assets/Scripts/05_UI/AcvmentManager.cs",3803,1,7,1,0,0,0
-"Assets/Scripts/05_UI/AwardScence.cs",1941,1,6,4,0,0,0
+"Assets/Scripts/05_UI/AwardScence.cs",3329,2,11,5,0,0,0
 "Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs",1356,1,4,0,0,0,4
 "Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs",1241,1,2,0,0,0,2
 "Assets/Scripts/05_UI/BigTitle.cs",2082,1,7,4,0,2,0

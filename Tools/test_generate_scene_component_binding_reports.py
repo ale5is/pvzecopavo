@@ -72,7 +72,22 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {TOOL.manager_type_for_source(row["source_script"]) for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(511, len(self.dependencies))
+        self.assertEqual(518, len(self.dependencies))
+        award_flow_edges = {
+            (Path(row["source_script"]).name, Path(row["target_script"]).name)
+            for row in self.dependencies
+            if Path(row["target_script"]).name in {
+                "AwardScence.cs", "FrontendCatalogSceneBootstrap.cs"
+            }
+        }
+        self.assertTrue({
+            ("LV.cs", "AwardScence.cs"),
+            ("LV.cs", "FrontendCatalogSceneBootstrap.cs"),
+            ("LVManager.GameOver.cs", "AwardScence.cs"),
+            ("LVManager.GameOver.cs", "FrontendCatalogSceneBootstrap.cs"),
+            ("LVManager.Lifecycle.cs", "FrontendCatalogSceneBootstrap.cs"),
+            ("LVManager.cs", "AwardScence.cs"),
+        }.issubset(award_flow_edges))
         self.assertFalse(any(Path(row["target_script"]).stem == "FadeEffPanel" for row in self.dependencies))
         partial_sources = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertTrue({"LVManager.Startup", "LVManager.Waves", "LVManager.GameOver", "LVManager.Lifecycle", "SkyManager.Suns", "SkyManager.Weather", "SkyManager.Time", "SkyManager.Wind", "ZombieManager.SpatialQueries", "ZombieManager.Spawning", "ZombieManager.Lifecycle"}.issubset(partial_sources))

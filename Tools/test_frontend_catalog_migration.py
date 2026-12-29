@@ -7,13 +7,14 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"AcvmentScence", "AwardScene", "MoregameScene", "Mailbox_table"}
-ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence", "CustomScence"}
+ROOT_NAMES = {"AcvmentScence", "MoregameScene", "Mailbox_table"}
+ALL_FRONTEND_ROOT_NAMES = ROOT_NAMES | {"StartScenes", "AlmanacScence", "StoreScence", "CustomScence", "AwardScene"}
 TARGET_SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
 START_SCENE = ROOT / "Assets/Scenes/FrontendStart.unity"
 ALMANAC_SCENE = ROOT / "Assets/Scenes/FrontendAlmanac.unity"
 STORE_SCENE = ROOT / "Assets/Scenes/FrontendStore.unity"
 CUSTOM_SCENE = ROOT / "Assets/Scenes/FrontendCustom.unity"
+AWARD_SCENE = ROOT / "Assets/Scenes/FrontendAward.unity"
 SOURCE_SCENE = ROOT / "Assets/Scenes/level0.unity"
 MAPPING = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-map.csv"
 MIGRATION_SUMMARY = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-summary.md"
@@ -50,6 +51,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         cls.almanac_text = ALMANAC_SCENE.read_text(encoding="utf-8")
         cls.store_text = STORE_SCENE.read_text(encoding="utf-8")
         cls.custom_text = CUSTOM_SCENE.read_text(encoding="utf-8")
+        cls.award_text = AWARD_SCENE.read_text(encoding="utf-8")
         cls.source_text = SOURCE_SCENE.read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.optional_migration = (ROOT / "Assets/Editor/FrontendOptionalScenesMigration.cs").read_text(encoding="utf-8")
@@ -58,6 +60,12 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         cls.store_close = (ROOT / "Assets/Scripts/02_StartScene/StoreButton.cs").read_text(encoding="utf-8")
         cls.almanac_close = (ROOT / "Assets/Scripts/02_StartScene/AlmanacAllBtn.cs").read_text(encoding="utf-8")
         cls.custom_entry = (ROOT / "Assets/Scripts/02_StartScene/CustomBtn.cs").read_text(encoding="utf-8")
+        cls.game_over = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.GameOver.cs").read_text(encoding="utf-8")
+        cls.award_script = (ROOT / "Assets/Scripts/05_UI/AwardScence.cs").read_text(encoding="utf-8")
+        cls.booty = (ROOT / "Assets/Scripts/00_Core/Booty.cs").read_text(encoding="utf-8")
+        cls.level = (ROOT / "Assets/Scripts/01_Gameplay/World/LV.cs").read_text(encoding="utf-8")
+        cls.level_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.lifecycle = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Lifecycle.cs").read_text(encoding="utf-8")
         cls.game_manager = (
             (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
@@ -78,7 +86,11 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             with self.subTest(root=name):
                 self.assertIn("m_Name: " + name, self.target_text)
                 self.assertNotIn("m_Name: " + name, self.source_text)
-        self.assertEqual(4, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertEqual(3, self.target_text.count("m_Father: {fileID: 0}"))
+        self.assertNotIn("m_Name: AwardScene", self.target_text)
+        self.assertNotIn("m_Name: AwardScene", self.source_text)
+        self.assertIn("m_Name: AwardScene", self.award_text)
+        self.assertEqual(1, self.award_text.count("m_Father: {fileID: 0}"))
         self.assertIn("m_Name: StartScenes", self.start_text)
         self.assertEqual(1, self.start_text.count("m_Father: {fileID: 0}"))
         self.assertNotIn("m_Name: StartScenes", self.target_text)
@@ -97,6 +109,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("Assets/Scenes/FrontendAlmanac.unity", build_settings)
         self.assertIn("Assets/Scenes/FrontendStore.unity", build_settings)
         self.assertIn("Assets/Scenes/FrontendCustom.unity", build_settings)
+        self.assertIn("Assets/Scenes/FrontendAward.unity", build_settings)
 
     def test_store_and_almanac_are_loaded_and_unloaded_on_demand(self):
         self.assertIn("EnsureOptionalSceneLoaded(", self.store_entry)
@@ -116,14 +129,33 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("OpenCustomSceneAfterLoad", self.custom_entry)
         self.assertIn("yield return null", self.custom_entry)
         self.assertIn("CustomSceneName = \"FrontendCustom\"", self.bootstrap)
+        self.assertIn("AwardSceneName = \"FrontendAward\"", self.bootstrap)
         self.assertIn("public static void EnsureOptionalSceneLoaded(", self.bootstrap)
         self.assertIn("public static void UnloadOptionalScene(", self.bootstrap)
+
+    def test_award_scene_is_lazy_and_reward_state_survives_without_its_view(self):
+        self.assertIn("EnsureOptionalSceneLoaded(", self.game_over)
+        self.assertIn("FrontendCatalogSceneBootstrap.AwardSceneName", self.game_over)
+        self.assertIn("LoadAwardAndPresent", self.game_over)
+        self.assertIn("ContinueAfterAward", self.game_over)
+        self.assertIn("CancelAwardPresentation", self.game_over)
+        self.assertIn("AwardPresentationState.ApplyTo(this)", self.award_script)
+        self.assertIn("AwardPresentationState.SetText(title, itemName, cont)", self.award_script)
+        self.assertIn("UnloadOptionalScene(", self.lifecycle)
+        self.assertIn("AwardPresentationState.SetText(", self.booty)
+        self.assertIn("AwardPresentationState.SetText(title, name, description)", self.level)
+        self.assertIn("AwardPresentationState.SetText(", self.level_manager)
+        self.assertIn("AwardPresentationState.GetText(", self.level_manager)
+        self.assertIn("awardPresentationVersion", self.game_over)
 
     def test_optional_scene_extraction_is_repeatable_after_roots_are_moved(self):
         self.assertIn("GameObject sourceRoot = FindRootOptional(source, rootName);", self.optional_migration)
         self.assertIn("if (sourceRoot == null && destinationRoot != null)", self.optional_migration)
         self.assertIn("NewSceneMode.Additive", self.optional_migration)
         self.assertIn('"CustomScence"', self.optional_migration)
+        self.assertIn('"AwardScene"', self.optional_migration)
+        self.assertIn("UpdateAwardSceneMapping", self.optional_migration)
+        self.assertIn("optionalSceneUnloadRequested", self.bootstrap)
 
     def test_additive_bootstrap_loads_before_profile_startup(self):
         self.assertIn("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)", self.bootstrap)
@@ -197,6 +229,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         almanac_guid = meta_guid(ROOT / "Assets/Scenes/FrontendAlmanac.unity")
         store_guid = meta_guid(ROOT / "Assets/Scenes/FrontendStore.unity")
         custom_guid = meta_guid(ROOT / "Assets/Scenes/FrontendCustom.unity")
+        award_guid = meta_guid(AWARD_SCENE)
         for row in rows:
             old_id = row["old_global_object_id"]
             new_id = row["new_global_object_id"]
@@ -205,6 +238,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
                 "AlmanacScence": almanac_guid,
                 "StoreScence": store_guid,
                 "CustomScence": custom_guid,
+                "AwardScene": award_guid,
             }.get(row["root"], target_guid)
             self.assertEqual(new_id, old_id.replace(source_guid, destination_guid))
             old_asset_guid = row["old_asset_guid"]
@@ -229,6 +263,7 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("Persistent asset GUID/local fileIDs checked and preserved: 1315", summary)
         self.assertIn("Transient non-persistent MeshFilter components skipped (not serialized): 3", summary)
         self.assertIn("serialized object references verified before and after disk reload: 1657", summary)
+        self.assertIn("AwardScene root GlobalObjectIds now resolve to `FrontendAward.unity`", summary)
         with ROOT_EDGES.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 source = row["source_root"]

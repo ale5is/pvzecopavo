@@ -11,6 +11,8 @@ public partial class LVManager
     public void QuitBattleGame(
         bool StartScenceAnim = true)
     {
+        CancelAwardPresentation();
+
         if (GameManager.Instance != null && GameManager.Instance.isServer &&
             OnlineNetworkServer.Instance != null)
         {
@@ -33,6 +35,9 @@ public partial class LVManager
             CameraControl.Instance.SetPosition(Vector2.down * 30f);
         if (StartSceneManager.Instance != null)
             StartSceneManager.Instance.LoadStartScence(StartScenceAnim);
+        FrontendCatalogSceneBootstrap.UnloadOptionalScene(
+            FrontendCatalogSceneBootstrap.AwardSceneName
+        );
     }
 
     public void ReStartGame()

@@ -145,7 +145,7 @@ public class Booty : MonoBehaviour
 			{
 				PlayerManager.Instance.Money += 400;
 			}
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+				AwardPresentationState.SetText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 		}
 		else if (LV.Instance.FirstBootyEvent != null)
 		{

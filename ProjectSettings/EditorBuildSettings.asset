@@ -50,4 +50,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/FrontendCustom.unity
     guid: 0cfd3e1cc14f34542aa527a19fba8a4e
+  - enabled: 1
+    path: Assets/Scenes/FrontendAward.unity
+    guid: 2dd78b7a83634ac4a9a7d86dea9261ce
   m_configObjects: {}
