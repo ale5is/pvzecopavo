@@ -92,9 +92,11 @@ public class GoOtherMap : MonoBehaviour
 		{
             StatsRecorder.AddStatsNum(StatsEnum.ChangeMapNum);
 			AudioManager.Instance.ChangeMapReset();
-			if (UIManager.Instance.SetPanel.isOpenMapFade)
+			if (UIManager.Instance != null &&
+				UIManager.Instance.SetPanel != null &&
+				UIManager.Instance.SetPanel.isOpenMapFade)
 			{
-				FadeEffPanel.Instance.FadeIn();
+				UIManager.Instance.FadeEffectPresentation?.FadeIn();
 			}
 			int value = MapIds[0];
 			MapIds[0] = MapIds[1];
@@ -134,9 +136,11 @@ public class GoOtherMap : MonoBehaviour
 		{
             StatsRecorder.AddStatsNum(StatsEnum.ChangeMapNum);
 			AudioManager.Instance.ChangeMapReset();
-			if (UIManager.Instance.SetPanel.isOpenMapFade)
+			if (UIManager.Instance != null &&
+				UIManager.Instance.SetPanel != null &&
+				UIManager.Instance.SetPanel.isOpenMapFade)
 			{
-				FadeEffPanel.Instance.FadeIn();
+				UIManager.Instance.FadeEffectPresentation?.FadeIn();
 			}
 			int value = MapIds[0];
 			MapIds[0] = MapIds[2];

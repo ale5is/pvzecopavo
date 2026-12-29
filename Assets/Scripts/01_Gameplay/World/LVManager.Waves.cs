@@ -466,7 +466,8 @@ public partial class LVManager
     public void SkipRest()
     {
         if (LvTotalTime <= 5 ||
-            FadeEffPanel.Instance == null ||
+            UIManager.Instance == null ||
+            UIManager.Instance.FadeEffectPresentation == null ||
             SkyManager.Instance == null ||
             GameManager.Instance == null)
             return;
@@ -481,7 +482,7 @@ public partial class LVManager
             );
         }
 
-        FadeEffPanel.Instance.FadeOutIn(
+        UIManager.Instance.FadeEffectPresentation.FadeOutIn(
             () =>
             {
                 if (SkyManager.Instance == null)
@@ -548,8 +549,7 @@ public partial class LVManager
         }
         else if (bigWave.WaveType == 5)
         {
-            if (FadeEffPanel.Instance != null)
-                FadeEffPanel.Instance.FadeOutIn(() => LvTotalTime = 5);
+            UIManager.Instance?.FadeEffectPresentation?.FadeOutIn(() => LvTotalTime = 5);
         }
         else if (bigWave.WaveType == 6)
         {

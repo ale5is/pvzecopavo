@@ -57,6 +57,7 @@ Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
 Assets/Editor/EditUserPresentationMigration.cs,EditUserPresentationMigration,,17
+Assets/Editor/FadeEffectPresentationMigration.cs,FadeEffectPresentationMigration,,8
 Assets/Editor/FlagMeterPresentationMigration.cs,FlagMeterPresentationMigration,,19
 Assets/Editor/FpsDisplayViewMigration.cs,FpsDisplayViewMigration,,14
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
@@ -430,6 +431,7 @@ Assets/Scripts/00_Core/IChooseSavePresentation.cs,IChooseSavePresentation,,4
 Assets/Scripts/00_Core/IConfirmPanelPresentation.cs,IConfirmPanelPresentation,,7
 Assets/Scripts/00_Core/ICustomContentPanels.cs,ICustomContentPanels,,1
 Assets/Scripts/00_Core/IEditUserPresentation.cs,IEditUserPresentation,,7
+Assets/Scripts/00_Core/IFadeEffectPresentation.cs,IFadeEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4
@@ -648,7 +650,7 @@ Assets/Scripts/05_UI/CustomLevelPanel.cs,CustomLevelPanel,MonoBehaviour,8
 Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,CustomLevelPanelPresentationAdapter,"MonoBehaviour, ICustomLevelPanelView",5
 Assets/Scripts/05_UI/CustomSaveOption.cs,CustomSaveOption,MonoBehaviour,5
 Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
-Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
+Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,"MonoBehaviour, IFadeEffectPresentation",6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,3
 Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,FpsDisplayViewAdapter,"MonoBehaviour, IFpsDisplayView, IFrameDisplayVisibility",5
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6

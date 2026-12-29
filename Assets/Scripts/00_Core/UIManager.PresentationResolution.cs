@@ -159,6 +159,20 @@ public partial class UIManager
         }
     }
 
+    private void ResolveFadeEffectPresentation()
+    {
+        IFadeEffectPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IFadeEffectPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one fade-effect presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            fadeEffectPresentationOwner = providers[0];
+        }
+    }
+
     private void ResolveOutChatMessagePresentation()
     {
         IOutChatMessagePresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)

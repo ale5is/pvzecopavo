@@ -339,13 +339,13 @@ Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs,Assets/Scripts/06_Types/Zo
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,4,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,1,345
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/AudioManager.cs,type-reference,AudioManager,1,
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,9,32;61;111;178;345;409;466;499;738
+Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,9,32;61;111;178;345;409;466;500;738
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,9,
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/UIManager.cs,singleton-reference,UIManager,4,32;61;499;738
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,4,
+Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/UIManager.cs,singleton-reference,UIManager,5,32;61;466;500;738
+Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,5,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/ZombieManager.cs,singleton-reference,ZombieManager,4,9;202;562;738
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/00_Core/ZombieManager.cs,type-reference,ZombieManager,4,
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,singleton-reference,FlagMeter,2,499;738
+Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,singleton-reference,FlagMeter,2,500;738
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,type-reference,FlagMeter,2,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/01_Gameplay/World/LV.cs,singleton-reference,LV,10,61;111;202;275;334;345;390;409;562;738
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/01_Gameplay/World/LV.cs,type-reference,LV,10,
@@ -372,8 +372,6 @@ Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/03_Multiplaye
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/03_Multiplayer/PlayerManager.cs,type-reference,PlayerManager,1,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/BigTitle.cs,singleton-reference,BigTitle,1,345
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/BigTitle.cs,type-reference,BigTitle,1,
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/FadeEffPanel.cs,singleton-reference,FadeEffPanel,2,466;499
-Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/FadeEffPanel.cs,type-reference,FadeEffPanel,2,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/NextWaveBtn.cs,singleton-reference,NextWaveBtn,3,202;243;738
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/NextWaveBtn.cs,type-reference,NextWaveBtn,3,
 Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs,Assets/Scripts/05_UI/SkipRestBtn.cs,singleton-reference,SkipRestBtn,2,111;318

@@ -72,7 +72,8 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {TOOL.manager_type_for_source(row["source_script"]) for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(513, len(self.dependencies))
+        self.assertEqual(511, len(self.dependencies))
+        self.assertFalse(any(Path(row["target_script"]).stem == "FadeEffPanel" for row in self.dependencies))
         partial_sources = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertTrue({"LVManager.Startup", "LVManager.Waves", "LVManager.GameOver", "LVManager.Lifecycle", "SkyManager.Suns", "SkyManager.Weather", "SkyManager.Time", "SkyManager.Wind", "ZombieManager.SpatialQueries", "ZombieManager.Spawning", "ZombieManager.Lifecycle"}.issubset(partial_sources))
         self.assertIn("PlayerManager.Resources", partial_sources)
@@ -83,9 +84,11 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         lv_ui_manager = [
             row for row in self.dependencies
             if TOOL.manager_type_for_source(row["source_script"]) == "LVManager"
+            and Path(row["source_script"]).stem == "LVManager.Waves"
             and Path(row["target_script"]).stem == "UIManager"
         ]
         self.assertEqual({"singleton-reference", "type-reference"}, {row["relationship"] for row in lv_ui_manager})
+        self.assertTrue(all(row["occurrences"] == "5" for row in lv_ui_manager))
         moneybag_ownership = [
             row for row in self.dependencies
             if Path(row["source_script"]).stem == "LVManager"

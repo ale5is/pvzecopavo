@@ -34,11 +34,13 @@ public partial class UIManager : MonoBehaviour
     private ILogPanelPresentation logPanelPresentationOwner;
     private IConfirmPanelPresentation confirmPanelPresentationOwner;
     private IOverPanelPresentation overPanelPresentationOwner;
+    private IFadeEffectPresentation fadeEffectPresentationOwner;
     private IOutChatMessagePresentation outChatMessagePresentationOwner;
     private IChatTextHistoryPresentation chatTextHistoryPresentationOwner;
     public ILogPanelPresentation LogPanel => logPanelPresentationOwner;
     public IConfirmPanelPresentation ConfirmPanelPresentation => confirmPanelPresentationOwner;
     public IOverPanelPresentation OverPanelPresentation => overPanelPresentationOwner;
+    public IFadeEffectPresentation FadeEffectPresentation => fadeEffectPresentationOwner;
     public IOutChatMessagePresentation OutChatMessagePresentation => outChatMessagePresentationOwner;
     public IChatTextHistoryPresentation ChatTextHistoryPresentation => chatTextHistoryPresentationOwner;
 
@@ -107,6 +109,7 @@ public partial class UIManager : MonoBehaviour
         ResolveLogPanelPresentation();
         ResolveConfirmPanelPresentation();
         ResolveOverPanelPresentation();
+        ResolveFadeEffectPresentation();
         ResolveOutChatMessagePresentation();
         ResolveChatTextHistoryPresentation();
         if (SetPanel != null)
@@ -204,6 +207,7 @@ public partial class UIManager : MonoBehaviour
         logPanelPresentationOwner = null;
         confirmPanelPresentationOwner = null;
         overPanelPresentationOwner = null;
+        fadeEffectPresentationOwner = null;
         outChatMessagePresentationOwner = null;
         chatTextHistoryPresentationOwner = null;
         focusOverlayOwner = null;

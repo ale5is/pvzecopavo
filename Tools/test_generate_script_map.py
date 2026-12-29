@@ -373,6 +373,13 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_fade_effect_presentation_contract_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/00_Core/IFadeEffectPresentation.cs"]
+        self.assertEqual("Core / fade presentation contract", row["area"])
+        self.assertEqual("Core/IFadeEffectPresentation", row["destination_candidate"])
+        self.assertIn("IFadeEffectPresentation", row["types_and_bases"])
+        self.assertIn("fade-presentation-contract", row["risk_tags"])
+
     def test_camera_scroll_policy_has_explicit_pure_service_ownership(self):
         row = self.by_path["Assets/Scripts/00_Core/CameraScrollPolicy.cs"]
         self.assertEqual("Core / camera scroll input policy", row["area"])

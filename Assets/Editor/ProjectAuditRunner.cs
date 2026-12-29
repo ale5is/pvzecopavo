@@ -137,6 +137,7 @@ public static class ProjectAuditRunner
             OnlineNetworkClientTransportPartialMigration.ValidateCurrentProject();
             ClientMessageRouterMigration.ValidateCurrentProject();
             CameraScrollPolicyMigration.ValidateCurrentProject();
+            FadeEffectPresentationMigration.ValidateCurrentProject();
             BattlePlayerListCardAuthorityPartialMigration.ValidateCurrentProject();
             PvPTeamRulesMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
