@@ -373,6 +373,14 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_client_message_router_has_explicit_service_ownership(self):
+        row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs"]
+        self.assertEqual("Multiplayer / client message router", row["area"])
+        self.assertEqual("Multiplayer/ClientMessageRouter", row["destination_candidate"])
+        self.assertIn("ClientMessageRouter", row["types_and_bases"])
+        self.assertIn("client-message-router", row["risk_tags"])
+        self.assertIn("TryResolve", row["method_signatures_and_lines"])
+
     def test_server_message_router_has_explicit_service_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs"]
         self.assertEqual("Multiplayer / server message router", row["area"])

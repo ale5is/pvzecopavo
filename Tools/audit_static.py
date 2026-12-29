@@ -643,6 +643,8 @@ def _responsibility_area(_path):
         return ("Multiplayer / network message rate-limit service", "Own independent per-client fixed-window state for connection, gameplay, chat, tool and item message channels; preserve exact thresholds, unscaled-time boundary/rollback semantics and disconnect/reset cleanup.")
     if _p == "03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs":
         return ("Multiplayer / player authentication service", "Own pure fresh-join/reconnect validation for protocol version, identity uniqueness, token validity, password, capacity, game state, save availability and command policy; keep network failure delivery in OnlineNetworkServer.")
+    if _p == "03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs":
+        return ("Multiplayer / client message router", "Resolve the stable five-category server wire byte to a typed client route; keep Unity handlers and malformed-message exception handling in OnlineNetworkClient.")
     if _p == "03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs":
         return ("Multiplayer / server message router", "Route connection, gameplay and chat envelopes to the original OnlineNetworkServer handlers; preserve numeric message categories, authenticated-player binding, guard order and malformed-payload boundaries.")
     if _p == "03_Multiplayer/OnlineNetcode/ReconnectService.cs":
@@ -669,6 +671,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the rate-limit service composition, five channel thresholds, fixed-window boundaries and cleanup behavior without mutating scenes.")
     if _p == "Editor/PlayerAuthenticatorMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the compiled PlayerAuthenticator service and execute fresh-join/reconnect policy cases without scene mutation.")
+    if _p == "Editor/ClientMessageRouterMigration.cs":
+        return ("Editor tooling", "Keep editor-only; exhaustively validate all 256 category bytes and the five compiled client handler routes without scene mutation.")
     if _p == "Editor/ServerMessageRouterMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate message-category routing, authenticated-player binding, fail-closed unknown routes and ingress guard ordering without scene mutation.")
     if _p == "Editor/ReconnectServiceMigration.cs":
@@ -911,6 +915,8 @@ for _r in script_rows:
         _tags.extend(["network-rate-limit-service", "per-client-state", "fixed-window", "independent-channels", "disconnect-cleanup", "pure-service"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/PlayerAuthenticator.cs":
         _tags.extend(["player-authentication", "auth-protocol-version", "identity-validation", "reconnect-token-gate", "fresh-join-policy", "pure-service"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs":
+        _tags.extend(["client-message-router", "wire-category-compatibility", "typed-route-resolution", "fail-closed-unknown-category", "pure-service"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/ServerMessageRouter.cs":
         _tags.extend(["server-message-router", "connection-game-chat", "wire-category-compatibility", "authenticated-player-binding", "pure-service"])
     if _path == "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectService.cs":
@@ -937,6 +943,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "network-rate-limit-service", "runtime-behavior-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/PlayerAuthenticatorMigration.cs":
         _tags.extend(["editor-only", "player-authentication", "runtime-policy-validation", "compiled-composition-validator"])
+    if _path == "Assets/Editor/ClientMessageRouterMigration.cs":
+        _tags.extend(["editor-only", "client-message-router", "all-byte-values-tested", "compiled-route-validation"])
     if _path == "Assets/Editor/ServerMessageRouterMigration.cs":
         _tags.extend(["editor-only", "server-message-router", "runtime-routing-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/ReconnectServiceMigration.cs":

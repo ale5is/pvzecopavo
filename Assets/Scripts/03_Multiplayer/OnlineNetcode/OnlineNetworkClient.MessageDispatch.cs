@@ -22,49 +22,28 @@ public partial class OnlineNetworkClient : MonoBehaviour
     {
         try
         {
-        if (type1 == 0)
-        {
-            ProcessConnection(
-                type2,
-                content);
+            if (!ClientMessageRouter.TryResolve(type1, out ClientMessageRoute route))
+                return;
 
-            return;
-        }
-
-        if (type1 == 1)
-        {
-            ProcessGame(
-                type2,
-                content);
-
-            return;
-        }
-
-        if (type1 == 2)
-        {
-            ProcessSpawn(
-                type2,
-                content);
-
-            return;
-        }
-
-        if (type1 == 3)
-        {
-            ProcessWorld(
-                type2,
-                content);
-
-            return;
-        }
-
-        if (type1 == 4)
-        {
-            ProcessCommand(
-                type2,
-                content);
-        }
+            switch (route)
+            {
+                case ClientMessageRoute.Connection:
+                    ProcessConnection(type2, content);
+                    break;
+                case ClientMessageRoute.Gameplay:
+                    ProcessGame(type2, content);
+                    break;
+                case ClientMessageRoute.Spawn:
+                    ProcessSpawn(type2, content);
+                    break;
+                case ClientMessageRoute.World:
+                    ProcessWorld(type2, content);
+                    break;
+                case ClientMessageRoute.Command:
+                    ProcessCommand(type2, content);
+                    break;
             }
+        }
         catch (Exception exception)
         {
             Debug.LogWarning("[OnlineNetworkClient] Rejected malformed server message: " + exception.Message);

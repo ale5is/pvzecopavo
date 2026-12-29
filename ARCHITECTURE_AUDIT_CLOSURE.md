@@ -3515,3 +3515,11 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - Suite Python completa: **1393/1393 PASS** con `-W error` (102.623 s); `compileall Tools`: PASS. Auditoria estatica: **1038 scripts**, 7178 `.meta`, 0 GUID faltantes/duplicados y 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos sin resolver permanecen inventariados.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `ReconnectServiceMigration`, `ServerMessageRouterMigration`, `PlayerAuthenticatorMigration`, `NetworkMessageRateServiceMigration`, Discovery/Outbound/Gameplay/Ingress y `[PvZ Audit] Completed` PASS. Log: `AuditReports/UnityEditor/2026-12-28-reconnect-service-batch.log`.
 - No se modificaron escenas, prefabs, UnityEvents ni partidas. Permanecen pendientes los servicios de handlers autoritativos de plantas/zombis; la refactorizacion integral no se declara terminada.
+
+## 202. ClientMessageRouter pure wire-category resolution (28-12-2026)
+
+- `ClientMessageRouter.TryResolve` convierte las categorias wire 0-4 en `ClientMessageRoute` tipado; no depende de Unity ni de transporte. `OnlineNetworkClient.ProcessMessage` mantiene los cinco handlers y la frontera catch/log para payloads malformados. Los bytes desconocidos siguen sin ejecutar handlers.
+- Se preservan los valores de categoria Connection=0, Gameplay=1, Spawn=2, World=3 y Command=4; no cambian subtipos, DTO, serializacion JSON, named message, NGO/UDP/Relay ni autenticacion.
+- `ClientMessageRouterMigration` valida los 256 bytes posibles y el dispatch de los cinco handlers compilados. Suite Python completa **1458/1458 PASS** con `-W error`; `compileall Tools` PASS. Auditoria: 1064 scripts, 7204 `.meta`, 0 GUID duplicados y 0 filas faltantes/obsoletas de catalogo/script map.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `[ClientMessageRouterMigration] PASS`, `[OnlineNetworkClientGameplayMessagesPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-client-message-router-batch.log`.
+- No se modificaron escenas, prefabs, DTO, datos guardados ni transporte. Quedan inventariados 111 GUID no-built-in sin resolver (incluidos los dos SwfClipAsset originales no recuperables del historial local); no se fabricaron sustitutos.

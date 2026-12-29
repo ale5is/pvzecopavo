@@ -3271,3 +3271,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1452/1452 PASS** con `-W error` (83.197 s); `compileall Tools`: PASS. Auditoria estatica: **1062 scripts**, 7202 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[PvPTeamRulesMigration] PASS` tras 25.600 combinaciones de membership y pruebas de capacidad. Log: `AuditReports/UnityEditor/2026-12-28-pvp-team-rules-final-batch.log`.
 - No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 201. Pure client wire-category router (28-12-2026)
+
+- Se extrajo el mapeo de los cinco bytes de categoria del servidor a `ClientMessageRoute` en `ClientMessageRouter`, un servicio estatico puro sin Unity ni estado de transporte. `OnlineNetworkClient.ProcessMessage` conserva el dispatch de handlers y su frontera catch/log; los bytes desconocidos siguen ignorandose.
+- Valores preservados: 0 Connection, 1 Gameplay, 2 Spawn, 3 World y 4 Command. No se cambiaron subtipos, DTO, JSON, IDs, named messages, NGO/UDP/Relay, autenticacion ni callbacks.
+- Se agrego `ClientMessageRouterMigration`, que comprueba los 256 valores posibles y las cinco rutas compiladas; registrado en `ProjectAuditRunner`. Se incorporaron test de contrato, tags, mapa y ledger.
+- Suite Python completa: **1458/1458 PASS** con `-W error` (102.446 s); `compileall Tools`: PASS. Auditoria estatica: **1064 scripts**, 7204 `.meta`, 0 GUID duplicados, 0 filas faltantes/obsoletas en catalogo y mapa, 0 candidatos AnimationEvent sin metodo y 0 UnityEvent sin metodo; 111 GUID no-built-in unicos siguen inventariados sin resolver y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**; `[ClientMessageRouterMigration] PASS` (256 bytes), `[OnlineNetworkClientGameplayMessagesPartialMigration] PASS` y `[PvZ Audit] Completed`; 0 errores CS/excepciones. Log: `AuditReports/UnityEditor/2026-12-28-client-message-router-batch.log`.
+- El umbral de espacio se verifico antes del batch: 32.35 GB libres en C:. Unity batch termino sin proceso activo; Unity GUI sigue cerrado. No se modificaron escenas, prefabs, datos de save ni el protocolo.

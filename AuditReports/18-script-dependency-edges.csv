@@ -194,6 +194,10 @@ Assets/Editor/ChooserPresentationMigration.cs,Assets/Scripts/05_UI/ChooserPresen
 Assets/Editor/ChooserPresentationMigration.cs,Assets/Scripts/05_UI/SeedChooser.cs,type-reference,SeedChooser,2,
 Assets/Editor/ChooserPresentationMigration.cs,Assets/Scripts/05_UI/UIPlantCardNC.cs,type-reference,UIPlantCardNC,1,
 Assets/Editor/ChooserPresentationMigration.cs,Assets/Scripts/05_UI/ZombieChooser.cs,type-reference,ZombieChooser,2,
+Assets/Editor/ClientMessageRouterMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,static-type-call,ClientMessageRouter.TryResolve,1,7
+Assets/Editor/ClientMessageRouterMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,type-reference,ClientMessageRoute,1,
+Assets/Editor/ClientMessageRouterMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,type-reference,ClientMessageRouter,1,
+Assets/Editor/ClientMessageRouterMigration.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,type-reference,OnlineNetworkClient,1,
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,component-lookup,CobCannonTarget,1,45
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,singleton-reference,CobCannonTarget,1,45
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,type-reference,CobCannonTarget,3,
@@ -1437,6 +1441,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ChooserPanelPresentationMigrat
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ChooserPanelPresentationMigration.cs,type-reference,ChooserPanelPresentationMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ChooserPresentationMigration.cs,static-type-call,ChooserPresentationMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ChooserPresentationMigration.cs,type-reference,ChooserPresentationMigration,1,
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ClientMessageRouterMigration.cs,static-type-call,ClientMessageRouterMigration.ValidateCurrentProject,1,71
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ClientMessageRouterMigration.cs,type-reference,ClientMessageRouterMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,static-type-call,CobCannonTargetWorldRuntimeMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,type-reference,CobCannonTargetWorldRuntimeMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/CodeUIPresentationMigration.cs,static-type-call,CodeUIPresentationMigration.ValidateCurrentProject,1,71
@@ -1838,7 +1844,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieRegistryServiceMigration
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,static-type-call,ZombieSpatialQueryServiceMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ZombieSpatialQueryServiceMigration.cs,type-reference,ZombieSpatialQueryServiceMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,686
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,687
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,LegacyWindowsStorageMigrator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,MigrationResult,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
@@ -1876,7 +1882,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/VaseS
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,type-reference,WaitReconnectBag,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,type-reference,OnlineNetworkClient,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,type-reference,OnlineNetworkServer,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,614
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,615
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,type-reference,LoadLVBagValidator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BankType.cs,type-reference,BankType,2,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BgmType.cs,type-reference,BgmType,1,
@@ -1886,8 +1892,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/MapType.cs,type-refe
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/VaseType.cs,type-reference,VaseType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/ZombieType.cs,type-reference,ZombieType,2,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,975
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,975
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,976
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,976
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Sequence,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,SwfClipAsset,1,
@@ -7724,6 +7730,9 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs,Assets/Scripts/05_UI/ZombieChooser.cs,type-reference,ZombieChooser,1,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs,Assets/Scripts/06_Types/LVType.cs,type-reference,LVType,3,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.GameplayMessages.cs,Assets/Scripts/06_Types/SynItemType.cs,type-reference,SynItemType,1,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,static-type-call,ClientMessageRouter.TryResolve,1,18
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,type-reference,ClientMessageRoute,1,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,type-reference,ClientMessageRouter,1,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.MessageDispatch.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,type-reference,OnlineNetworkClient,1,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.OutboundMessages.cs,Assets/Scripts/03_Multiplayer/Messages/PrivateChatMsg.cs,type-reference,PrivateChatMsg,1,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.Transport.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeOptions.cs,type-reference,LanNetworkSmokeOptions,2,

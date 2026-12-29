@@ -29,6 +29,7 @@ Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPre
 Assets/Editor/ChooserPanelPresentationMigration.cs,ChooserPanelPresentationMigration,,18
 Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
 Assets/Editor/ChooseSavePresentationMigration.cs,ChooseSavePresentationMigration,,18
+Assets/Editor/ClientMessageRouterMigration.cs,ClientMessageRouterMigration,,5
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,CobCannonTargetWorldRuntimeMigration,,12
 Assets/Editor/CodeUIPresentationMigration.cs,CodeUIPresentationMigration,,13
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
@@ -1109,6 +1110,7 @@ Assets/Scripts/03_Multiplayer/Messages/WeatherChange.cs,WeatherChange,,6
 Assets/Scripts/03_Multiplayer/Messages/ZombiePreview.cs,ZombiePreview,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawn.cs,ZombieSpawn,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,ZombieSpawnApply,,7
+Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs,ClientMessageRouter,,12
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,EditorNullReferenceDetector,,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5

@@ -46,11 +46,12 @@ class OnlineNetworkClientConnectionMessagesPartialTests(unittest.TestCase):
     def test_type_zero_dispatch_and_update_still_reach_extracted_handlers(self):
         dispatch = method_body(self.dispatch, "private void ProcessMessage(")
         update = method_body(self.main, "private void Update(")
-        self.assertIn("if (type1 == 0)", dispatch)
+        self.assertIn("ClientMessageRouter.TryResolve(type1, out ClientMessageRoute route)", dispatch)
+        self.assertIn("case ClientMessageRoute.Connection:", dispatch)
         self.assertIn("ProcessConnection(", dispatch)
         self.assertIn("ProcessPendingOnlinePlayerInfo()", update)
         dispatch = method_body(self.dispatch, "private void ProcessMessage(")
-        self.assertEqual("8d48ece8914a0328115978d7320e30f1d127acc480809e2a583e26505ce36fdb", hashlib.sha256(dispatch.encode()).hexdigest())
+        self.assertEqual("9cc5dfccba99ac5889ea3cb6272d7e052d25e6792c961134772203bdaddcb3ae", hashlib.sha256(dispatch.encode()).hexdigest())
 
     def test_reconnect_and_dual_player_list_delivery_are_preserved(self):
         connection = method_body(self.partial, "private void ProcessConnection(")
