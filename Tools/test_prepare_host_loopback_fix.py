@@ -97,6 +97,12 @@ class HostLoopbackFixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TOOL.transform(SERVER + SERVER)
 
+    def test_preparation_tool_reads_combined_server_partials(self):
+        source = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("read_online_network_server_source(ROOT)", source)
+        self.assertNotIn("SERVER.read_text(encoding=\"utf-8\")", source)
+        self.assertIn("refusing to emit a misleading single-file patch", source)
+
     def test_real_repository_host_and_remote_contract(self):
         root = MODULE_PATH.resolve().parents[1]
         server = read_online_network_server_source(root)

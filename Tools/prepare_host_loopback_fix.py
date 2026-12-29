@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Prepare (without applying) the authoritative host loopback routing fix.
+"""Validate the authoritative host loopback routing across server partials.
 
-This tool changes only a generated diff for OnlineNetworkServer.cs. The audit
-branch remains read-only with respect to runtime/gameplay source files.
+The audit branch remains read-only with respect to runtime/gameplay source files.
 """
 from __future__ import annotations
 
@@ -12,9 +11,9 @@ import re
 import sys
 from pathlib import Path
 from online_network_client_source import read_online_network_client_source
+from online_network_server_source import read_online_network_server_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 
 
 def matching_brace(source: str, opening: int) -> int:
@@ -250,10 +249,9 @@ def transform(server_source: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true", help="print the proposed unified patch")
-    args = parser.parse_args()
+    parser.parse_args()
     try:
-        server = SERVER.read_text(encoding="utf-8")
+        server = read_online_network_server_source(ROOT)
         client = read_online_network_client_source(ROOT)
         validate_contract(server, client)
         updated = transform(server)
@@ -271,13 +269,14 @@ def main() -> int:
         )
     )
     if not patch:
-        print("Host loopback patch is already present; no replacement needed.")
+        print("Host loopback patch is already present across server partials; no replacement needed.")
         return 0
-    if args.write:
-        sys.stdout.write(patch)
-    else:
-        print("Host loopback source contract verified; receiver/server patch is ready with --write.")
-    return 0
+    print(
+        "Host loopback change is pending across multiple server partials; "
+        "refusing to emit a misleading single-file patch.",
+        file=sys.stderr,
+    )
+    return 1
 
 
 if __name__ == "__main__":
