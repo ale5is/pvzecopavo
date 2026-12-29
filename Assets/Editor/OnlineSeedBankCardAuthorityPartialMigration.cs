@@ -14,6 +14,7 @@ public static class OnlineSeedBankCardAuthorityPartialMigration
         string directory = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "Scripts/03_Multiplayer"));
         string main = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineSeedBank.cs"));
         string partial = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineSeedBank.AuthoritativeCards.cs"));
+        string selection = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineSeedBank.CardSelection.cs"));
         const string declaration = "public partial class OnlineSeedBank : MonoBehaviour";
         Require(main.Contains(declaration) && partial.Contains(declaration), "Card authority methods must remain on the original OnlineSeedBank MonoBehaviour.");
 
@@ -50,7 +51,7 @@ public static class OnlineSeedBankCardAuthorityPartialMigration
         Require(zombie.Contains("card.CardZombieType == zombieType"), "Zombie card validation must preserve exact type matching.");
         Require(clear.Contains("card.CardPlantType == type") && clear.Contains("card.currTimeForCd = 0f") && clear.Contains("return false"),
             "Host cooldown clearing must keep its type-specific success/failure behavior.");
-        Require(main.Contains("private void Awake(") && main.Contains("public void ChooseCard(") && main.Contains("public void ClearChoose("),
+        Require(main.Contains("private void Awake(") && selection.Contains("public void ChooseCard(") && selection.Contains("public void ClearChoose("),
             "OnlineSeedBank lifecycle and card selection mutations must remain on the original component.");
 
         Debug.Log("[OnlineSeedBankCardAuthorityPartialMigration] PASS: four public card authority/cooldown methods moved to a partial; slot mapping, selected state, type/imitater, CanPlace and cooldown guards remain intact.");

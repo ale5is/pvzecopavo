@@ -72,6 +72,7 @@ class OnlineSeedBankAuthoritativeCardsPartialTests(unittest.TestCase):
             self.assertIn(token, self.validator)
         runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         self.assertIn("OnlineSeedBankCardAuthorityPartialMigration.ValidateCurrentProject()", runner)
+        self.assertIn("OnlineSeedBank.CardSelection.cs", self.validator)
         self.assertIn("GetComponents<MonoBehaviour>()", self.combined)
         self.assertIn("public Transform group", self.combined)
 

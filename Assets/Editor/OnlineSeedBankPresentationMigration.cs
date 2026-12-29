@@ -139,7 +139,14 @@ namespace Pavo.EditorAudit
                 typeof(OnlineSeedBankViewAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("OnlineSeedBankViewAdapter must not add lifecycle callbacks to the inactive Battle hierarchy.");
 
-            string controllerSource = File.ReadAllText("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs").Replace("\r\n", "\n");
+            string controllerPath = "Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs";
+            string controllerSource = File.ReadAllText(controllerPath);
+            string[] controllerPartials = Directory.GetFiles(
+                Path.GetDirectoryName(controllerPath), "OnlineSeedBank.*.cs");
+            Array.Sort(controllerPartials, StringComparer.Ordinal);
+            foreach (string partialPath in controllerPartials)
+                controllerSource += File.ReadAllText(partialPath);
+            controllerSource = controllerSource.Replace("\r\n", "\n");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs");
             if (!controllerSource.Contains("GetComponents<MonoBehaviour>()") ||
                 !controllerSource.Contains("View.Group") ||
