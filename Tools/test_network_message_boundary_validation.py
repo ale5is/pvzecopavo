@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+from online_network_server_source import read_online_network_server_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ def method_body(source, signature):
 class NetworkMessageBoundaryValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.server = read_online_network_server_source(ROOT)
 
     def test_all_preview_dispatchers_reject_non_finite_grid_positions(self):
         body = method_body(self.server, "private void ProcessGameMessage(")

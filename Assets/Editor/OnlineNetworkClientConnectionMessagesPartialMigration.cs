@@ -14,6 +14,7 @@ public static class OnlineNetworkClientConnectionMessagesPartialMigration
         string directory = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "Scripts/03_Multiplayer/OnlineNetcode"));
         string main = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.cs"));
         string partial = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.ConnectionMessages.cs"));
+        string dispatchSource = System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "OnlineNetworkClient.MessageDispatch.cs"));
         const string declaration = "public partial class OnlineNetworkClient : MonoBehaviour";
         Require(main.Contains(declaration) && partial.Contains(declaration), "Connection response handlers must remain on the original OnlineNetworkClient MonoBehaviour.");
 
@@ -32,7 +33,7 @@ public static class OnlineNetworkClientConnectionMessagesPartialMigration
             Require(!main.Contains("private void " + name + "("), name + " must not remain declared in the main source file.");
         }
 
-        string dispatch = ExtractMethod(main, "private void ProcessMessage(");
+        string dispatch = ExtractMethod(dispatchSource, "private void ProcessMessage(");
         string update = ExtractMethod(main, "private void Update(");
         string connection = ExtractMethod(partial, "private void ProcessConnection(");
         string pending = ExtractMethod(partial, "private void ProcessPendingOnlinePlayerInfo(");
