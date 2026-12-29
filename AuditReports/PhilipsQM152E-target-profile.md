@@ -62,3 +62,17 @@ References:
 - [Arm Mali GPU hardware families (Utgard API support)](https://support.arm.com/documentation/100587/0101/The-Mali-GPU-Hardware-Families/About-the-Mali-GPU-hardware-families)
 - [Khronos OpenGL ES conformant products (Mali-450 MP)](https://www.khronos.org/conformance/adopters/conformant-products/opengles)
 - [URP 14.0 changelog (GLES2 fallback fixes)](https://docs.unity.cn/Packages/com.unity.render-pipelines.universal@14.0/changelog/CHANGELOG.html)
+
+## ARMv7 GLES2 validation build result (2026-12-28/29)
+
+The dedicated `BuildAndroidGLES2Armv7` entry point completed successfully in Unity 2022.3.62f3 batchmode:
+
+- Unity build result: **Succeeded**, 0 errors, 17 warnings; BuildReport total size 1,056,102,787 bytes.
+- APK: `Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk` (116,106,143 bytes). SHA-256: `C218E763C28B1D73B7EDB11C6CF3E71CD0AA258B2241688FCC0140B89C14D1F4`.
+- `aapt dump badging`: package `com.DefaultCompany.PAVOPVZ`, version `1` / `1.0`, minSdk 22, targetSdk 36, native code `armeabi-v7a`. Manifest declares OpenGL ES `0x20000` (GLES2). APK contains ARMv7 native libraries only; no ARM64 library.
+- `apksigner verify --verbose --print-certs`: signature verifies using v1 and v2 schemes; signed with Unity Android debug certificate (SHA-256 `2364dcc5e2b7bb641ba160491811f2284c7924b46b300e4e6e3d58e1ea920b98`). This is a validation/debug APK, not a production-signed release.
+- Temporary architecture, graphics API, color-space and texture settings were restored. The shared project PlayerSettings match their original build baseline after the build.
+- Warnings include Unity Services project-unlink build warning and URP `CopyDepth` GLES implicit vector truncation warning. These need runtime/visual evaluation; no claim of zero warnings.
+- The TV has not yet been tested: ADB to the last known `192.168.1.47:5555` was unreachable, so installation, launch, controls, frame rate and thermal behavior remain unverified. The APK is retained locally as the latest validation artifact.
+
+Build log: `AuditReports/UnityEditor/2026-12-28-philips-armv7-gles2-build.log` (local ignored evidence).
