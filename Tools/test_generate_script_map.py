@@ -373,6 +373,13 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_empty_animator_default_state_validator_is_editor_only(self):
+        row = self.by_path["Assets/Editor/EmptyAnimatorDefaultStateMigration.cs"]
+        self.assertEqual("Editor tooling", row["area"])
+        self.assertIn("EmptyAnimatorDefaultStateMigration", row["types_and_bases"])
+        self.assertIn("animator-default-state-review", row["risk_tags"])
+        self.assertIn("ValidateCurrentProject", row["method_signatures_and_lines"])
+
     def test_fade_effect_presentation_contract_has_explicit_ownership(self):
         row = self.by_path["Assets/Scripts/00_Core/IFadeEffectPresentation.cs"]
         self.assertEqual("Core / fade presentation contract", row["area"])

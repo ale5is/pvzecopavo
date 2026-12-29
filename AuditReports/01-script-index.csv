@@ -41,6 +41,7 @@ Assets/Editor/CustomMapTileQueryServiceMigration.cs,3587,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardRegistryServiceMigration.cs,3759,2,5,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardSpawnServiceMigration.cs,5537,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/EditUserPresentationMigration.cs,11906,1,6,2,7,0,0,0,0,0,0,0,0
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,3652,1,2,0,0,0,0,0,0,0,1,0,0
 Assets/Editor/FadeEffectPresentationMigration.cs,3922,1,1,0,0,0,0,0,0,0,0,1,0
 Assets/Editor/FlagMeterPresentationMigration.cs,18355,1,11,2,10,1,0,0,0,0,0,1,0
 Assets/Editor/FpsDisplayViewMigration.cs,16708,1,11,0,15,3,0,0,0,0,3,2,0
@@ -172,7 +173,7 @@ Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/PoolRegistryMigration.cs,6313,1,3,0,0,0,11,0,0,0,0,0,0
 Assets/Editor/PortalGridQueryServiceMigration.cs,4686,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,8423,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,119536,1,45,4,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,119609,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/PvPTeamRulesMigration.cs,5522,1,5,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/ReConnectPresentationMigration.cs,12971,1,7,2,8,0,0,0,0,0,2,0,0

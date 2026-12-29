@@ -57,6 +57,7 @@ Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
 Assets/Editor/EditUserPresentationMigration.cs,EditUserPresentationMigration,,17
+Assets/Editor/EmptyAnimatorDefaultStateMigration.cs,EmptyAnimatorDefaultStateMigration,,7
 Assets/Editor/FadeEffectPresentationMigration.cs,FadeEffectPresentationMigration,,8
 Assets/Editor/FlagMeterPresentationMigration.cs,FlagMeterPresentationMigration,,19
 Assets/Editor/FpsDisplayViewMigration.cs,FpsDisplayViewMigration,,14

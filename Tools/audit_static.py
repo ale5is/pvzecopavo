@@ -673,6 +673,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the rate-limit service composition, five channel thresholds, fixed-window boundaries and cleanup behavior without mutating scenes.")
     if _p == "Editor/PlayerAuthenticatorMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the compiled PlayerAuthenticator service and execute fresh-join/reconnect policy cases without scene mutation.")
+    if _p == "Editor/EmptyAnimatorDefaultStateMigration.cs":
+        return ("Editor tooling", "Keep editor-only; verify six authored empty default New State nodes have outgoing transitions and retain their other animation motions.")
     if _p == "Editor/CameraScrollPolicyMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate desktop/mobile scroll policy, drag lifecycle, touch scale and target clamps without scene mutation.")
     if _p == "Editor/ClientMessageRouterMigration.cs":
@@ -949,6 +951,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "network-rate-limit-service", "runtime-behavior-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/PlayerAuthenticatorMigration.cs":
         _tags.extend(["editor-only", "player-authentication", "runtime-policy-validation", "compiled-composition-validator"])
+    if _path == "Assets/Editor/EmptyAnimatorDefaultStateMigration.cs":
+        _tags.extend(["editor-only", "animator-default-state-review", "intentional-empty-motion", "controller-transition-validation"])
     if _path == "Assets/Editor/CameraScrollPolicyMigration.cs":
         _tags.extend(["editor-only", "camera-scroll-policy", "input-behavior-validation", "runtime-policy-validation"])
     if _path == "Assets/Editor/ClientMessageRouterMigration.cs":
