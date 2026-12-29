@@ -603,6 +603,8 @@ def _responsibility_area(_path):
         return ("UI/PlantCard spawn presentation partial", "Keep sky descent, drop-card expiry/fade and jump coroutines on the original PlantCard component; preserve initialization handoffs and timing.")
     if _p == "05_UI/PlantCard.Network.cs":
         return ("UI/PlantCard network and drop lifecycle partial", "Keep drop-card synchronization, network preview messages and destruction callbacks on the original PlantCard component; preserve SynItem codes, authority checks and LAN/Relay callsites.")
+    if _p == "00_Core/CameraScrollPolicy.cs":
+        return ("Core / camera scroll input policy", "Own pure mouse-wheel/mobile single-touch delta interpretation and target clamping; keep Unity InputCompat acquisition and camera motion in CameraControl.")
     if _p == "00_Core/AudioService.cs":
         return ("Core audio playback service", "Own BGM source playback, fade coroutine and pause/resume transitions behind AudioManager's existing public facade; do not change serialized AudioManager fields or audio clip lookup.")
     if _p == "00_Core/AudioManager.Weather.cs":
@@ -671,6 +673,8 @@ def _responsibility_area(_path):
         return ("Editor tooling", "Keep editor-only; validate the rate-limit service composition, five channel thresholds, fixed-window boundaries and cleanup behavior without mutating scenes.")
     if _p == "Editor/PlayerAuthenticatorMigration.cs":
         return ("Editor tooling", "Keep editor-only; validate the compiled PlayerAuthenticator service and execute fresh-join/reconnect policy cases without scene mutation.")
+    if _p == "Editor/CameraScrollPolicyMigration.cs":
+        return ("Editor tooling", "Keep editor-only; validate desktop/mobile scroll policy, drag lifecycle, touch scale and target clamps without scene mutation.")
     if _p == "Editor/ClientMessageRouterMigration.cs":
         return ("Editor tooling", "Keep editor-only; exhaustively validate all 256 category bytes and the five compiled client handler routes without scene mutation.")
     if _p == "Editor/ServerMessageRouterMigration.cs":
@@ -863,6 +867,8 @@ for _r in script_rows:
         _tags.extend(["plant-card-presentation", "spawn-coroutines", "drop-card-expiry", "jump-animation", "partial-class", "public-api-compatibility"])
     if _path == "Assets/Scripts/05_UI/PlantCard.Network.cs":
         _tags.extend(["plant-card-network", "synitem-protocol", "drop-card-lifecycle", "preview-messages", "partial-class", "public-api-compatibility"])
+    if _path == "Assets/Scripts/00_Core/CameraScrollPolicy.cs":
+        _tags.extend(["camera-scroll-policy", "mouse-wheel", "mobile-touch-drag", "target-clamping", "pure-service"])
     if _path == "Assets/Scripts/00_Core/AudioService.cs":
         _tags.extend(["audio-playback", "bgm-fade", "audio-source", "service", "public-api-compatibility"])
     if _path == "Assets/Scripts/00_Core/AudioSettingsAdapter.cs":
@@ -943,6 +949,8 @@ for _r in script_rows:
         _tags.extend(["editor-only", "network-rate-limit-service", "runtime-behavior-validation", "compiled-composition-validator"])
     if _path == "Assets/Editor/PlayerAuthenticatorMigration.cs":
         _tags.extend(["editor-only", "player-authentication", "runtime-policy-validation", "compiled-composition-validator"])
+    if _path == "Assets/Editor/CameraScrollPolicyMigration.cs":
+        _tags.extend(["editor-only", "camera-scroll-policy", "input-behavior-validation", "runtime-policy-validation"])
     if _path == "Assets/Editor/ClientMessageRouterMigration.cs":
         _tags.extend(["editor-only", "client-message-router", "all-byte-values-tested", "compiled-route-validation"])
     if _path == "Assets/Editor/ServerMessageRouterMigration.cs":

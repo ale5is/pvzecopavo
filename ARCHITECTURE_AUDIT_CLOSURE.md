@@ -3523,3 +3523,10 @@ Se movieron 15 handlers de gameplay a `ChatInput.GameplayCommands.cs` y los dos 
 - `ClientMessageRouterMigration` valida los 256 bytes posibles y el dispatch de los cinco handlers compilados. Suite Python completa **1458/1458 PASS** con `-W error`; `compileall Tools` PASS. Auditoria: 1064 scripts, 7204 `.meta`, 0 GUID duplicados y 0 filas faltantes/obsoletas de catalogo/script map.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0; `[ClientMessageRouterMigration] PASS`, `[OnlineNetworkClientGameplayMessagesPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-client-message-router-batch.log`.
 - No se modificaron escenas, prefabs, DTO, datos guardados ni transporte. Quedan inventariados 111 GUID no-built-in sin resolver (incluidos los dos SwfClipAsset originales no recuperables del historial local); no se fabricaron sustitutos.
+
+## 203. CameraScrollPolicy pure input policy (28-12-2026)
+
+- `CameraScrollPolicy` owns pure mouse-wheel/mobile one-finger drag interpretation and scroll-target clamping. `CameraControl` keeps Unity input acquisition, SmoothDamp movement, coroutine/shake lifecycle and map-focus ownership.
+- Preserved mobile single-touch begin/move/end/cancel, original 0.002 drag scale, desktop wheel fallback and target range -65..-42. No serialized fields, scene/prefab hierarchy or camera GameObject identity changed.
+- `CameraScrollPolicyMigration` exercises desktop, multi-touch, drag lifecycle, consecutive movement and clamp boundaries through compiled C#. Python suite **1463/1463 PASS** with `-W error`; `compileall Tools` PASS; static audit 1066 scripts, 7206 `.meta`, zero duplicate GUIDs and zero missing/stale catalog or script-map rows.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: final retry exit 0; `[CameraScrollPolicyMigration] PASS`, `[ClientMessageRouterMigration] PASS` and `[PvZ Audit] Completed`. The first attempt exposed an incorrect test expectation outside the clamp; the assertion was corrected and the complete batch rerun successfully. Final log: `AuditReports/UnityEditor/2026-12-28-camera-scroll-policy-batch-retry.log`.

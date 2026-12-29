@@ -373,6 +373,15 @@ class ScriptMapTests(unittest.TestCase):
         for method in ("IssueConnected", "StartExpiry", "HasValidToken", "TryConsumeToken", "Remove", "Clear"):
             self.assertIn(method, row["method_signatures_and_lines"])
 
+    def test_camera_scroll_policy_has_explicit_pure_service_ownership(self):
+        row = self.by_path["Assets/Scripts/00_Core/CameraScrollPolicy.cs"]
+        self.assertEqual("Core / camera scroll input policy", row["area"])
+        self.assertEqual("Core/CameraScrollPolicy", row["destination_candidate"])
+        self.assertIn("CameraScrollPolicy", row["types_and_bases"])
+        self.assertIn("camera-scroll-policy", row["risk_tags"])
+        self.assertIn("ResolveScrollDelta", row["method_signatures_and_lines"])
+        self.assertIn("ApplyScroll", row["method_signatures_and_lines"])
+
     def test_client_message_router_has_explicit_service_ownership(self):
         row = self.by_path["Assets/Scripts/03_Multiplayer/OnlineNetcode/ClientMessageRouter.cs"]
         self.assertEqual("Multiplayer / client message router", row["area"])
