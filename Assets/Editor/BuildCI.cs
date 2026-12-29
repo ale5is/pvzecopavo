@@ -99,14 +99,17 @@ namespace PavoPvZ.Editor
         public static void BuildAndroidGLES2Armv7()
         {
             AndroidArchitecture originalArchitectures = PlayerSettings.Android.targetArchitectures;
+            AndroidPreferredInstallLocation originalInstallLocation = PlayerSettings.Android.preferredInstallLocation;
             try
             {
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7;
+                PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.PreferInternal;
                 BuildAndroidGLES2("Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk");
             }
             finally
             {
                 PlayerSettings.Android.targetArchitectures = originalArchitectures;
+                PlayerSettings.Android.preferredInstallLocation = originalInstallLocation;
             }
         }
 

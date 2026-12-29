@@ -39,6 +39,9 @@ class AndroidGLES2BuildCITests(unittest.TestCase):
         self.assertIn("PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7", source)
         self.assertIn("BuildAndroidGLES2(\"Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk\")", source)
         self.assertIn("PlayerSettings.Android.targetArchitectures = originalArchitectures", source)
+        self.assertIn("AndroidPreferredInstallLocation originalInstallLocation = PlayerSettings.Android.preferredInstallLocation", source)
+        self.assertIn("PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.PreferInternal", source)
+        self.assertIn("PlayerSettings.Android.preferredInstallLocation = originalInstallLocation", source)
         self.assertIn("private static void BuildAndroidGLES2(string outputPath)", source)
         self.assertIn("Build(target, outputPath, BuildOptions.StrictMode)", source)
 
