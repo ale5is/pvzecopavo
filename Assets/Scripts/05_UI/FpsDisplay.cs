@@ -65,7 +65,7 @@ public class FpsDisplay : MonoBehaviour
 			if (!float.IsNaN(num) && !float.IsInfinity(num))
 				fpsFormat = $"{num:F0}fps";
 
-			currentView.SetText(fpsFormat);
+			currentView.SetText(fpsFormat + "\n" + PvzRunTelemetry.DisplayMetrics);
 			_timeLeft = _updateInterval;
 			_accum = 0f;
 			_frames = 0;

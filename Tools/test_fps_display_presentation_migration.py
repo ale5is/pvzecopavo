@@ -27,7 +27,7 @@ class FpsDisplayPresentationMigrationTests(unittest.TestCase):
     def test_controller_keeps_fps_calculation_and_warning_behavior(self):
         self.assertNotIn("fpsText", self.controller)
         self.assertIn("[System.NonSerialized] private IFpsDisplayView view", self.controller)
-        for token in ("Time.deltaTime", "Time.timeScale", "_accum", "_frames", "_timeLeft", "fpsFormat", "Debug.LogWarning", "currentView.SetText(fpsFormat)"):
+        for token in ("Time.deltaTime", "Time.timeScale", "_accum", "_frames", "_timeLeft", "fpsFormat", "Debug.LogWarning", "currentView.SetText(fpsFormat + \"\\n\" + PvzRunTelemetry.DisplayMetrics)"):
             self.assertIn(token, self.controller)
 
     def test_adapter_owns_only_same_object_text_binding_and_writes(self):
