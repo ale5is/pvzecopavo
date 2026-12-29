@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import unittest
 from online_network_server_source import read_online_network_server_source
+from online_seed_bank_source import read_online_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.server = read_online_network_server_source(ROOT)
         cls.rate_service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkMessageRateService.cs").read_text(encoding="utf-8")
-        cls.seed_bank = (ROOT / SEED_BANK_PATH).read_text(encoding="utf-8")
+        cls.seed_bank = read_online_seed_bank_source(ROOT)
         cls.reconnect_store = (ROOT / RECONNECT_STORE_PATH).read_text(encoding="utf-8")
 
     def test_named_message_byte_cap_precedes_client_dispatch(self):

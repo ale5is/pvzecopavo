@@ -2,6 +2,7 @@ import csv
 import re
 import unittest
 from pathlib import Path
+from online_seed_bank_source import read_online_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ BINDINGS = (
 class OnlineSeedBankPresentationMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.controller = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs").read_text(encoding="utf-8")
+        cls.controller = read_online_seed_bank_source(ROOT)
         cls.contract = (ROOT / "Assets/Scripts/05_UI/IOnlineSeedBankView.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/OnlineSeedBankPresentationMigration.cs").read_text(encoding="utf-8")

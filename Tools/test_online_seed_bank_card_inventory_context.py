@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
 from player_manager_source import read_player_manager_source
+from online_seed_bank_source import read_online_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ def method_body(source, signature):
 class OnlineSeedBankCardInventoryContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.online_seed_bank = read("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
+        cls.online_seed_bank = read_online_seed_bank_source(ROOT)
         cls.player_manager = read_player_manager_source(ROOT)
         cls.seed_bank = read_seed_bank_source(ROOT)
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs")

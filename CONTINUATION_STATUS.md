@@ -3235,3 +3235,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite Python completa: **1432/1432 PASS** con `-W error` (97.664 s); `compileall Tools`: PASS. Auditoria estatica: **1054 scripts**, 7194 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
 - Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[PlayerResourceLedgerMigration] PASS`, `[PlayerManagerResourcesPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-player-manager-resources-verified-batch.log`.
 - No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.
+
+## 197. OnlineSeedBank authoritative card partial (28-12-2026)
+
+- Se movieron `UpdateCD`, `CanUsePlantCard`, `CanUseZombieCard` y `ClearCD` a `OnlineSeedBank.AuthoritativeCards.cs`; los cuatro cuerpos se comparan por SHA-256 contra `HEAD` previo.
+- Se preserva el mismo `OnlineSeedBank` MonoBehaviour, la asignacion de slots locales a slots online, selected-state, tipo de planta/zombie, imitater, `CanPlace`, cooldown host-side y reset de cooldown. `ResolveView`, `group`, `OwnerShow`, lifecycle, slots y mutaciones de seleccion siguen en el archivo principal.
+- Se agrego `OnlineSeedBankCardAuthorityPartialMigration`, se registro en `ProjectAuditRunner`, y los tests/contratos de card authority y presentacion leen el conjunto de partials.
+- Suite Python completa: **1437/1437 PASS** con `-W error` (98.820 s); `compileall Tools`: PASS. Auditoria estatica: **1056 scripts**, 7196 `.meta`, 0 GUID faltantes/duplicados, 0 filas faltantes/obsoletas; 111 GUID no-built-in unicos siguen inventariados y la colision conocida `SwampStone.cs` permanece en dos rutas.
+- Unity **2022.3.62f3** `ProjectAuditRunner.RunBatch`: **exit 0**, 0 errores CS/excepciones; `[OnlineSeedBankCardAuthorityPartialMigration] PASS` y `[PvZ Audit] Completed`. Log: `AuditReports/UnityEditor/2026-12-28-online-seedbank-authority-final-batch.log`.
+- No se modificaron escenas, prefabs, campos serializados ni componentes. Unity batch termino sin proceso activo; Unity GUI permanece cerrado.

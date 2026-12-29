@@ -191,6 +191,8 @@ Assets/Editor/OnlineNetworkServerIngressPartialMigration.cs,OnlineNetworkServer,
 Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs,OnlineNetworkServerOutboundMessagesPartialMigration,,7
 Assets/Editor/OnlineNetworkServerOutboundMessagesPartialMigration.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands""; Require(serverSource.Contains(declaration) && outboundSource.Contains(declaration), ""Outbound message methods must remain on the original OnlineNetworkServer NetworkBehaviour partial.""); MethodInfo[] compiledMethods = typeof(OnlineNetworkServer).GetMethods( BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly); int compiledCount = 0; foreach (MethodInfo method in compiledMethods)",62
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
+Assets/Editor/OnlineSeedBankCardAuthorityPartialMigration.cs,OnlineSeedBankCardAuthorityPartialMigration,,5
+Assets/Editor/OnlineSeedBankCardAuthorityPartialMigration.cs,OnlineSeedBank,"MonoBehaviour""; Require(main.Contains(declaration) && partial.Contains(declaration), ""Card authority methods must remain on the original OnlineSeedBank MonoBehaviour.""); MethodInfo[] methods = typeof(OnlineSeedBank).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly); int count = 0; foreach (MethodInfo method in methods)",17
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,OnlineSeedBankPresentationMigration,,16
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,Binding,,20
 Assets/Editor/OpenChatButtonPresentationMigration.cs,OpenChatButtonPresentationMigration,,17
@@ -597,6 +599,7 @@ Assets/Scripts/03_Multiplayer/IPvPSelectorView.cs,IPvPSelectorView,,5
 Assets/Scripts/03_Multiplayer/IReConnectPresentation.cs,IReConnectPresentation,,4
 Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,MultiplayerButton,MonoBehaviour,3
 Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs,MultiplayerScenePresentationAdapter,"MonoBehaviour, IMultiplayerScenePresentation",5
+Assets/Scripts/03_Multiplayer/OnlineSeedBank.AuthoritativeCards.cs,OnlineSeedBank,MonoBehaviour,4
 Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,OnlineSeedBank,MonoBehaviour,4
 Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,OutChatTextGroup,"MonoBehaviour, IOutChatMessagePresentation",4
 Assets/Scripts/03_Multiplayer/PlayerList.cs,PlayerList,MonoBehaviour,5

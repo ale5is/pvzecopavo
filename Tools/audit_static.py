@@ -561,6 +561,8 @@ def _responsibility_area(_path):
         return ("Core scene registries", "Resolve the scene-owned global-light provider through identity-safe registration and teardown.")
     if _p == "03_Multiplayer/PlayerManager.Resources.cs":
         return ("Multiplayer / PlayerManager resource facade partial", "Keep legacy public resource/wallet APIs, team resource routing and SeedBank context bindings on the original PlayerManager; delegate storage/clamping to PlayerResourceLedger and preserve HUD/statistics/network side effects.")
+    if _p == "03_Multiplayer/OnlineSeedBank.AuthoritativeCards.cs":
+        return ("Multiplayer / OnlineSeedBank authoritative card partial", "Keep host-side remote card identity/type/selection/cooldown validation and cooldown updates on the original OnlineSeedBank component; preserve local-to-online slot mapping and card state.")
     if _p in {"00_Core/AchievementCatalog.cs", "00_Core/AchievementProgressService.cs"}:
         return ("Core services", "Keep achievement ordering, localized copy and persisted progression rules independent from Unity presentation.")
     if _p == "00_Core/PlantCatalog.cs":
@@ -783,8 +785,12 @@ for _r in script_rows:
     if _path == "Assets/Scripts/00_Core/GlobalLightContextRegistry.cs": _tags.append("scene-lifetime-registry")
     if _path == "Assets/Scripts/03_Multiplayer/PlayerManager.Resources.cs":
         _tags.extend(["player-resource-facade", "sun-moon-wallet", "pvp-team-pools", "seedbank-presentation", "partial-class"])
+    if _path == "Assets/Scripts/03_Multiplayer/OnlineSeedBank.AuthoritativeCards.cs":
+        _tags.extend(["online-card-authority", "remote-card-id-mapping", "plant-zombie-type-validation", "cooldown-guard", "partial-class"])
     if _path == "Assets/Editor/PlayerManagerResourcesPartialMigration.cs":
         _tags.extend(["editor-only", "player-resource-facade", "compiled-signature-validation", "partial-class-validator"])
+    if _path == "Assets/Editor/OnlineSeedBankCardAuthorityPartialMigration.cs":
+        _tags.extend(["editor-only", "online-card-authority", "compiled-signature-validation", "partial-class-validator"])
     if _path == "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs":
         _tags.extend(["il2cpp-preservation", "level-id-compatibility", "legacy-fallback"])
     if _path == "Assets/Scripts/02_StartScene/StoreCatalog.cs":

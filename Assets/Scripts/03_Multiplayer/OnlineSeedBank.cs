@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class OnlineSeedBank : MonoBehaviour
+public partial class OnlineSeedBank : MonoBehaviour
 {
     public int CardNum = 4;
 
@@ -143,33 +143,6 @@ public class OnlineSeedBank : MonoBehaviour
             return null;
 
         return slotList[num - 1];
-    }
-
-    public void UpdateCD(
-        int localCardId,
-        bool isClear)
-    {
-        // The sender's card ID belongs to its local deck. The host allocates
-        // a different compact slot ID in this OnlineSeedBank, so always resolve
-        // through the same mapping used by CanUsePlantCard/CanUseZombieCard.
-        if (!localCardToOnlineSlot.TryGetValue(
-                localCardId,
-                out UIPlantCard card) ||
-            card == null)
-        {
-            return;
-        }
-
-        if (!isClear)
-        {
-            card.CDEnter();
-        }
-        else
-        {
-            // This update is delivered by the authenticated host broadcast.
-            // Host-side ClearCD must be able to end an active remote cooldown.
-            card.currTimeForCd = 0f;
-        }
     }
 
     public void UpdateSunNum(
@@ -519,47 +492,9 @@ public class OnlineSeedBank : MonoBehaviour
         nC.IsChoosed = true;
     }
 
-
-
     // Validate a remote client's selected slot on the host before accepting
     // a placement request. The client-provided card ID is only a lookup key;
     // the selected type and authoritative host-side cooldown must also match.
-    public bool CanUsePlantCard(
-        int localCardId,
-        PlantType plantType,
-        bool isImitater)
-    {
-        if (localCardId < 0 ||
-            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
-            card == null ||
-            !card.isChoosed)
-        {
-            return false;
-        }
-
-        return card.CardPlantType == plantType &&
-               card.isImitater == isImitater &&
-               card.CanPlace &&
-               card.currTimeForCd <= 0f;
-    }
-
-    public bool CanUseZombieCard(
-        int localCardId,
-        ZombieType zombieType)
-    {
-        if (localCardId < 0 ||
-            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
-            card == null ||
-            !card.isChoosed)
-        {
-            return false;
-        }
-
-        return card.CardZombieType == zombieType &&
-               card.CanPlace &&
-               card.currTimeForCd <= 0f;
-    }
-
     public void ClearChoose(
         int cardId,
         bool needAnim)
@@ -640,27 +575,4 @@ public class OnlineSeedBank : MonoBehaviour
         );
     }
 
-    public bool ClearCD(
-        PlantType type)
-    {
-        for (int i = 0;
-             i < slotList.Count;
-             i++)
-        {
-            UIPlantCard card =
-                slotList[i];
-
-            if (card == null)
-                continue;
-
-            if (card.CardPlantType == type &&
-                card.currTimeForCd > 0f)
-            {
-                card.currTimeForCd = 0f;
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

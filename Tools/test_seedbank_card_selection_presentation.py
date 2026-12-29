@@ -2,6 +2,7 @@ import unittest
 import re
 from pathlib import Path
 from seedbank_source import read_seed_bank_source
+from online_seed_bank_source import read_online_seed_bank_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +34,7 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         cls.seed_bank = read_seed_bank_source(ROOT) + read("Assets/Scripts/05_UI/SeedBank.Selection.cs")
         cls.animation = read("Assets/Scripts/05_UI/UIPlantCardAnimation.cs")
         cls.aux_editor = read("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs")
-        cls.online_seed_bank = read("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
+        cls.online_seed_bank = read_online_seed_bank_source(ROOT)
         cls.editor = read("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs")
         cls.registry_editor = read("Assets/Editor/UIPlantCardAnimationRegistryMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
