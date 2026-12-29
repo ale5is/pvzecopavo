@@ -99,6 +99,8 @@ on:
       - "Tools/test_cornpult_butter_kernal_contract.py"
       - "Tools/test_frame_display_visibility_contract.py"
       - "Tools/test_pvz_run_telemetry.py"
+      - "Tools/test_philips_android_quality_profile.py"
+      - "ProjectSettings/QualitySettings.asset"
       - "AuditReports/**"
       - "SCENE_REBUILD_DEPENDENCY_MATRIX.md"
       - "SCENE_REBUILD_COMPONENT_BINDINGS.md"
@@ -277,6 +279,11 @@ jobs:
         run: |
           python -m py_compile Tools/test_pvz_run_telemetry.py
           python Tools/test_pvz_run_telemetry.py
+
+      - name: Test Philips Android low-memory quality profile
+        run: |
+          python -m py_compile Tools/test_philips_android_quality_profile.py
+          python Tools/test_philips_android_quality_profile.py
 
       - name: Rebuild the exact script ownership map
         run: python Tools/generate_script_map.py
