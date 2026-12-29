@@ -542,3 +542,38 @@ Se obtuvo un volcado nativo de hilos del proceso PvZ (PID 2945) sin cerrar la ap
 Esto acota la investigación: el render está atascado dentro de una operación GLES emulada al crear texturas, y el bootstrap aún no había registrado todas las escenas requeridas. No demuestra que Mali-450 tenga el mismo bloqueo ni descarta un segundo problema de carga de escenas. La siguiente comparación útil es ejecutar la misma APK GLES2 en otra instancia aislada con un backend gráfico distinto, manteniendo este emulador y sus datos intactos; después comparar si la carga de FrontendCatalog/Multiplayer/WorldLighting y el render progresan.
 
 Evidencia local adicional: AuditReports/UnityEditor/2026-12-29-pvz-5554-native-thread-dump.txt y AuditReports/UnityEditor/2026-12-29-pvz-5554-after-full-startup.png.
+## 4.25 Dependencias de texturas de FrontendCatalog y carga inicial (29-12-2026)
+
+### Medición del catálogo
+
+- FrontendCatalog.unity contiene ocho raíces activas: StartScenes, MoregameScene, AlmanacScence, StoreScence, CustomScence, AcvmentScence, AwardScene y Mailbox_table.
+- La escena referencia 247 assets Sprite y, siguiendo las referencias de textura de esos Sprite, 245 PNG distintos.
+- Las 245 imágenes son RGBA de 8 bits por canal, suman 44.28 megapíxeles y 36.55 MiB de PNG fuente. La estimación de memoria de imagen es 84.46 MiB en RGBA16 o 168.92 MiB en RGBA32, sin contar mipmaps, copias temporales, materiales ni otros recursos.
+- No hay SpriteAtlas en Assets. Las texturas examinadas no tienen override Android; allowsAlphaSplitting está desactivado.
+- El análisis YAML de las ocho raíces encontró 0 referencias directas entre raíces. Esto permite separarlas mecánicamente, pero los scripts sí usan singletons estáticos como AlmanacScence.Instance, StoreScence.Instance y CustomScence.Instance; la navegación debe adaptarse para cargar cada pantalla antes de usar su singleton.
+
+### Interacción con ETC2 y GLES2
+
+- BuildCI establece MobileTextureSubtarget.ETC y AndroidETC2Fallback.Quality16Bit.
+- Unity 2022.3 documenta que ETC1 funciona en todos los dispositivos Android, pero no conserva alpha. ETC2 soporta RGBA, pero requiere GLES3; en GLES2 Unity descomprime ETC2 en CPU al formato de fallback configurado. Para sprites con alpha, Unity permite dividir RGB y alpha en dos texturas ETC1 desde SpriteAtlas.
+- Como las 245 texturas del catálogo tienen alpha, el subtarget ETC no las convierte automáticamente en ETC1 RGB: en el objetivo GLES2 entran en la ruta ETC2 + descompresión de fallback. El fallback de 16 bits reduce memoria frente a RGBA32, pero mantiene coste de descompresión CPU y carga de 245 objetos de textura.
+- Referencias primarias:
+  - https://docs.unity.cn/2022.3/Documentation/ScriptReference/MobileTextureSubtarget.ETC.html
+  - https://docs.unity.cn/2022.3/Documentation/Manual/class-TextureImporterOverride.html
+  - https://docs.unity.cn/2022.3/Documentation/ScriptReference/TextureImporterPlatformSettings.html
+
+### Relación con la pantalla negra
+
+- CameraPresentation.Main Camera está en (0, -30, -10); la raíz StartScenes de FrontendCatalog está en (0, -30, 0). La cámara apunta exactamente al menú inicial que contiene esa raíz.
+- FrontendCatalogSceneBootstrap carga primero CoreServices, WorldRuntime, GameplayWorld, GameplayEffects, CameraPresentation y GameplayUI; solo después empieza a cargar FrontendCatalog, Multiplayer y WorldLighting.
+- En la ejecución 5554, RunLog se detuvo justo después de scene_loaded:GameplayUI:Additive; FrontendCatalog no llegó a registrarse como cargada. El volcado nativo mostró UnityMain esperando en glGenTextures dentro de GLES2 emulado.
+- La combinación de 245 texturas RGBA, descompresión ETC2 de GLES2 y creación de muchas texturas durante la carga es una explicación probable del bloqueo observado en SwiftShader. Todavía no es una prueba de que el driver Mali-450 reproduzca el mismo bloqueo.
+
+### Siguiente cambio recomendado
+
+1. Separar StartScenes de las otras siete raíces para que el menú inicial pueda cargarse sin arrastrar todos los recursos de Almanac, Store, Custom, Achievements, Award y Mailbox.
+2. Cargar las pantallas restantes de forma aditiva y bajo demanda desde sus botones/controladores, preservando sus singletons y datos de sesión.
+3. Crear SpriteAtlas por grupos de pantallas y probar ETC1 con split alpha para las texturas RGBA, manteniendo la resolución original. Medir memoria, tiempo de carga y draw calls antes de ampliar el cambio.
+4. Mantener el fallback Quality16Bit para recursos RGBA que no puedan dividirse sin cambios visuales; no forzar ETC2 como si fuera compatible con GLES2.
+
+**Estado:** diagnóstico de carga más concreto; todavía no se aplicó la separación de escenas ni el atlas. No modificar masivamente los 245 metadatos de importación sin un prototipo y validación visual.
