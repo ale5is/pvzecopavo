@@ -34,7 +34,7 @@ class SceneDependencyReportTests(unittest.TestCase):
         self.assertEqual(11, sum(int(row["edge_count"]) for row in cross_root))
         self.assertEqual(28, len(canvas))
         scenes = {row["scene_path"] for row in graph}
-        self.assertEqual({"Assets/Scenes/Boot.unity", "Assets/Scenes/CoreServices.unity", "Assets/Scenes/WorldRuntime.unity", "Assets/Scenes/GameplayWorld.unity", "Assets/Scenes/GameplayEffects.unity", "Assets/Scenes/CameraPresentation.unity", "Assets/Scenes/GameplayUI.unity", "Assets/Scenes/FrontendCatalog.unity", "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity", "Assets/Scenes/PrototypeStaging.unity", "Assets/Scenes/InputDebugTools.unity"}, scenes)
+        self.assertEqual({"Assets/Scenes/Boot.unity", "Assets/Scenes/CoreServices.unity", "Assets/Scenes/WorldRuntime.unity", "Assets/Scenes/GameplayWorld.unity", "Assets/Scenes/GameplayEffects.unity", "Assets/Scenes/CameraPresentation.unity", "Assets/Scenes/GameplayUI.unity", "Assets/Scenes/FrontendCatalog.unity", "Assets/Scenes/FrontendStart.unity", "Assets/Scenes/FrontendAlmanac.unity", "Assets/Scenes/FrontendStore.unity", "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity", "Assets/Scenes/PrototypeStaging.unity", "Assets/Scenes/InputDebugTools.unity"}, scenes)
 
     def test_written_reports_match_rebuilt_rows(self):
         edges, roots, canvas = TOOL.build_reports(TOOL.csv_read(TOOL.SOURCE))
