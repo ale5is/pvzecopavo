@@ -57,6 +57,7 @@ public class FumeShroomZombie : PlantZombie
 		SortingGroup fumeSorting = GetPooledEffect<SortingGroup>(fumePrefab, "fume projectile");
 		if (fumeSorting == null)
 			return;
+		PoolManager.AttachToRuntimeRoot(fumeSorting.gameObject);
 		GameObject obj = fumeSorting.gameObject;
 		obj.transform.localScale = new Vector3(Mathf.Abs(obj.transform.localScale.x), obj.transform.localScale.y, obj.transform.localScale.z);
 		fumeSorting.sortingOrder = GetBulletSortOrder();

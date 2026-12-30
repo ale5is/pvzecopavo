@@ -1,12 +1,32 @@
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class EditUser : MonoBehaviour
 {
-	public GameObject ConfirmDelete;
+	private IEditUserPresentation presentation;
+	private GameObject ConfirmDelete => presentation != null ? presentation.ConfirmDelete : null;
+	private InputField inputField => presentation != null ? presentation.InputField : null;
 
-	public InputField inputField;
+	private void Awake()
+	{
+		IEditUserPresentation[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IEditUserPresentation>().ToArray();
+		if (providers.Length > 1)
+		{
+			Debug.LogError("[EditUser] Expected exactly one EditUser presentation provider on this GameObject.", this);
+		}
+		else if (providers.Length == 1)
+		{
+			presentation = providers[0];
+		}
+	}
+
+	private void OnDestroy()
+	{
+		presentation = null;
+	}
 
 	private void Start()
 	{
@@ -68,12 +88,17 @@ public class EditUser : MonoBehaviour
 		EditCancel();
 	}
 
+	public void SetPlayerName(string playerName)
+	{
+		if (inputField != null)
+			inputField.text = playerName ?? string.Empty;
+	}
+
 	public void EditCancel()
 	{
 		if (ChooseSave.Instance != null)
 		{
-			ChooseSave.Instance.transform.localScale = Vector3.one;
-			ChooseSave.Instance.gameObject.SetActive(true);
+            ChooseSave.Instance.ShowPanel();
 			ChooseSave.Instance.LoadSavegroup();
 		}
 
@@ -86,7 +111,7 @@ public class EditUser : MonoBehaviour
 			ChooseSave.Instance.SelectedSaveOption == null ||
 			ChooseSave.Instance.SelectedSaveOption.userSave == null ||
 			UIManager.Instance == null ||
-			UIManager.Instance.ConfirmPanel == null)
+			UIManager.Instance.ConfirmPanelPresentation == null)
 		{
 			Debug.LogWarning("[EditUser] Delete confirmation is unavailable.");
 			return;
@@ -97,7 +122,7 @@ public class EditUser : MonoBehaviour
 		SaveOption target = ChooseSave.Instance.SelectedSaveOption;
 		string targetName = target.userSave.playerName;
 
-		UIManager.Instance.ConfirmPanel.InitEvent(() =>
+		UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
 		{
 			if (AudioManager.Instance != null &&
 				GameManager.Instance != null &&
@@ -137,9 +162,9 @@ public class EditUser : MonoBehaviour
 			GameManager.Instance.IsCurrentProfileDirectory(selected.Path.FullName))
 		{
 			if (UIManager.Instance != null &&
-				UIManager.Instance.ConfirmPanel != null)
+				UIManager.Instance.ConfirmPanelPresentation != null)
 			{
-				UIManager.Instance.ConfirmPanel.InitEvent(
+				UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 					() => { },
 					"No se puede eliminar el perfil activo",
 					"Cambia primero a otro perfil y vuelve a intentar eliminar este.",
@@ -156,9 +181,9 @@ public class EditUser : MonoBehaviour
 		if (!selected.DeleteSave())
 		{
 			if (UIManager.Instance != null &&
-				UIManager.Instance.ConfirmPanel != null)
+				UIManager.Instance.ConfirmPanelPresentation != null)
 			{
-				UIManager.Instance.ConfirmPanel.InitEvent(
+				UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 					() => { },
 					"No se pudo eliminar el perfil",
 					"Comprueba los permisos de la carpeta e inténtalo de nuevo.",

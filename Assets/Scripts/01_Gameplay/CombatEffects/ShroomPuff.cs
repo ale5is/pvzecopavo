@@ -91,7 +91,7 @@ public class ShroomPuff : BulletBase
 
 	private void HitEff()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.PuffParticle).transform.position = base.transform.position + new Vector3(Dirction.normalized.x * Random.Range(0.1f, 0.2f), Dirction.normalized.y * Random.Range(0.1f, 0.2f));
+		PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PuffParticle).transform.position = base.transform.position + new Vector3(Dirction.normalized.x * Random.Range(0.1f, 0.2f), Dirction.normalized.y * Random.Range(0.1f, 0.2f));
 		DestoryBullet();
 	}
 

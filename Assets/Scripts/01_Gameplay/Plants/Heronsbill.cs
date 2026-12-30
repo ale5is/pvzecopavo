@@ -58,7 +58,7 @@ public class Heronsbill : PlantBase
 	private void InstantiateSun()
 	{
 		float num = 0f;
-		if (GobalEffManager.Instance.IsHaveThisEff(GobalEffect.SunTypeIncrease))
+		if (GlobalEffectStateRegistry.IsActive(GobalEffect.SunTypeIncrease))
 		{
 			num = 2f;
 		}

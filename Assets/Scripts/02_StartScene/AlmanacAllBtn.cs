@@ -87,6 +87,8 @@ namespace StartScene
                         new Vector2(0f, -30f)
                     );
                 }
+                FrontendCatalogSceneBootstrap.UnloadOptionalScene(
+                    FrontendCatalogSceneBootstrap.AlmanacSceneName);
             }
             else if (BtnType == 1)
             {

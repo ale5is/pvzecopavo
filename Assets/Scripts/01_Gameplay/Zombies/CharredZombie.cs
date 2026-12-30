@@ -9,6 +9,7 @@ public abstract class CharredZombie : MonoBehaviour
 
 	public void CreateInit(Vector2 pos, Vector2 offset, int sort, bool isLeft, Vector3 scale, int SpCode = 0)
 	{
+		PoolManager.AttachToRuntimeRoot(base.gameObject);
 		animator = base.transform.Find("Animation").GetComponent<Animator>();
 		base.transform.localScale = scale;
 		base.transform.localScale = new Vector2(Mathf.Abs(base.transform.localScale.x), base.transform.localScale.y);

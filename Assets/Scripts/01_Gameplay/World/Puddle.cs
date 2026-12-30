@@ -46,7 +46,14 @@ public class Puddle : MonoBehaviour
 		OnlineId = OnlineID;
 		base.transform.position = pos;
 		MapBase map = MapManager.Instance.GetCurrMap(base.transform.position);
-		Color puddleColor = map != null ? map.puddleColor : Color.white;
+			if (map == null)
+			{
+				Debug.LogWarning("[Puddle] Cannot initialize puddle outside a live map.");
+				Object.Destroy(base.gameObject);
+				return;
+			}
+			base.transform.SetParent(map.transform);
+			Color puddleColor = map.puddleColor;
 		spriteRenderer.color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 0f);
 
 		if (GridList.Count == 2)

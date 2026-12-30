@@ -336,7 +336,7 @@ public class GuestPlayer
                 SelectedCard.isImitater;
 
             ghost.transform.SetParent(
-                PlantManager.Instance.transform
+				PlantManager.Instance.RuntimeObjectsRoot
             );
 
             ghost.InitForCreate(
@@ -421,7 +421,7 @@ public class GuestPlayer
 
         if (PlantManager.Instance != null)
             parent =
-                PlantManager.Instance.transform;
+                PlantManager.Instance.RuntimeObjectsRoot;
 
         cursorVisualInstance =
             UnityEngine.Object.Instantiate(

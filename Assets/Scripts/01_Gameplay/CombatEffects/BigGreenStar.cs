@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -148,7 +147,7 @@ public class BigGreenStar : BulletBase
 
 	private void HitEff()
 	{
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.StarParticle);
+			GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.StarParticle);
 		obj.transform.position = base.transform.position + new Vector3(Dirction.normalized.x * UnityEngine.Random.Range(0.1f, 0.2f), Dirction.normalized.y * UnityEngine.Random.Range(0.1f, 0.2f));
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = Bullet.GetComponent<SpriteRenderer>().sortingOrder;
 		if (!CanPass)
@@ -164,10 +163,12 @@ public class BigGreenStar : BulletBase
 
 	protected override void SetSortingOrder(int sorting)
 	{
+		Bullet.GetComponent<SpriteRenderer>().sortingOrder = sorting;
 	}
 
 	protected override void HitEvent()
 	{
-		throw new NotImplementedException();
+		// BigGreenStar handles its direct projectile hits in TriggerEnter and
+		// UpdateThis; it has no catapult-impact callback of its own.
 	}
 }

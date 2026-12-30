@@ -74,6 +74,7 @@ public class HeadDropEF : MonoBehaviour
 
 	public void CreateInit(int sort, Grid grid, SpriteRenderer headRe, List<SpriteRenderer> sprites, Vector3 scale, bool FacingLeft)
 	{
+		PoolManager.AttachToRuntimeRoot(base.gameObject);
 		GoalGrid = grid;
 		Rotation.rotation = new Quaternion(0f, 0f, 0f, 0f);
 		DirctDisappear = GoalGrid.isNoIceWater;

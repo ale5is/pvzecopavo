@@ -47,7 +47,7 @@ Shader "LitBaseShader"
         Pass
         {
             Name "BaseSprite"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags { "LightMode" = "SRPDefaultUnlit" }
 
             HLSLPROGRAM
             #pragma target 2.0

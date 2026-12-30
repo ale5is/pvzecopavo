@@ -16,6 +16,8 @@ namespace SocketSave
 
 		public int ReCntCode;
 
+		public string ReconnectToken;
+
 		public List<int> CardNumList;
 
 		public List<string> NameList;

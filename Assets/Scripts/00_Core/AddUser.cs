@@ -1,18 +1,38 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class AddUser : MonoBehaviour
 {
-    public InputField inputField;
-
-    public Text Errortext;
+    private IAddUserPresentation presentation;
+    private InputField inputField => presentation != null ? presentation.InputField : null;
+    private Text Errortext => presentation != null ? presentation.ErrorText : null;
 
     private Coroutine ErrortextCoroutine;
 
     private bool CanCancel;
+
+    private void Awake()
+    {
+        IAddUserPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IAddUserPresentation>().ToArray();
+        if (providers.Length > 1)
+        {
+            Debug.LogError("[AddUser] Expected exactly one AddUser presentation provider on this GameObject.", this);
+        }
+        else if (providers.Length == 1)
+        {
+            presentation = providers[0];
+        }
+    }
+
+    private void OnDestroy()
+    {
+        presentation = null;
+    }
 
     private void Start()
     {
@@ -23,9 +43,6 @@ public class AddUser : MonoBehaviour
     public void Display(bool canCancel)
     {
         CanCancel = canCancel;
-
-        if (ChooseSave.Instance != null)
-            ChooseSave.Instance.gameObject.SetActive(true);
 
         gameObject.SetActive(true);
 
@@ -194,7 +211,7 @@ public class AddUser : MonoBehaviour
             gameObject.SetActive(false);
 
             if (ChooseSave.Instance != null)
-                ChooseSave.Instance.gameObject.SetActive(true);
+                ChooseSave.Instance.ShowPanel();
         }
         else
         {

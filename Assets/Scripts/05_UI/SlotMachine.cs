@@ -7,6 +7,8 @@ public class SlotMachine : MonoBehaviour
 {
 	public static SlotMachine Instance;
 
+	[SerializeField] private SeedBank seedBank;
+
 	public Animator SlotAnimator;
 
 	public Sprite SunCardSpite;
@@ -53,7 +55,6 @@ public class SlotMachine : MonoBehaviour
 
 	private Coroutine TextCoroutine;
 
-	private int OutAwardNum;
 
 	private List<CardType> cardTypes => LV.Instance.GeneralCardPool;
 
@@ -188,8 +189,7 @@ public class SlotMachine : MonoBehaviour
 				else if (num2 == 1)
 				{
 					SlotText.text = "两个图案相同，一株免费植物！";
-					SeedBank.Instance.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
-					ClientSend(num2, plantType, ZombieType.Nope, 0);
+					seedBank.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
 					SendMsg("抽到了一株<color=#41FF00>[免费植物]</color>！");
 				}
 				else if (num2 > 1)
@@ -197,9 +197,8 @@ public class SlotMachine : MonoBehaviour
 					SlotText.text = "三个图案相同，三株免费植物！";
 					for (int i = 0; i < 3; i++)
 					{
-						SeedBank.Instance.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
+						seedBank.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
 					}
-					ClientSend(num2, plantType, ZombieType.Nope, 0);
 					SendMsg("抽到了三株<color=#41FF00>[免费植物]</color>！！！");
 				}
 				if (num2 == 0)
@@ -228,7 +227,6 @@ public class SlotMachine : MonoBehaviour
 					{
 						SlotText.text = "两个图案相同，奖励一只免费僵尸！";
 						ZombieManager.Instance.UpdateZombieOnRandomLine(zombieType, base.transform.position);
-						ClientSend(num2, PlantType.Nope, zombieType, 0);
 						SendMsg("抽到了一只<color=#41FF00>[免费僵尸]</color>！");
 					}
 					else if (num2 > 1)
@@ -238,7 +236,6 @@ public class SlotMachine : MonoBehaviour
 						{
 							ZombieManager.Instance.UpdateZombieOnRandomLine(zombieType, base.transform.position);
 						}
-						ClientSend(num2, PlantType.Nope, zombieType, 0);
 						SendMsg("抽到了三只<color=#41FF00>[免费僵尸]</color>！！！");
 					}
 				}
@@ -273,14 +270,12 @@ public class SlotMachine : MonoBehaviour
 							{
 								SkyManager.Instance.CreatePlantSun(GetSpawnPos(), 25f, SunType.Normal, null);
 							}
-							ClientSend(num2, PlantType.Nope, ZombieType.Nope, 1);
 							SendMsg("抽到了<color=#41FF00>[阳光小奖]</color>！");
 						}
 						if (num3 == 2)
 						{
 							SlotText.text = "钻石小奖！";
 							LvItemManager.Instance.SummonDiamond(GetSpawnPos());
-							ClientSend(num2, PlantType.Nope, ZombieType.Nope, 2);
 							SendMsg("抽到了<color=#41FF00>[钻石小奖]</color>！");
 						}
 					}
@@ -293,7 +288,6 @@ public class SlotMachine : MonoBehaviour
 							{
 								SkyManager.Instance.CreatePlantSun(GetSpawnPos(), 50f, SunType.Normal, null);
 							}
-							ClientSend(num2, PlantType.Nope, ZombieType.Nope, 1);
 							SendMsg("抽到了<color=#41FF00>[阳光大奖]</color>！！！");
 						}
 						if (num3 == 2)
@@ -303,7 +297,6 @@ public class SlotMachine : MonoBehaviour
 							{
 								LvItemManager.Instance.SummonDiamond(GetSpawnPos());
 							}
-							ClientSend(num2, PlantType.Nope, ZombieType.Nope, 2);
 							SendMsg("抽到了<color=#41FF00>[钻石大奖]</color>！！！");
 						}
 					}
@@ -319,7 +312,6 @@ public class SlotMachine : MonoBehaviour
 				}
 				else
 				{
-					ClientSend(0, PlantType.Nope, ZombieType.Nope, 0);
 				}
 			}
 			else
@@ -339,11 +331,6 @@ public class SlotMachine : MonoBehaviour
 	private Vector2 GetSpawnPos()
 	{
 		return new Vector2(base.transform.position.x + Random.Range(-1.6f, 1.6f), base.transform.position.y + Random.Range(-3.5f, -1.2f));
-	}
-
-	private Vector2 GetSpawnPos(Vector2 pos)
-	{
-		return new Vector2(pos.x + Random.Range(-1.6f, 1.6f), pos.y + Random.Range(-3.5f, -1.2f));
 	}
 
 	private void ResetCard(bool isLast, SpriteRenderer card, SpriteRenderer cardSub, ref SlotMachineCard cardType)
@@ -403,11 +390,11 @@ public class SlotMachine : MonoBehaviour
 		}
 		else if (cardType.plantType != PlantType.Nope)
 		{
-			cardSub.sprite = SeedBank.Instance.GetPlantNc(cardType.plantType).OwnerSprite;
+			cardSub.sprite = seedBank.GetPlantNc(cardType.plantType).OwnerSprite;
 		}
 		else if (cardType.zombieType != ZombieType.Nope)
 		{
-			cardSub.sprite = SeedBank.Instance.GetZombieNc(cardType.zombieType).OwnerSprite;
+			cardSub.sprite = seedBank.GetZombieNc(cardType.zombieType).OwnerSprite;
 		}
 	}
 
@@ -467,124 +454,7 @@ public class SlotMachine : MonoBehaviour
 			StopCoroutine(TextCoroutine);
 		}
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.slotmachine, base.transform.position, isAll: true);
-		if (GameManager.Instance.isClient)
-		{
-			ClientSend(-1, PlantType.Nope, ZombieType.Nope, 0);
-		}
-		else
-		{
-			PlayerManager.Instance.AddSunNum(-50f, isSun: true, GameManager.Instance.LocalPlayerSave.playerName);
-		}
-	}
-
-	private void ClientSend(int num, PlantType plant, ZombieType zombie, int itemType)
-	{
-		if (GameManager.Instance.isClient)
-		{
-			SlotMchBag slotMchBag = new SlotMchBag();
-			slotMchBag.num = num;
-			slotMchBag.mapPos = base.transform.position;
-			slotMchBag.card.plantType = plant;
-			slotMchBag.card.zombieType = zombie;
-			slotMchBag.card.otherType = itemType;
-			OnlineNetworkClient.Instance.SendSlotMBag(slotMchBag);
-		}
-	}
-
-	public void ClientSyn(SlotMchBag bag)
-	{
-		// Roll() encodes a three-symbol match as three matching pairs,
-		// so the valid reward counts are -1 (paid spin), 0 (no prize),
-		// 1 (two matching symbols), and 3 (three matching symbols).
-		if (bag == null || bag.card == null ||
-			(bag.num != -1 && bag.num != 0 &&
-			 bag.num != 1 && bag.num != 3) ||
-			PlayerManager.Instance == null ||
-			GameManager.Instance == null)
-		{
-			return;
-		}
-
-		if (bag.num == -1)
-		{
-			if (GameManager.Instance.LocalPlayerSave != null &&
-				PlayerManager.Instance.GetSunNum(
-					isSun: true,
-					GameManager.Instance.LocalPlayerSave.playerName
-				) >= 50f)
-			{
-				PlayerManager.Instance.AddSunNum(
-					-50f,
-					isSun: true,
-					GameManager.Instance.LocalPlayerSave.playerName
-				);
-				OutAwardNum++;
-			}
-			return;
-		}
-
-		if (bag.num <= 0 || OutAwardNum <= 0)
-			return;
-
-		bool isPlantReward = bag.card.plantType != PlantType.Nope &&
-			System.Enum.IsDefined(typeof(PlantType), bag.card.plantType);
-		bool isZombieReward = bag.card.zombieType != ZombieType.Nope &&
-			System.Enum.IsDefined(typeof(ZombieType), bag.card.zombieType);
-		bool isSunReward = bag.card.otherType == 1;
-		bool isDiamondReward = bag.card.otherType == 2;
-		int rewardKinds = (isPlantReward ? 1 : 0) +
-			(isZombieReward ? 1 : 0) +
-			(isSunReward ? 1 : 0) +
-			(isDiamondReward ? 1 : 0);
-		if (rewardKinds != 1)
-			return;
-
-		// Do not consume a paid spin if the scene cannot accept its reward.
-		if ((isPlantReward && SeedBank.Instance == null) ||
-			(isZombieReward && ZombieManager.Instance == null) ||
-			(isSunReward && SkyManager.Instance == null) ||
-			(isDiamondReward && LvItemManager.Instance == null))
-		{
-			return;
-		}
-
-		OutAwardNum--;
-
-		if (isPlantReward)
-		{
-			for (int i = 0; i < bag.num; i++)
-				SeedBank.Instance.SpawnDropCard(
-					bag.card.plantType,
-					ZombieType.Nope,
-					GetSpawnPos(bag.mapPos)
-				);
-		}
-		else if (isZombieReward)
-		{
-			for (int i = 0; i < bag.num; i++)
-				ZombieManager.Instance.UpdateZombieOnRandomLine(
-					bag.card.zombieType,
-					bag.mapPos
-				);
-		}
-		else if (isSunReward)
-		{
-			int count = bag.num > 1 ? 6 : 4;
-			float value = bag.num > 1 ? 50f : 25f;
-			for (int i = 0; i < count; i++)
-				SkyManager.Instance.CreatePlantSun(
-					GetSpawnPos(bag.mapPos),
-					value,
-					SunType.Normal,
-					null
-				);
-		}
-		else if (isDiamondReward)
-		{
-			int count = bag.num > 1 ? 4 : 1;
-			for (int i = 0; i < count; i++)
-				LvItemManager.Instance.SummonDiamond(GetSpawnPos(bag.mapPos));
-		}
+		PlayerManager.Instance.AddSunNum(-50f, isSun: true, GameManager.Instance.LocalPlayerSave.playerName);
 	}
 
 	private void SendMsg(string msg)
@@ -691,12 +561,11 @@ public class SlotMachine : MonoBehaviour
 	{
 		isSlot = false;
 		isRolling = false;
-		OutAwardNum = 0;
 		SetTextAlaph(1f);
 		SlotText.text = "开始抽奖吧！";
 		base.transform.localScale = new Vector3(1.6f, 1.6f);
 		StartCoroutine(DoMove(5.1f));
-		Sprite ownerSprite = SeedBank.Instance.GetPlantNc(PlantType.SunFlower).OwnerSprite;
+		Sprite ownerSprite = seedBank.GetPlantNc(PlantType.SunFlower).OwnerSprite;
 		Card1.sprite = ownerSprite;
 		Card2.sprite = ownerSprite;
 		Card3.sprite = ownerSprite;

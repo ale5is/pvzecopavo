@@ -3,9 +3,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-public class FadeEffPanel : MonoBehaviour
+public class FadeEffPanel : MonoBehaviour, IFadeEffectPresentation
 {
-	public static FadeEffPanel Instance;
 
 	public float fadeDuration = 0.25f;
 
@@ -15,14 +14,7 @@ public class FadeEffPanel : MonoBehaviour
 
 	private void Awake()
 	{
-		Instance = this;
 		fadeImage = GetComponent<Image>();
-	}
-
-	private void OnDestroy()
-	{
-		if (Instance == this)
-			Instance = null;
 	}
 
 	private void OnDisable()
@@ -36,6 +28,9 @@ public class FadeEffPanel : MonoBehaviour
 
 	private void StartFade(IEnumerator routine)
 	{
+		if (!base.gameObject.activeSelf)
+			base.gameObject.SetActive(true);
+
 		if (fadeCoroutine != null)
 			StopCoroutine(fadeCoroutine);
 
@@ -46,17 +41,8 @@ public class FadeEffPanel : MonoBehaviour
 	{
 		yield return routine;
 		fadeCoroutine = null;
-	}
-
-	private void Start()
-	{
-		fadeImage = base.transform.GetComponent<Image>();
-		if (fadeImage != null)
-		{
-			Color color = fadeImage.color;
-			color.a = 0f;
-			fadeImage.color = color;
-		}
+		if (base.gameObject.activeSelf)
+			base.gameObject.SetActive(false);
 	}
 
 	public void FadeOut()

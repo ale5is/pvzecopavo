@@ -26,7 +26,7 @@ public class Tallnut : PlantBase
 	{
 		if (base.Hp < lastHp)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
+			PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
 		}
 		if (base.Hp <= (float)state1 && base.Hp >= (float)state2)
 		{

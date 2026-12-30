@@ -1,27 +1,52 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 public class SeedCChangePage : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler
 {
-	private Image LightImage;
+    [System.NonSerialized] private ISeedCChangePageView view;
+
+    private ISeedCChangePageView View
+    {
+        get
+        {
+            if (view != null)
+                return view;
+
+            ISeedCChangePageView resolved = null;
+            MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+            for (int i = 0; i < components.Length; i++)
+            {
+                if (components[i] is ISeedCChangePageView candidate)
+                {
+                    if (resolved != null)
+                        throw new MissingComponentException("SeedCChangePage has more than one ISeedCChangePageView provider.");
+                    resolved = candidate;
+                }
+            }
+
+            if (resolved == null)
+                throw new MissingComponentException("SeedCChangePage requires one same-object ISeedCChangePageView provider.");
+
+            view = resolved;
+            return view;
+        }
+    }
 
 	public int BtnType;
 
 	private void Awake()
 	{
-		LightImage = base.transform.Find("Light").GetComponent<Image>();
-		LightImage.transform.localScale = Vector3.zero;
+        View.SetLightVisible(false);
 	}
 
 	public void OnPointerEnter(PointerEventData eventData)
 	{
-		LightImage.transform.localScale = Vector3.one;
+        View.SetLightVisible(true);
 	}
 
 	public void OnPointerExit(PointerEventData eventData)
 	{
-		LightImage.transform.localScale = Vector3.zero;
+        View.SetLightVisible(false);
 	}
 
 	public void OnPointerClick(PointerEventData eventData)
@@ -35,9 +60,10 @@ public class SeedCChangePage : MonoBehaviour, IPointerEnterHandler, IEventSystem
 		{
 			SeedChooser.Instance.CurrPage--;
 		}
-		else if (BtnType != 3 && BtnType == 4)
+		else if (BtnType == 4 && GameManager.Instance != null)
 		{
-			SeedBank.Instance.LoadLastCard();
+			if (!GameManager.Instance.TryLoadLastCard())
+				Debug.LogWarning("SeedCChangePage: SeedBank persistence context is unavailable; saved cards were not restored.");
 		}
 	}
 }

@@ -1,0 +1,4 @@
+﻿[PlayerShowPresentationMigration] PASS: all four PlayerShow instances retain gameplay state while State, MapSprite and nameText are owned by same-object adapters; exact targets and saved-scene reopen verified.
+Exiting batchmode successfully now!
+[PvZ Audit] Completed. Reports: C:\Users\Administrator\Downloads\trabajo\pvzecopavo-git\AuditReports\UnityEditor
+Exiting batchmode successfully now!

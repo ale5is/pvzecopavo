@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+[DisallowMultipleComponent]
+public sealed class CreatePanelPresentationAdapter : MonoBehaviour, ICreatePanelView
+{
+    [SerializeField] private Transform openBtn;
+    [SerializeField] private Transform btnPage;
+    [SerializeField] private Transform normalPage;
+    [SerializeField] private Transform timePage;
+    [SerializeField] private Transform mapPage;
+    [SerializeField] private Transform entityPage;
+    [SerializeField] private Transform customBtnPage;
+    [SerializeField] private Transform infoPage;
+    [SerializeField] private Transform tilePage;
+    [SerializeField] private Transform decorationPage;
+    [SerializeField] private List<Image> normalPageBoxList = new List<Image>();
+    [SerializeField] private Image stopTimeBox;
+    [SerializeField] private Slider weatherSlider;
+    [SerializeField] private Slider windSlider;
+    [SerializeField] private Text weatherScaleText;
+    [SerializeField] private Text windScaleText;
+    [SerializeField] private List<Image> weatherBoxList = new List<Image>();
+    [SerializeField] private Text selectedGridText;
+    [SerializeField] private Text selectedPlantText;
+    [SerializeField] private Text selectedZombieText;
+    [SerializeField] private Text entityNameText;
+    [SerializeField] private Text entityHpText;
+    [SerializeField] private InputField entityHpInput;
+    [SerializeField] private Text entitySpeedText;
+    [SerializeField] private Slider speedSlider;
+    [SerializeField] private Text entityAttackText;
+    [SerializeField] private Slider attackSlider;
+    [SerializeField] private InputField mapNameInput;
+    [SerializeField] private InputField mapBriefInput;
+    [SerializeField] private Text selectedGridText2;
+    [SerializeField] private Text houseTypeText;
+    [SerializeField] private Text fenceTypeText;
+    [SerializeField] private Text fenceBackTypeText;
+
+    public Transform OpenBtn => openBtn;
+    public Transform BtnPage => btnPage;
+    public Transform NormalPage => normalPage;
+    public Transform TimePage => timePage;
+    public Transform MapPage => mapPage;
+    public Transform EntityPage => entityPage;
+    public Transform CustomBtnPage => customBtnPage;
+    public Transform InfoPage => infoPage;
+    public Transform TilePage => tilePage;
+    public Transform DecorationPage => decorationPage;
+    public List<Image> NormalPageBoxList => normalPageBoxList;
+    public Image StopTimeBox => stopTimeBox;
+    public Slider WeatherSlider => weatherSlider;
+    public Slider WindSlider => windSlider;
+    public Text WeatherScaleText => weatherScaleText;
+    public Text WindScaleText => windScaleText;
+    public List<Image> WeatherBoxList => weatherBoxList;
+    public Text SelectedGridText => selectedGridText;
+    public Text SelectedPlantText => selectedPlantText;
+    public Text SelectedZombieText => selectedZombieText;
+    public Text EntityNameText => entityNameText;
+    public Text EntityHpText => entityHpText;
+    public InputField EntityHpInput => entityHpInput;
+    public Text EntitySpeedText => entitySpeedText;
+    public Slider SpeedSlider => speedSlider;
+    public Text EntityAttackText => entityAttackText;
+    public Slider AttackSlider => attackSlider;
+    public InputField MapNameInput => mapNameInput;
+    public InputField MapBriefInput => mapBriefInput;
+    public Text SelectedGridText2 => selectedGridText2;
+    public Text HouseTypeText => houseTypeText;
+    public Text FenceTypeText => fenceTypeText;
+    public Text FenceBackTypeText => fenceBackTypeText;
+}

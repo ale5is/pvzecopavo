@@ -1,0 +1,4 @@
+source_component,source_global_object_id,removed_property,previous_target_global_object_id,new_owner_component,new_owner_global_object_id,new_property
+"LVManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5454-0","battlePlayerList","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5914-0","BattlePlayerListPresentationAdapter","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579828-0","battlePlayerList"
+"LVManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5454-0","FlagMeterui (unused; no code reads)","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5428-0","removed","",""
+"Canvas","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-914-0","new adapter component","","BattlePlayerListPresentationAdapter","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579828-0","battlePlayerList"

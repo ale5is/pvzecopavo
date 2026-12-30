@@ -24,29 +24,6 @@ public class PortalController : MonoBehaviour
 		};
 	}
 
-	private List<Grid> GetAvailablePortalGrids()
-	{
-		List<Grid> candidates = new List<Grid>();
-		if (MapManager.Instance == null || MapManager.Instance.mapList == null)
-			return candidates;
-
-		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
-		{
-			MapBase map = MapManager.Instance.mapList[i];
-			if (map == null || map.GridList == null)
-				continue;
-
-			for (int j = 0; j < map.GridList.Count; j++)
-			{
-				Grid grid = map.GridList[j];
-				if (grid != null && grid.Point.x >= 3 && !grid.isWaterGrid)
-					candidates.Add(grid);
-			}
-		}
-
-		return candidates;
-	}
-
 	public void InitThis(int portalNum, int type)
 	{
 		if (type < 0 || type > 2)
@@ -63,7 +40,7 @@ public class PortalController : MonoBehaviour
 		}
 
 		portalNum = Mathf.Clamp(portalNum, 2, 5);
-		List<Grid> candidates = GetAvailablePortalGrids();
+		List<Grid> candidates = PortalGridQueryService.GetAvailableHostGrids(MapManager.Instance.mapList);
 		int createCount = Mathf.Min(portalNum, candidates.Count);
 		if (createCount < portalNum)
 		{
@@ -143,20 +120,8 @@ public class PortalController : MonoBehaviour
 			return;
 
 		OnlineId = spawn.OnlineId;
-		HashSet<Grid> occupiedGrids = new HashSet<Grid>();
-		for (int i = 0; i < spawn.Pos.Count; i++)
+			foreach (Grid grid in PortalGridQueryService.GetUniqueClientGrids(spawn.Pos, MapManager.Instance.GetGridByWorldPos))
 		{
-			Vector2 position = spawn.Pos[i];
-			if (float.IsNaN(position.x) || float.IsInfinity(position.x) ||
-				float.IsNaN(position.y) || float.IsInfinity(position.y))
-			{
-				continue;
-			}
-
-			Grid grid = MapManager.Instance.GetGridByWorldPos(position);
-			if (grid == null || grid.isWaterGrid || !occupiedGrids.Add(grid))
-				continue;
-
 			GameObject portalObject = Object.Instantiate(prefab);
 			Portal portal = portalObject != null
 				? portalObject.GetComponent<Portal>()
@@ -203,7 +168,7 @@ public class PortalController : MonoBehaviour
 			return;
 		}
 
-		List<Grid> candidates = GetAvailablePortalGrids();
+			List<Grid> candidates = PortalGridQueryService.GetAvailableHostGrids(MapManager.Instance.mapList);
 		HashSet<Grid> occupied = new HashSet<Grid>();
 		for (int i = 0; i < portals.Count; i++)
 		{

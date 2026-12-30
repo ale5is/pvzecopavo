@@ -122,7 +122,7 @@ public class CobCannon : PlantBase
 		}
 		if (num != 0)
 		{
-			num += SeedBank.Instance.noBasePlantExtra;
+				num += PlantPlacementService.NoBasePlantExtra;
 		}
 		PlayerManager.Instance.AddSunNum(-num, isSun: true, PlacePlayer);
 	}
@@ -246,7 +246,7 @@ public class CobCannon : PlantBase
 		int num2 = NeedSun + 200 - num * 100;
 		if (num != 2)
 		{
-			num2 += SeedBank.Instance.noBasePlantExtra;
+				num2 += PlantPlacementService.NoBasePlantExtra;
 		}
 		if (PlayerManager.Instance.GetSunNum(isSun: true, Player) < (float)num2)
 		{

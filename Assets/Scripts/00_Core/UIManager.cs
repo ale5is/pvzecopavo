@@ -1,8 +1,8 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class UIManager : MonoBehaviour
+public partial class UIManager : MonoBehaviour
 {
     public static UIManager Instance;
 
@@ -10,38 +10,43 @@ public class UIManager : MonoBehaviour
     // REFERENCIAS DIRECTAS - INSPECTOR
     // =========================================================
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] public SeedChooser seedChooser;
-    [SerializeField] public ZombieChooser zombieChooser;
-    public BattlePlayerList BattlePlayerList;
-    [SerializeField] private Shovel shovel;
-    [SerializeField] private Glove glove;
-    [SerializeField] private CreatePanel createPanel;
+    private GameManager gameManager => GameManager.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private ChatInput chatInput => ChatInput.Instance;
+    private AudioManager audioManager => AudioManager.Instance;
+    private IChooserPresentation chooserPresentationOwner;
+    public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
+    private IBattlePlayerRosterPresentation battlePlayerRosterPresentationOwner;
+    public IBattlePlayerRosterPresentation BattlePlayerRosterPresentation => battlePlayerRosterPresentationOwner;
+    private IMultiplayerCodePresentation multiplayerCodePresentationOwner;
+    public IMultiplayerCodePresentation MultiplayerCodePresentation => multiplayerCodePresentationOwner;
+    private IBattleEntryPresentation battleEntryPresentationOwner;
+    private IOpenChatButtonPresentation openChatButtonPresentationOwner;
+    private SetPanel setPanelOwner;
+    public SetPanel SetPanel => setPanelOwner;
+    private IFrameDisplayVisibility frameDisplayVisibilityOwner;
+    private ILVStartEffectPresentation lvStartEffectPresentationOwner;
+    public bool HasLastStandButton => battleEntryPresentationOwner != null && battleEntryPresentationOwner.HasLastStandButton;
 
     [Header("UI Principal")]
-    [SerializeField] public GameObject UIBackground;
-    [SerializeField] public Image UIBackgroundImage;
-    [SerializeField] public LogPanel LogPanel;
-    [SerializeField] public ConfirmPanel ConfirmPanel;
+    private IUIFocusOverlay focusOverlayOwner;
+    private IUIFocusOverlay FocusOverlay => focusOverlayOwner;
+    private ILogPanelPresentation logPanelPresentationOwner;
+    private IConfirmPanelPresentation confirmPanelPresentationOwner;
+    private IOverPanelPresentation overPanelPresentationOwner;
+    private IFadeEffectPresentation fadeEffectPresentationOwner;
+    private IOutChatMessagePresentation outChatMessagePresentationOwner;
+    private IChatTextHistoryPresentation chatTextHistoryPresentationOwner;
+    public ILogPanelPresentation LogPanel => logPanelPresentationOwner;
+    public IConfirmPanelPresentation ConfirmPanelPresentation => confirmPanelPresentationOwner;
+    public IOverPanelPresentation OverPanelPresentation => overPanelPresentationOwner;
+    public IFadeEffectPresentation FadeEffectPresentation => fadeEffectPresentationOwner;
+    public IOutChatMessagePresentation OutChatMessagePresentation => outChatMessagePresentationOwner;
+    public IChatTextHistoryPresentation ChatTextHistoryPresentation => chatTextHistoryPresentationOwner;
 
     [Header("Battle UI")]
-    [SerializeField] public GameObject BattleUI;
-    [SerializeField] public LVStartEF LVStartEF;
-    [SerializeField] public OverPanel OverPanel;
-    [SerializeField] public SetPanel SetPanel;
-
-    [Header("Battle")]
-    [SerializeField] public GameObject LastStandBtn;
 
     [Header("Chat")]
-    [SerializeField] public ChatInput chatInput;
-    [SerializeField] public GameObject ChatBox;
-    [SerializeField] public GameObject OutChatBox;
-    [SerializeField] public GameObject OpenChatButton;
-    [SerializeField] public GameObject QuickChatGroup;
 
     private bool isChatBoxOpen;
 
@@ -61,39 +66,17 @@ public class UIManager : MonoBehaviour
 
             if (value)
             {
-                if (ChatBox != null)
-                {
-                    ChatBox.SetActive(true);
-                }
-
-                if (OutChatBox != null)
-                {
-                    OutChatBox.SetActive(false);
-                }
-
-                if (chatInput != null && chatInput.InputField != null)
-                {
-                    chatInput.InputField.gameObject.SetActive(true);
-                    chatInput.InputField.ActivateInputField();
-                    chatInput.InputField.MoveTextEnd(false);
-                }
+                if (chatInput != null)
+                    chatInput.FocusInputField();
             }
             else
             {
                 if (chatInput != null)
                 {
                     chatInput.ClearInput();
+                    chatInput.HideInputField();
                 }
 
-                if (ChatBox != null)
-                {
-                    ChatBox.SetActive(false);
-                }
-
-                if (OutChatBox != null)
-                {
-                    OutChatBox.SetActive(true);
-                }
             }
         }
     }
@@ -105,58 +88,87 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ResolveSetPanel();
+        ResolveFrameDisplayVisibility();
+        ResolveLVStartEffectPresentation();
+        ResolveBattlePlayerRosterPresentation();
+        ResolveMultiplayerCodePresentation();
+        ResolveFocusOverlay();
+        IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IChooserPresentation>().ToArray();
+        if (chooserPresentations.Length > 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one chooser presentation provider in the Canvas hierarchy.", this);
+        }
+        else if (chooserPresentations.Length == 1)
+        {
+            chooserPresentationOwner = chooserPresentations[0];
+        }
+        ResolveBattleEntryPresentation();
+        ResolveOpenChatButtonPresentation();
+        ResolveLogPanelPresentation();
+        ResolveConfirmPanelPresentation();
+        ResolveOverPanelPresentation();
+        ResolveFadeEffectPresentation();
+        ResolveOutChatMessagePresentation();
+        ResolveChatTextHistoryPresentation();
+        if (SetPanel != null)
+            SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
     }
+
+
+    public void SetFrameDisplayVisible(bool visible)
+    {
+        frameDisplayVisibilityOwner?.SetVisible(visible);
+    }
+
 
     private void Start()
     {
-        if (OpenChatButton != null)
-        {
-            OpenChatButton.SetActive(
-                gameManager != null &&
-                gameManager.isAndroid
-            );
-        }
+        // SetPanel may remain under an inactive settings root, so its Start
+        // callback is not guaranteed to run. Apply the persisted/default
+        // visibility through the always-active UI owner during startup.
+        SetFrameDisplayVisible(SetPanel == null || SetPanel.isDisFrame);
 
-        if (LastStandBtn != null)
-        {
-            LastStandBtn.SetActive(false);
-        }
+        // SetPanel can live under an inactive settings root, so its own Start
+        // callback is not guaranteed to run during application startup.
+        // Apply the desktop resolution from the always-active UI owner instead.
+        SetPanel?.ApplyStartupResolution();
+        bool showFrameDisplay = SetPanel == null || SetPanel.isDisFrame;
+        SetFrameDisplayVisible(showFrameDisplay);
+        Debug.Log("[UIManager] FPS/CPU/RAM overlay startup visible=" + showFrameDisplay +
+            "; adapterResolved=" + (frameDisplayVisibilityOwner != null));
 
-        if (ChatBox != null)
-        {
-            ChatBox.SetActive(false);
-        }
+        openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
 
-        if (OutChatBox != null)
-        {
-            OutChatBox.SetActive(true);
-        }
+        SetLastStandButtonActive(false);
 
         StartCoroutine(InitializeBattleUIOnSceneStart());
     }
 
     private IEnumerator InitializeBattleUIOnSceneStart()
     {
-        if (BattleUI == null)
+        if (battleEntryPresentationOwner == null)
         {
             yield break;
         }
 
-        BattleUI.transform.localScale = Vector3.zero;
-        BattleUI.SetActive(true);
+        battleEntryPresentationOwner.SetBattleRootScale(Vector3.zero);
+        battleEntryPresentationOwner.SetBattleRootActive(true);
 
         yield return null;
         yield return null;
 
-        if (BattleUI != null)
-        {
-            BattleUI.transform.localScale = Vector3.one;
-            BattleUI.SetActive(false);
-        }
+        battleEntryPresentationOwner.SetBattleRootScale(Vector3.one);
+        battleEntryPresentationOwner.SetBattleRootActive(false);
     }
 
     private void Update()
     {
+        // SetPanel can be under an inactive settings root, but Alt+Enter is a
+        // player-level action and must still be reflected in saved UI state.
+        SetPanel?.SyncFullScreenState();
+
         if (SetPanel != null && (SetPanel.isOpen || isChatBoxOpen))
         {
             if (InputCompat.GetKeyDown(KeyCode.Escape))
@@ -201,6 +213,21 @@ public class UIManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        logPanelPresentationOwner = null;
+        confirmPanelPresentationOwner = null;
+        overPanelPresentationOwner = null;
+        fadeEffectPresentationOwner = null;
+        outChatMessagePresentationOwner = null;
+        chatTextHistoryPresentationOwner = null;
+        focusOverlayOwner = null;
+        chooserPresentationOwner = null;
+        battlePlayerRosterPresentationOwner = null;
+        multiplayerCodePresentationOwner = null;
+        battleEntryPresentationOwner = null;
+        openChatButtonPresentationOwner = null;
+        setPanelOwner = null;
+        frameDisplayVisibilityOwner = null;
+        lvStartEffectPresentationOwner = null;
         if (Instance == this)
         {
             Instance = null;
@@ -213,52 +240,12 @@ public class UIManager : MonoBehaviour
 
     public void SetChooserType(SeedBankType type)
     {
-        if (seedChooser == null || zombieChooser == null)
-        {
-            return;
-        }
-
-        if (type == SeedBankType.SunBank)
-        {
-            seedChooser.gameObject.SetActive(true);
-            zombieChooser.gameObject.SetActive(false);
-
-            if (seedChooser.ChangeChooserBtn != null)
-                seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
-            if (zombieChooser.ChangeChooserBtn != null)
-                zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
-        }
-        else if (type == SeedBankType.MoonBank)
-        {
-            seedChooser.gameObject.SetActive(false);
-            zombieChooser.gameObject.SetActive(true);
-
-            seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
-            zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
-        }
-        else if (type == SeedBankType.SunAndMoonBank)
-        {
-            seedChooser.gameObject.SetActive(true);
-            zombieChooser.gameObject.SetActive(false);
-
-            if (seedChooser.ChangeChooserBtn != null)
-                seedChooser.ChangeChooserBtn.gameObject.SetActive(true);
-            if (zombieChooser.ChangeChooserBtn != null)
-                zombieChooser.ChangeChooserBtn.gameObject.SetActive(true);
-        }
+        chooserPresentationOwner?.SetChooserType(type);
     }
 
     public void ChangeChooser()
     {
-        if (seedChooser == null || zombieChooser == null)
-        {
-            return;
-        }
-
-        bool seed = !seedChooser.gameObject.activeSelf;
-
-        seedChooser.gameObject.SetActive(seed);
-        zombieChooser.gameObject.SetActive(!seed);
+        chooserPresentationOwner?.ChangeChooser();
     }
 
     // =========================================================
@@ -310,34 +297,22 @@ public class UIManager : MonoBehaviour
 
     public void ShowLVStartEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.Show();
-        }
+        lvStartEffectPresentationOwner?.ShowStart();
     }
 
     public void StopLVStartEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.StopAll();
-        }
+        lvStartEffectPresentationOwner?.Stop();
     }
 
     public void ShowBigWaveEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.ShowBigWave();
-        }
+        lvStartEffectPresentationOwner?.ShowBigWave();
     }
 
     public void ShowFinalWaveEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.ShowFinalWave();
-        }
+        lvStartEffectPresentationOwner?.ShowFinalWave();
     }
 
     // =========================================================
@@ -380,33 +355,12 @@ public class UIManager : MonoBehaviour
 
     public void OpenAndFocusUI(bool isBlack = true)
     {
-        if (UIBackground == null)
-        {
-            return;
-        }
-
-        if (UIBackgroundImage != null)
-        {
-            UIBackgroundImage.color = new Color(
-                0f,
-                0f,
-                0f,
-                isBlack ? 0.4f : 0f
-            );
-        }
-
-        UIBackground.SetActive(true);
+        FocusOverlay?.Open(isBlack);
     }
 
     public void CloseUI()
     {
-        if (UIBackground == null)
-        {
-            return;
-        }
-
-        UIBackground.SetActive(false);
-        UIBackground.transform.SetSiblingIndex(0);
+        FocusOverlay?.Close();
     }
 
     // =========================================================
@@ -415,38 +369,34 @@ public class UIManager : MonoBehaviour
 
     public void OpenBattleUI()
     {
-        if (shovel != null)
+        battleEntryPresentationOwner?.OpenBattleUI();
+
+        if (SetPanel != null)
         {
-            shovel.LvStart();
+            SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat);
         }
 
-        if (glove != null)
-        {
-            glove.LvStart();
-        }
-
-        if (createPanel != null)
-        {
-            createPanel.BattleUIOpen();
-        }
-
-        if (QuickChatGroup != null && SetPanel != null)
-        {
-            QuickChatGroup.SetActive(SetPanel.OpenQuickChat);
-        }
-
-        if (BattleUI != null)
-        {
-            BattleUI.SetActive(true);
-        }
+        SetBattleRootActive(true);
     }
 
     public void CloseBattleUI()
     {
-        if (BattleUI != null)
-        {
-            BattleUI.SetActive(false);
-        }
+        SetBattleRootActive(false);
+    }
+
+    public void SetBattleRootActive(bool active)
+    {
+        battleEntryPresentationOwner?.SetBattleRootActive(active);
+    }
+
+    public void SetBattleRootScale(Vector3 scale)
+    {
+        battleEntryPresentationOwner?.SetBattleRootScale(scale);
+    }
+
+    public void SetLastStandButtonActive(bool active)
+    {
+        battleEntryPresentationOwner?.SetLastStandButtonActive(active);
     }
 
     // =========================================================

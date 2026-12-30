@@ -62,9 +62,9 @@ namespace StartScene
 				}
 
 				if (UIManager.Instance != null &&
-					UIManager.Instance.ConfirmPanel != null)
+					UIManager.Instance.ConfirmPanelPresentation != null)
 				{
-					UIManager.Instance.ConfirmPanel.InitEvent(() =>
+					UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
 					{
 						Application.Quit();
 					}, "确定退出游戏？", "你即将退出游戏。", "");

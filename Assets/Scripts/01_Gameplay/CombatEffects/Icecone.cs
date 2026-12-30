@@ -43,7 +43,7 @@ public class Icecone : MonoBehaviour
 			{
 				isHit = true;
 				component.Hurt(attackValue, Dirction);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SnowpeaParticle).transform.position = base.transform.position + new Vector3(rigibody.velocity.normalized.x * Random.Range(0.1f, 0.2f), rigibody.velocity.normalized.y * Random.Range(0.1f, 0.2f));
+				PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.SnowpeaParticle).transform.position = base.transform.position + new Vector3(rigibody.velocity.normalized.x * Random.Range(0.1f, 0.2f), rigibody.velocity.normalized.y * Random.Range(0.1f, 0.2f));
 				Destroy();
 			}
 		}

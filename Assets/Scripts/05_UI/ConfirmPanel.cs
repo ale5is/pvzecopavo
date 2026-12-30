@@ -1,30 +1,42 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
 
-public class ConfirmPanel : MonoBehaviour
+public class ConfirmPanel : MonoBehaviour, IConfirmPanelPresentation
 {
 	private UnityAction Action;
+	private IConfirmPanelView view;
+	[System.NonSerialized] private Transform focusOn;
 
-	public Text TitleText;
+	private IConfirmPanelView ResolveView()
+	{
+		if (view != null)
+			return view;
 
-	public Text ContentText;
+		IConfirmPanelView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IConfirmPanelView>().ToArray();
+		if (providers.Length != 1)
+		{
+			Debug.LogError("[ConfirmPanel] Expected exactly one same-object ConfirmPanel view provider.", this);
+			return null;
+		}
 
-	public Text WarnText;
-
-	public Transform focusOn;
+		view = providers[0];
+		return view;
+	}
 
 	public void InitEvent(UnityAction action, string Title, string Content, string Warn, Transform focus = null)
 	{
+		IConfirmPanelView panelView = ResolveView();
 		focusOn = focus;
 		Action = action;
 		base.transform.localScale = Vector3.one;
-		if (TitleText != null)
-			TitleText.text = Title;
-		if (ContentText != null)
-			ContentText.text = Content;
-		if (WarnText != null)
-			WarnText.text = Warn;
+		if (panelView != null && panelView.TitleText != null)
+			panelView.TitleText.text = Title;
+		if (panelView != null && panelView.ContentText != null)
+			panelView.ContentText.text = Content;
+		if (panelView != null && panelView.WarnText != null)
+			panelView.WarnText.text = Warn;
 		base.gameObject.SetActive(value: true);
 	}
 

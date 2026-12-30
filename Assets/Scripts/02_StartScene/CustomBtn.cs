@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace StartScene
@@ -6,6 +7,24 @@ namespace StartScene
     {
         public int BtnType;
         public Renderer REnderer;
+        private bool isOpeningCustomScene;
+
+        private IEnumerator OpenCustomSceneAfterLoad()
+        {
+            // CustomScence.Start hides Plantern; wait one frame before opening it.
+            yield return null;
+            if (CustomScence.Instance != null)
+            {
+                CustomScence.Instance.OpenInit();
+                if (CameraControl.Instance != null)
+                    CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+            }
+            else
+            {
+                Debug.LogError("[CustomBtn] CustomScence controller was not initialized after the scene loaded.");
+            }
+            isOpeningCustomScene = false;
+        }
 
         private bool CanInteract()
         {
@@ -58,10 +77,18 @@ namespace StartScene
             switch (BtnType)
             {
                 case 1:
-                    if (CustomScence.Instance != null)
-                        CustomScence.Instance.OpenInit();
-                    if (CameraControl.Instance != null)
-                        CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+                    if (isOpeningCustomScene || CustomScence.Instance != null)
+                        break;
+
+                    isOpeningCustomScene = true;
+                    FrontendCatalogSceneBootstrap.EnsureOptionalSceneLoaded(
+                        FrontendCatalogSceneBootstrap.CustomSceneName,
+                        () => StartCoroutine(OpenCustomSceneAfterLoad()),
+                        error =>
+                        {
+                            isOpeningCustomScene = false;
+                            Debug.LogError("[CustomBtn] Could not open custom content: " + error);
+                        });
                     break;
 
                 case 2:
@@ -71,6 +98,8 @@ namespace StartScene
                         StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
                     if (CameraControl.Instance != null)
                         CameraControl.Instance.SetPosition(new Vector2(0f, -30f));
+                    FrontendCatalogSceneBootstrap.UnloadOptionalScene(
+                        FrontendCatalogSceneBootstrap.CustomSceneName);
                     break;
 
                 case 3:

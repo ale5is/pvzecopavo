@@ -124,8 +124,15 @@ public class DiggerZombie : ZombieBase
 	private IEnumerator MoveOut(bool goBack)
 	{
 		mask.enabled = true;
-		dirtRenderer.enabled = true;
-		dirtRenderer.GetComponent<SwfClipController>().GotoAndPlay(0);
+			SwfClipController dirtClipController = dirtRenderer != null
+				? dirtRenderer.GetComponent<SwfClipController>()
+				: null;
+			bool hasDirtClip = dirtClipController != null && (bool)dirtClipController.clip;
+			if (hasDirtClip)
+			{
+				dirtRenderer.enabled = true;
+				dirtClipController.GotoAndPlay(0);
+			}
 		while (animator.transform.localPosition.y < 1.55f)
 		{
 			yield return null;
@@ -133,7 +140,8 @@ public class DiggerZombie : ZombieBase
 		}
 		animator.transform.localPosition = new Vector3(animator.transform.localPosition.x, 1.55f);
 		mask.enabled = false;
-		dirtRenderer.enabled = false;
+			if (dirtRenderer != null)
+				dirtRenderer.enabled = false;
 		animator.Play("landing");
 		if (goBack)
 		{

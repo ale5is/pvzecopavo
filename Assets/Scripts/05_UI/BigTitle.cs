@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -7,9 +8,9 @@ public class BigTitle : MonoBehaviour
 {
 	public static BigTitle Instance;
 
-	public Text TitleText;
-
-	public Text BlackText;
+	private IBigTitleView view;
+	private Text TitleText => view != null ? view.TitleText : null;
+	private Text BlackText => view != null ? view.BlackText : null;
 
 	private bool isSpark;
 
@@ -20,6 +21,16 @@ public class BigTitle : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		IBigTitleView[] views = GetComponents<MonoBehaviour>()
+			.OfType<IBigTitleView>().ToArray();
+		if (views.Length != 1)
+		{
+			Debug.LogError("[BigTitle] Expected exactly one same-object BigTitle view provider.", this);
+		}
+		else
+		{
+			view = views[0];
+		}
 	}
 
 	private void OnDestroy()

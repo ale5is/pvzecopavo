@@ -8,6 +8,13 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public sealed class SceneInputCompat : MonoBehaviour
 {
+    // ProjectSettings uses Active Input Handling = Both. Unity already dispatches
+    // native OnMouse messages through the legacy mouse path (including its
+    // mobile mouse simulation); a second raycast + SendMessage pass duplicates
+    // callbacks. Keep this shim dormant unless the project migrates away from
+    // the legacy OnMouse route and explicitly revalidates its replacement.
+    private static readonly bool UseManualDispatch = false;
+
     private static SceneInputCompat instance;
     private GameObject hoveredObject;
     private GameObject pressedObject;
@@ -15,6 +22,12 @@ public sealed class SceneInputCompat : MonoBehaviour
 
     private void Awake()
     {
+        if (!UseManualDispatch)
+        {
+            enabled = false;
+            return;
+        }
+
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
@@ -35,6 +48,9 @@ public sealed class SceneInputCompat : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Create()
     {
+        if (!UseManualDispatch)
+            return;
+
         if (instance != null)
             return;
 

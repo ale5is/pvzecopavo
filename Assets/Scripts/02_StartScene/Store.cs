@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace StartScene
@@ -5,6 +6,7 @@ namespace StartScene
 	public class Store : MonoBehaviour
 	{
 		public Renderer REnderer;
+		private bool isOpening;
 
 		private void OnMouseEnter()
 		{
@@ -37,9 +39,18 @@ namespace StartScene
 		{
 			if (MyTool.IsPointerOverGameObject())
 				return;
+			if (isOpening || (StoreScence.Instance != null && StoreScence.Instance.IsOpen))
+				return;
 
-			if (StoreScence.Instance != null)
-				StoreScence.Instance.OpenAndInitStore();
+			isOpening = true;
+			FrontendCatalogSceneBootstrap.EnsureOptionalSceneLoaded(
+				FrontendCatalogSceneBootstrap.StoreSceneName,
+				() => StartCoroutine(OpenStoreAfterSceneStart()),
+				error =>
+				{
+					isOpening = false;
+					Debug.LogError("[Store] Could not open store: " + error);
+				});
 
 			if (AudioManager.Instance != null &&
 				GameManager.Instance != null &&
@@ -51,6 +62,17 @@ namespace StartScene
 				if (clip != null)
 					AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
 			}
+		}
+
+		private IEnumerator OpenStoreAfterSceneStart()
+		{
+			// Let StoreScence.Start finish its initial hidden-state setup before opening it.
+			yield return null;
+			if (StoreScence.Instance != null)
+				StoreScence.Instance.OpenAndInitStore();
+			else
+				Debug.LogError("[Store] The StoreScence controller was not initialized after the scene loaded.");
+			isOpening = false;
 		}
 	}
 }

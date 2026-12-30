@@ -1,0 +1,24 @@
+source_subtree,field_references,unique_type_matches,unique_name_only,internal_same_subtree,internal_other_subtree,cross_root,external_assets,ambiguous,unresolved,target_roots
+<CanvasRoot>,16,16,0,0,16,0,0,0,0,Canvas
+AddUser,2,2,0,2,0,0,0,0,0,Canvas
+BackPanel,1,1,0,1,0,0,0,0,0,Canvas
+Battle,106,88,0,75,2,11,4,14,0,Canvas;GameManager;Main Camera;Managers;MultiplayerScene;MultiplayerScene | Canvas;ServerOnlineClient;ServerOnlineHost
+Chatbox,3,2,0,2,0,0,1,0,0,Canvas
+CodeButton,3,1,0,1,0,0,2,0,0,Canvas
+ConfirmPanel,3,3,0,3,0,0,0,0,0,Canvas
+CreatePanel,31,31,0,30,0,0,0,0,0,Canvas
+CustomLevel,12,11,0,11,0,0,1,0,0,Canvas
+CustomMap,7,6,0,6,0,0,1,0,0,Canvas
+EditUser,2,2,0,2,0,0,0,0,0,Canvas
+HostGameC,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+HostGameOnline,17,0,0,0,0,0,13,4,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+Inicio,6,0,0,0,0,0,6,0,0,
+JoinGameLoc,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+JoinGameOnline,28,0,1,1,0,0,20,7,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+LevelSelect,34,33,0,33,0,0,1,0,0,Canvas
+MoreOption,25,24,0,24,0,0,1,0,0,Canvas
+OutChatView,1,0,0,0,0,0,1,0,0,
+PvPSelector,24,21,0,21,0,0,3,0,0,Canvas
+ReConnect,3,3,0,3,0,0,0,0,0,Canvas
+SetPanel,10,10,0,10,0,0,0,0,0,Canvas
+logPanel,3,3,0,3,0,0,0,0,0,Canvas

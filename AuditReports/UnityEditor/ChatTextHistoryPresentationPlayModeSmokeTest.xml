@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-18 22:06:17Z" end-time="2026-12-18 22:06:19Z" duration="1.859361">
+  <test-suite type="TestSuite" id="1000" name="PAVOPVZ" fullname="PAVOPVZ" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-18 22:06:17Z" end-time="2026-12-18 22:06:19Z" duration="1.859361" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1007" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Administrator/Downloads/trabajo/pvzecopavo-git/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-18 22:06:19Z" end-time="2026-12-18 22:06:19Z" duration="0.614509" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4116" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="ChatTextHistoryPresentationPlayModeSmokeTest" fullname="ChatTextHistoryPresentationPlayModeSmokeTest" classname="ChatTextHistoryPresentationPlayModeSmokeTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-18 22:06:19Z" end-time="2026-12-18 22:06:19Z" duration="0.612215" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" fullname="ChatTextHistoryPresentationPlayModeSmokeTest.HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" methodname="HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" classname="ChatTextHistoryPresentationPlayModeSmokeTest" runstate="Runnable" seed="778102958" result="Passed" start-time="2026-12-18 22:06:13Z" end-time="2026-12-18 22:06:19Z" duration="5.989740" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[Executing cleanup for: Unity.PerformanceTesting.Editor.TestRunBuilder
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

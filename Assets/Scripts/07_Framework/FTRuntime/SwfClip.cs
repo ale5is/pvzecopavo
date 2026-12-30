@@ -257,11 +257,12 @@ namespace FTRuntime
 				if (currentBakedFrame != null)
 				{
 					_meshFilter.sharedMesh = currentBakedFrame.CachedMesh;
+						_meshRenderer.sharedMaterials = currentBakedFrame.Materials ?? Array.Empty<Material>();
 				}
 				else
 				{
 					_meshFilter.sharedMesh = null;
-					_meshRenderer.sharedMaterials = new Material[0];
+						_meshRenderer.sharedMaterials = Array.Empty<Material>();
 				}
 				_dirtyMesh = false;
 			}

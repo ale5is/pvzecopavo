@@ -78,13 +78,17 @@ public class Snow : MonoBehaviour
 
 	public void CreateInit(Grid grid, bool fade)
 	{
-		if (grid == null || BigSnow == null || LowSnow == null)
+		MapBase ownerMap = grid != null && MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(grid.Position)
+			: null;
+		if (grid == null || ownerMap == null || BigSnow == null || LowSnow == null)
 		{
-			Debug.LogWarning("[Snow] Cannot initialize snow without a grid and both renderers.");
+			Debug.LogWarning("[Snow] Cannot initialize snow without a grid, map and both renderers.");
 			Object.Destroy(base.gameObject);
 			return;
 		}
 
+		base.transform.SetParent(ownerMap.transform);
 		this.grid = grid;
 		SnowLvl = 2;
 		LowSnow.sortingOrder = grid.Point.y * 200 + 195;

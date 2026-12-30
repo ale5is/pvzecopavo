@@ -1,0 +1,85 @@
+name: PvZ Unity Editor asset audit
+
+on:
+  push:
+    branches:
+      - refactor/architecture-audit
+    paths:
+      - "Assets/Editor/ProjectAuditRunner.cs"
+      - "Assets/Editor/ProjectAuditRunner.cs.meta"
+      - ".github/workflows/pvz-project-audit.yml"
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-project-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-license:
+    name: Check Unity license availability
+    runs-on: ubuntu-22.04
+    outputs:
+      has_license: ${{ steps.check.outputs.has_license }}
+    steps:
+      - name: Check repository secret
+        id: check
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity Editor audit skipped: configure the repository secret UNITY_LICENSE to enable it."
+          fi
+
+  unity-audit:
+    name: Unity read-only asset and reference audit
+    needs: check-license
+    if: needs.check-license.outputs.has_license == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Run Unity project audit and exact scene ownership graph
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: StandaloneWindows64
+          buildMethod: ProjectAuditRunner.RunBatch
+          allowDirtyBuild: true
+          customParameters: -nographics
+
+      - name: Validate generated audit reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          for report in 00-summary.md 01-scripts.csv 01b-script-details.csv 02-animation-events.csv 03-controller-graph.csv 04-prefab-components.csv 05-scene-hierarchy.csv 06-material-shaders.csv 07-missing-references.csv 09-shader-source-audit.csv; do
+            test -s "AuditReports/$report"
+          done
+          for report in 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv; do
+            test -s "AuditReports/$report"
+          done
+          for report in StatsRecorder-migration-map.csv StatsRecorder-migration-summary.md WeatherPresentationPort-migration-map.csv WeatherPresentationPort-migration-summary.md SkyManagerGameplayPorts-migration-map.csv SkyManagerGameplayPorts-migration-summary.md GlobalEffectStateService-migration-map.csv GlobalEffectStateService-migration-summary.md ProfileStorageService-migration-summary.md GameSettingsStore-migration-summary.md LevelProgressStore-migration-summary.md SeedBankAuxiliaryPresentation-migration-summary.md UIFocusOverlay-migration-map.csv UIFocusOverlay-migration-summary.md MultiplayerCodePresentation-migration-map.csv MultiplayerCodePresentation-migration-summary.md MultiplayerConnectionArchitecture-migration-map.csv MultiplayerConnectionArchitecture-migration-summary.md MultiplayerConnectionStatus-TMP-inventory.csv; do
+            test -s "AuditReports/UnityEditor/$report"
+          done
+
+      - name: Upload Unity audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvz-unity-editor-asset-audit
+          path: AuditReports/**
+          if-no-files-found: error
+          retention-days: 14

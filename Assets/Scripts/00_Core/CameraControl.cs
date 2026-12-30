@@ -6,7 +6,16 @@ public class CameraControl : MonoBehaviour
 {
 	public static CameraControl Instance;
 
-	public MapBase CurrMap;
+	private MapBase currMap;
+	public MapBase CurrMap
+	{
+		get => currMap;
+		private set
+		{
+			currMap = value;
+			MapFocusRegistry.SetFocusedMap(value);
+		}
+	}
 
 	private Coroutine ShakeCoroutine;
 
@@ -37,6 +46,18 @@ public class CameraControl : MonoBehaviour
 		Instance = this;
 	}
 
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetInstance()
+	{
+		Instance = null;
+	}
+
 	public void MoveToAcvment()
 	{
 		MoveTo(new Vector2(0f, -42f), () =>
@@ -53,32 +74,33 @@ public class CameraControl : MonoBehaviour
 			return;
 		}
 		float num = InputCompat.GetAxis("Mouse ScrollWheel");
-		if (Application.isMobilePlatform && InputCompat.touchCount == 1)
+		bool isMobile = Application.isMobilePlatform;
+		int touchCount = InputCompat.touchCount;
+		bool touchBegan = false;
+		bool touchMoved = false;
+		bool touchEndedOrCanceled = false;
+		float touchY = lastTouchPosition.y;
+		if (isMobile && touchCount == 1)
 		{
 			Touch touch = InputCompat.GetTouch(0);
-			if (touch.phase == UnityEngine.TouchPhase.Began)
-			{
-				isDragging = true;
-				lastTouchPosition = touch.position;
-			}
-			else if (touch.phase == UnityEngine.TouchPhase.Moved)
-			{
-				if (isDragging)
-				{
-					num = 0f - (touch.position.y - lastTouchPosition.y) * 0.002f;
-					lastTouchPosition = touch.position;
-				}
-			}
-			else if (touch.phase == UnityEngine.TouchPhase.Canceled || touch.phase == UnityEngine.TouchPhase.Ended)
-			{
-				isDragging = false;
-			}
+			touchBegan = touch.phase == UnityEngine.TouchPhase.Began;
+			touchMoved = touch.phase == UnityEngine.TouchPhase.Moved;
+			touchEndedOrCanceled = touch.phase == UnityEngine.TouchPhase.Canceled ||
+				touch.phase == UnityEngine.TouchPhase.Ended;
+			touchY = touch.position.y;
 		}
+		num = CameraScrollPolicy.ResolveScrollDelta(
+			num,
+			isMobile,
+			touchCount,
+			touchBegan,
+			touchMoved,
+			touchEndedOrCanceled,
+			touchY,
+			ref isDragging,
+			ref lastTouchPosition.y);
 		if (num != 0f)
-		{
-			targetY += num * scrollSpeed;
-			targetY = Mathf.Clamp(targetY, minY, maxY);
-		}
+			targetY = CameraScrollPolicy.ApplyScroll(targetY, num, scrollSpeed, minY, maxY);
 		Vector3 position = base.transform.position;
 		position.y = Mathf.SmoothDamp(base.transform.position.y, targetY, ref velocity, 0.2f);
 		base.transform.position = position;
@@ -119,6 +141,12 @@ public class CameraControl : MonoBehaviour
 		CurrMap = MapManager.Instance != null
 			? MapManager.Instance.GetCurrMap(base.transform.position)
 			: null;
+	}
+
+	internal void ClearMapFocus()
+	{
+		StopCameraMotion();
+		CurrMap = null;
 	}
 
 	public void MoveForLVStart(UnityAction action)
@@ -185,12 +213,7 @@ public class CameraControl : MonoBehaviour
 		);
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
 
-		if (Timetable.Instance != null)
-			Timetable.Instance.UpdateTempt(CurrMap);
-		if (GobalEffManager.Instance != null)
-			GobalEffManager.Instance.RefreshEffect();
-		if (SkyManager.Instance != null)
-			SkyManager.Instance.clickedSunNum = 0;
+			MapFocusRegistry.NotifyMapFocused(CurrMap);
 
 		if (ShakeCoroutine != null)
 		{

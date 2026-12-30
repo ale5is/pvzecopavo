@@ -11,6 +11,7 @@ public class ChatText : MonoBehaviour
         if (text == null || rectTransform == null)
             return;
 
+        text.supportRichText = false;
         text.text = content;
 
         Canvas.ForceUpdateCanvases();
@@ -33,6 +34,7 @@ public class ChatText : MonoBehaviour
         if (text == null || rectTransform == null)
             return;
 
+        text.supportRichText = false;
         text.text = content;
         text.color = color;
 

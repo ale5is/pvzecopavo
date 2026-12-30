@@ -1,0 +1,6 @@
+# Statistics and achievement store extraction
+
+- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer. Its v2 marker stores SHA-256 hashes of the legacy and canonical snapshots: unchanged legacy data is only a safe fallback when both hashes match, and a changed legacy main file is treated as a downgrade save.
+- `GameManager` retains profile lifecycle, statistics-capacity initialization, achievement loading/awarding and its public `SaveSAInfo` facade.
+- Real temporary-filesystem validation covers canonical round-trip, backup recovery, changed legacy main/backup fallback after corrupt canonical candidates with timestamp ordering, unchanged matching legacy-snapshot fallback, legacy `SAinfo.smf` migration, marker-protected cleanup when the legacy backup is locked, stale-backup resurrection prevention after newer canonical saves, hash-detected downgrade-save/upgrade recovery, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.
+- All test files are removed after validation; no user profile or project save data is touched.

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace StartScene
 {
-    public class SelectMap : MonoBehaviour
+    public class SelectMap : MonoBehaviour, IMapSeriesSelectionContext
     {
         public static SelectMap Instance;
 
@@ -15,15 +15,55 @@ namespace StartScene
 
         public int CurrLvSeriesId => SelectedStone == null ? 0 : Stones.IndexOf(SelectedStone) + 1;
 
+        public int SeriesCount => Stones != null ? Stones.Count : 0;
+
         private SpriteRenderer mapRenderer;
         private BoxCollider2D mapCollider;
 
         private void Awake()
         {
             Instance = this;
+            MapSeriesSelectionRegistry.Register(this);
 
             mapRenderer = GetComponent<SpriteRenderer>();
             mapCollider = GetComponent<BoxCollider2D>();
+        }
+
+        private void OnDestroy()
+        {
+            MapSeriesSelectionRegistry.Unregister(this);
+            if (Instance == this)
+                Instance = null;
+        }
+
+        public bool TrySelectSeries(int oneBasedSeriesId)
+        {
+            if (Stones == null || oneBasedSeriesId < 1 || oneBasedSeriesId > Stones.Count)
+                return false;
+
+            MapStoneBase stone = Stones[oneBasedSeriesId - 1];
+            if (stone == null)
+                return false;
+
+            stone.SelectThis();
+            return SelectedStone == stone;
+        }
+
+        public bool TryGetSelectedSeriesCounts(
+            out int adventureCount,
+            out int miniGameCount,
+            out int puzzleCount)
+        {
+            adventureCount = 0;
+            miniGameCount = 0;
+            puzzleCount = 0;
+            if (SelectedStone == null)
+                return false;
+
+            adventureCount = SelectedStone.AdventureLvNum;
+            miniGameCount = SelectedStone.MiniGameLvNum;
+            puzzleCount = SelectedStone.PuzzleLvNum;
+            return true;
         }
 
         public void SelectStone(MapStoneBase selectedStone)

@@ -9,5 +9,9 @@ namespace SocketSave
 		public PlayerInfo HostPlayer;
 
 		public List<PlayerInfo> players = new List<PlayerInfo>();
+
+		// Present only in the private reconnect response (message 0/2).
+		// Public player-list broadcasts must leave this empty.
+		public string ReconnectToken;
 	}
 }

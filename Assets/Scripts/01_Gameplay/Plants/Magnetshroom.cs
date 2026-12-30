@@ -85,6 +85,7 @@ public class Magnetshroom : PlantBase
 			{
 				SpriteRenderer equipSprite = zombies[i].GetEquipSprite(needClearEquip: false);
 				Equip = Object.Instantiate(NormalSprite.Instance.SpriteDisplay).GetComponent<SpriteRenderer>();
+					Equip.transform.SetParent(base.transform, true);
 				Equip.sprite = equipSprite.sprite;
 				Equip.transform.localScale = equipSprite.transform.localScale;
 				Equip.transform.rotation = equipSprite.transform.rotation;
@@ -94,7 +95,7 @@ public class Magnetshroom : PlantBase
 				zombies[i].GetEquipSprite(needClearEquip: true);
 				if (PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 				{
-					StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum);
+                    StatsRecorder.AddStatsNum(StatsEnum.AbsorbEquipNum);
 				}
 				SetAnimChange(15);
 				StartActionCD(15f, isOver: false);

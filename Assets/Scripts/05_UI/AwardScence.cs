@@ -26,9 +26,21 @@ public class AwardScence : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		AwardPresentationState.ApplyTo(this);
+	}
+
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
 	}
 
 	public void LoadText(string title, string itemName, string cont)
+	{
+		AwardPresentationState.SetText(title, itemName, cont);
+	}
+
+	internal void ApplyText(string title, string itemName, string cont)
 	{
 		Title.text = title;
 		TitleShadow.text = title;
@@ -94,5 +106,41 @@ public class AwardScence : MonoBehaviour
 				callback();
 			}
 		}
+	}
+}
+
+/// <summary>
+/// Keeps reward copy independent from the optional award presentation scene.
+/// Gameplay and network code can prepare the text before the scene is loaded.
+/// </summary>
+public static class AwardPresentationState
+{
+	private static bool hasText;
+	private static string title;
+	private static string itemName;
+	private static string content;
+
+	public static void SetText(string newTitle, string newItemName, string newContent)
+	{
+		hasText = true;
+		title = newTitle ?? string.Empty;
+		itemName = newItemName ?? string.Empty;
+		content = newContent ?? string.Empty;
+
+		if (AwardScence.Instance != null)
+			AwardScence.Instance.ApplyText(title, itemName, content);
+	}
+
+	public static void ApplyTo(AwardScence scene)
+	{
+		if (hasText && scene != null)
+			scene.ApplyText(title, itemName, content);
+	}
+
+	public static void GetText(out string currentTitle, out string currentItemName, out string currentContent)
+	{
+		currentTitle = hasText ? title : string.Empty;
+		currentItemName = hasText ? itemName : string.Empty;
+		currentContent = hasText ? content : string.Empty;
 	}
 }

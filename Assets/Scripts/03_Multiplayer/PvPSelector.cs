@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SocketSave;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,37 +14,27 @@ public class PvPSelector : MonoBehaviour
 
 	public bool SkyMoon;
 
-	public Image SkySunImg;
+	private IPvPSelectorView view;
 
-	public Image SkyMoonImg;
+	private IPvPSelectorView View => view != null ? view : ResolveView();
 
-	public Image LeftImg;
-
-	public Image RightImg;
-
-	public Sprite Plant;
-
-	public Sprite Zombie;
-
-	public Sprite PlantAndZombie;
-
-	public Transform StartPage;
-
-	public Transform SettingPage;
-
-	public Transform StartBtnTr;
-
-	public Transform SettingBtnTr;
-
-	public InputField TimeInput;
-
-	public InputField SunNumInput;
-
-	public List<Text> ModeTexts = new List<Text>();
-
-	public List<Text> RedNameTexts = new List<Text>();
-
-	public List<Text> BlueNameTexts = new List<Text>();
+	private Image SkySunImg => View?.SkySunImg;
+	private Image SkyMoonImg => View?.SkyMoonImg;
+	private Image LeftImg => View?.LeftImg;
+	private Image RightImg => View?.RightImg;
+	private Sprite Plant => View?.Plant;
+	private Sprite Zombie => View?.Zombie;
+	private Sprite PlantAndZombie => View?.PlantAndZombie;
+	private Transform StartPage => View?.StartPage;
+	private Transform SettingPage => View?.SettingPage;
+	private Transform StartBtnTr => View?.StartBtnTr;
+	private Transform SettingBtnTr => View?.SettingBtnTr;
+	private InputField TimeInput => View?.TimeInput;
+	private InputField SunNumInput => View?.SunNumInput;
+	private List<Text> ModeTexts => View?.ModeTexts;
+	private List<Text> RedNameTexts => View?.RedNameTexts;
+	private List<Text> BlueNameTexts => View?.BlueNameTexts;
+	private Text CardNumText => View?.CardNumText;
 
 	private int RedFailNum;
 
@@ -54,8 +45,6 @@ public class PvPSelector : MonoBehaviour
 	public List<string> BlueTeamNames = new List<string>();
 
 	public int CardNum = 10;
-
-	public Text CardNumText;
 
 	public bool LocalIsRedTeam => RedTeamNames.Contains(GameManager.Instance.LocalPlayerSave.playerName);
 
@@ -68,6 +57,18 @@ public class PvPSelector : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		ResolveView();
+	}
+
+	private IPvPSelectorView ResolveView()
+	{
+		IPvPSelectorView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IPvPSelectorView>().ToArray();
+		if (providers.Length == 1)
+			view = providers[0];
+		else
+			Debug.LogError("[PvPSelector] Expected exactly one same-object view provider.", this);
+		return view;
 	}
 
 	public void AddCard()
@@ -131,23 +132,7 @@ public class PvPSelector : MonoBehaviour
 
 	public SeedBankType GetSeedBankType()
 	{
-		SeedBankType result = SeedBankType.SunBank;
-		switch (CurrMode)
-		{
-		case PvPMode.PlantVsPlant:
-			result = SeedBankType.SunBank;
-			break;
-		case PvPMode.PlantVsZomibe:
-			result = ((!LocalIsRedTeam) ? SeedBankType.MoonBank : SeedBankType.SunBank);
-			break;
-		case PvPMode.ZombieVsZombie:
-			result = SeedBankType.MoonBank;
-			break;
-		case PvPMode.PlZomVsPlZom:
-			result = SeedBankType.SunAndMoonBank;
-			break;
-		}
-		return result;
+	    return PvPTeamRules.GetSeedBankType(CurrMode, LocalIsRedTeam);
 	}
 
 	public bool IsSameTeam(string PlayerName)
@@ -198,15 +183,11 @@ public class PvPSelector : MonoBehaviour
 
 	public bool IsSameTeam(string PlayerName, string Name2)
 	{
-		if (RedTeamNames.Contains(PlayerName) && RedTeamNames.Contains(Name2))
-		{
-			return true;
-		}
-		if (BlueTeamNames.Contains(PlayerName) && BlueTeamNames.Contains(Name2))
-		{
-			return true;
-		}
-		return false;
+	    return PvPTeamRules.AreSameTeam(
+	        PlayerName,
+	        Name2,
+	        RedTeamNames,
+	        BlueTeamNames);
 	}
 
 	private void TapAudio()
@@ -333,13 +314,11 @@ public class PvPSelector : MonoBehaviour
 
 	public void JoinRed(string playerName)
 	{
-		SpectatorList.Instance.ClearPlayer(playerName);
-		if (!RedTeamNames.Contains(playerName) && RedTeamNames.Count <= 2)
-		{
-			BlueTeamNames.Remove(playerName);
-			RedTeamNames.Add(playerName);
-			UpdateNameText();
-		}
+	    SpectatorList.Instance.ClearPlayer(playerName);
+	    if (PvPTeamRules.TryJoinTeam(playerName, RedTeamNames, BlueTeamNames))
+	    {
+	        UpdateNameText();
+	    }
 	}
 
 	public void JoinBlueBtn()
@@ -358,13 +337,11 @@ public class PvPSelector : MonoBehaviour
 
 	public void JoinBlue(string playerName)
 	{
-		SpectatorList.Instance.ClearPlayer(playerName);
-		if (!BlueTeamNames.Contains(playerName) && BlueTeamNames.Count <= 2)
-		{
-			RedTeamNames.Remove(playerName);
-			BlueTeamNames.Add(playerName);
-			UpdateNameText();
-		}
+	    SpectatorList.Instance.ClearPlayer(playerName);
+	    if (PvPTeamRules.TryJoinTeam(playerName, BlueTeamNames, RedTeamNames))
+	    {
+	        UpdateNameText();
+	    }
 	}
 
 	public void ClientSynTeam(PvPTeamList list)

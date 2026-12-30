@@ -1,0 +1,9 @@
+# StatsManager view extraction — 2026-12-19
+
+- `StatsManager` remains the existing singleton/controller on GO `867`, component `5721`. Its three serialized view references moved to same-object `StatsManagerPresentationAdapter` component `196579856`; `StatsManager.Instance`, StatsRecorder calls, `SetPanel.LoadStats()` and `SetPanel.CloseViwer()` remain unchanged.
+- The adapter retains the exact original targets: StatsContent prefab `Assets/GameObject/StatsContent.prefab` fileID `1709254077376921` / GUID `f764827b2b81ce94794ba9bc008712f4`, Content RectTransform `333521969`, and ScrollView GameObject `1275728461`.
+- Added `IStatsManagerView`. `StatsManager` resolves exactly one same-object provider while preserving the existing list population, scroll activation and close behavior.
+- Added `StatsManagerPresentationMigration` to `ProjectAuditRunner`. Unity 2022.3.62f3 verified all three exact bindings, prefab path/GUID, controller singleton and existing stats/settings callsites across a GameplayUI disk reopen: PASS.
+- Full Unity `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected; zero Missing Scripts; two known unresolved original `FTRuntime.SwfClip` references remain. Full Python Tools suite: **742/742 PASS**; focused StatsManager tests **5/5 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS.
+- `Assets/SCRIPT_MAP.csv`: **716 C# files**, zero missing metadata GUIDs, zero missing catalog rows and zero stale catalog rows. Exact scene graph: **12,904 rows / 9,141 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
+- Evidence: `AuditReports/UnityEditor/Architecture-StatsManagerAdapter-2026-12-19.log` and regenerated Canvas dependency reports. No Player build or full gameplay Play Mode parity run was performed.

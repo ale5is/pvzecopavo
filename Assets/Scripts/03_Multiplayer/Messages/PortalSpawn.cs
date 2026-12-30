@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SocketSave
 {
+	[System.Serializable]
 	public class PortalSpawn
 	{
 		public int OnlineId;

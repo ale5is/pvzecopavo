@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class OverPanel : MonoBehaviour
+public class OverPanel : MonoBehaviour, IOverPanelPresentation
 {
 	public void Over()
 	{
@@ -8,6 +8,11 @@ public class OverPanel : MonoBehaviour
 		Animator animator = GetComponent<Animator>();
 		if (animator != null)
 			animator.Play("OverPanel", 0, 0f);
+	}
+
+	public void Hide()
+	{
+		base.gameObject.SetActive(value: false);
 	}
 
 	public void AnimtionOver()

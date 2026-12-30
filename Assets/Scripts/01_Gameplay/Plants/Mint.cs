@@ -59,17 +59,24 @@ public class Mint : PlantBase
 
 	private void OverAwake()
 	{
-		if (base.currGrid.CurrPlantBase != null && (LV.Instance.CurrLVType != LVType.PvP || PvPSelector.Instance.IsSameTeam(GameManager.Instance.LocalPlayerSave.playerName, PlacePlayer)))
+		ISeedBankCooldownContext cooldownContext =
+			PlantManager.Instance != null
+				? PlantManager.Instance.SeedBankCooldownContext
+				: null;
+
+		if (base.currGrid.CurrPlantBase != null &&
+			cooldownContext != null &&
+			(LV.Instance.CurrLVType != LVType.PvP || PvPSelector.Instance.IsSameTeam(GameManager.Instance.LocalPlayerSave.playerName, PlacePlayer)))
 		{
-			if (base.currGrid.CurrPlantBase.CarryPlant != null && SeedBank.Instance.ClearCD(base.currGrid.CurrPlantBase.CarryPlant.GetPlantType()))
+			if (base.currGrid.CurrPlantBase.CarryPlant != null && cooldownContext.ClearCooldown(base.currGrid.CurrPlantBase.CarryPlant.GetPlantType()))
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.wakeup, base.transform.position);
 			}
-			else if (base.currGrid.CurrPlantBase != null && SeedBank.Instance.ClearCD(base.currGrid.CurrPlantBase.GetPlantType()))
+			else if (base.currGrid.CurrPlantBase != null && cooldownContext.ClearCooldown(base.currGrid.CurrPlantBase.GetPlantType()))
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.wakeup, base.transform.position);
 			}
-			else if (base.currGrid.CurrPlantBase.ProtectPlant != null && SeedBank.Instance.ClearCD(base.currGrid.CurrPlantBase.ProtectPlant.GetPlantType()))
+			else if (base.currGrid.CurrPlantBase.ProtectPlant != null && cooldownContext.ClearCooldown(base.currGrid.CurrPlantBase.ProtectPlant.GetPlantType()))
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.wakeup, base.transform.position);
 			}

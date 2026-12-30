@@ -51,6 +51,8 @@ public class Vase : MonoBehaviour
 
 	private bool isLighted;
 
+	[System.NonSerialized] private ISeedBankVaseContext seedBankContext;
+
 	private void OnMouseEnter()
 	{
 		if (!MyTool.IsPointerOverGameObject())
@@ -84,8 +86,7 @@ public class Vase : MonoBehaviour
 		isClicked = true;
 		if (Shovel.Instance != null)
 			Shovel.Instance.CancelShovel();
-		if (StatsManager.Instance != null)
-			StatsManager.Instance.AddStatsNum(StatsEnum.VaseBreakNum);
+        StatsRecorder.AddStatsNum(StatsEnum.VaseBreakNum);
 
 		if (GameManager.Instance.isClient)
 		{
@@ -151,8 +152,9 @@ public class Vase : MonoBehaviour
 		}
 	}
 
-	public void CreateInit(Grid grid, VaseType type)
-	{
+		public void CreateInit(Grid grid, VaseType type, ISeedBankVaseContext context)
+		{
+		BindSeedBankContext(context);
 		SortingGroup sortingGroup = GetComponent<SortingGroup>();
 		if (grid == null || sortingGroup == null ||
 			REnderer == null || REnderer2 == null ||
@@ -186,9 +188,9 @@ public class Vase : MonoBehaviour
 		{
 			plantType = type.plantType;
 			CardREnderer.enabled = true;
-			UIPlantCardNC card = SeedBank.Instance != null
-				? SeedBank.Instance.GetPlantNc(type.plantType)
-				: null;
+				UIPlantCardNC card = seedBankContext != null
+					? seedBankContext.GetPlantCardInfo(type.plantType)
+					: null;
 			CardREnderer.sprite = card != null ? card.OwnerSprite : null;
 		}
 		else if (type.zombieType != ZombieType.Nope)
@@ -208,6 +210,17 @@ public class Vase : MonoBehaviour
 			}
 			CardREnderer.enabled = false;
 		}
+	}
+
+	public void BindSeedBankContext(ISeedBankVaseContext context)
+	{
+		seedBankContext = context;
+	}
+
+	public void UnbindSeedBankContext(ISeedBankVaseContext context)
+	{
+		if (ReferenceEquals(seedBankContext, context))
+			seedBankContext = null;
 	}
 
 	private IEnumerator Break()
@@ -249,18 +262,21 @@ public class Vase : MonoBehaviour
 			GameManager.Instance.GameConf != null &&
 			GameManager.Instance.GameConf.VaseParticle != null)
 		{
-			GameObject particle = PoolManager.Instance.GetObj(
-				GameManager.Instance.GameConf.VaseParticle
-			);
+			MapBase particleMap = CurrGrid != null && MapManager.Instance != null
+				? MapManager.Instance.GetNearestMap(CurrGrid.Position)
+				: null;
+			GameObject particle = particleMap != null
+				? PoolManager.Instance.GetObj(GameManager.Instance.GameConf.VaseParticle, particleMap.transform)
+				: PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.VaseParticle);
 			if (particle != null)
 				particle.transform.position = transform.position + new Vector3(0f, 0.3f);
 		}
 
 		if (!GameManager.Instance.isClient)
 		{
-			if (plantType != PlantType.Nope && SeedBank.Instance != null)
+			if (plantType != PlantType.Nope && seedBankContext != null)
 			{
-				SeedBank.Instance.SpawnDropCard(
+				seedBankContext.SpawnDropCard(
 					plantType,
 					ZombieType.Nope,
 					transform.position

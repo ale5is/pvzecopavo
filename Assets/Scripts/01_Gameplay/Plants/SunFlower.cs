@@ -68,7 +68,7 @@ public class SunFlower : PlantBase
 		if (base.currGrid != null)
 		{
 			float num = 0f;
-			if (GobalEffManager.Instance.IsHaveThisEff(GobalEffect.SunTypeIncrease))
+			if (GlobalEffectStateRegistry.IsActive(GobalEffect.SunTypeIncrease))
 			{
 				num = 5f;
 			}

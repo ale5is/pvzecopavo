@@ -7,6 +7,7 @@ namespace StartScene
 	public class StoreScence : MonoBehaviour
 	{
 		public static StoreScence Instance;
+		public bool IsOpen { get; private set; }
 
 		public Sprite SoldOut;
 
@@ -71,6 +72,13 @@ namespace StartScene
 			Instance = this;
 		}
 
+		private void OnDestroy()
+		{
+			if (Instance == this)
+				Instance = null;
+			IsOpen = false;
+		}
+
 		private void Start()
 		{
 			if (crazyDave != null)
@@ -88,6 +96,7 @@ namespace StartScene
 				Debug.LogError("[StoreScence] Cannot open the store without pages and an active player profile.");
 				return;
 			}
+			IsOpen = true;
 
 			for (int i = 0; i < ItemPages.Count; i++)
 			{
@@ -132,6 +141,7 @@ namespace StartScene
 
 		public void Close()
 		{
+			IsOpen = false;
 			StopAllCoroutines();
 			CloseBubbleCoroutine = null;
 			if (DaveBubble != null)

@@ -1,5 +1,6 @@
 namespace SocketSave
 {
+	[System.Serializable]
 	public class TimetableSyn
 	{
 		public WeatherType type;

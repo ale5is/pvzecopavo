@@ -1,14 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class ReConnect : MonoBehaviour
 {
     public static ReConnect Instance;
 
-    public Text BtnText;
-    public Text NameText;
-    public Text AnimText;
+    [System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
+    private IReConnectPresentation presentation;
 
     public bool IsOpening
     {
@@ -22,24 +21,55 @@ public class ReConnect : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        IReConnectPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IReConnectPresentation>().ToArray();
+        if (providers.Length > 1)
+            Debug.LogError("[ReConnect] Expected one same-object presentation provider.", this);
+        else if (providers.Length == 1)
+            presentation = providers[0];
+        if (SeedBankCardPlacementCancellationRegistry.Current != null)
+            BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
+    }
+
+    private void OnDestroy()
+    {
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
+        seedBankPlacementContext = null;
+        presentation = null;
+    }
+
+    public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+    {
+        seedBankPlacementContext = context;
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+    {
+        if (ReferenceEquals(seedBankPlacementContext, context))
+            seedBankPlacementContext = null;
     }
 
     public void OpenInit(bool needCnt)
     {
-        NameText.text = "";
+        presentation.ClearPlayerNames();
 
         Time.timeScale = 0f;
 
-        AnimText.gameObject.SetActive(true);
+        presentation.SetAnimationVisible(true);
 
         if (needCnt)
         {
-            AnimText.gameObject.SetActive(false);
+            presentation.SetAnimationVisible(false);
         }
 
         if (!IsOpening)
         {
-            SeedBank.Instance.AllCancelPlace(NoSelect: true);
+            seedBankPlacementContext = SeedBankCardPlacementCancellationRegistry.Current;
+            if (seedBankPlacementContext != null)
+                seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
+            else
+                Debug.LogWarning("ReConnect: SeedBank placement cancellation context is unavailable.");
             transform.localScale = Vector3.one;
         }
     }
@@ -52,13 +82,13 @@ public class ReConnect : MonoBehaviour
 
     public void LoadPlayerList(List<string> names)
     {
-        NameText.text = "";
+        presentation.ClearPlayerNames();
 
-        AnimText.gameObject.SetActive(true);
+        presentation.SetAnimationVisible(true);
 
         for (int i = 0; i < names.Count; i++)
         {
-            NameText.text += names[i] + "\n";
+            presentation.AppendPlayerName(names[i]);
         }
     }
 

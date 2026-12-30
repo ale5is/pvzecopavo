@@ -75,6 +75,7 @@ public class MapCloud : MonoBehaviour
 
 		this.isShadow = isShadow;
 		CurrMap = map;
+		base.transform.SetParent(map.transform);
 		BaseSpeed = Mathf.Max(0f, speed);
 		REnderer.sprite = CloudSprites[spriteId];
 		int rainScale = SkyManager.Instance.RainScale;
