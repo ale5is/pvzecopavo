@@ -125,10 +125,19 @@ public partial class UIManager : MonoBehaviour
 
     private void Start()
     {
+        // SetPanel may remain under an inactive settings root, so its Start
+        // callback is not guaranteed to run. Apply the persisted/default
+        // visibility through the always-active UI owner during startup.
+        SetFrameDisplayVisible(SetPanel == null || SetPanel.isDisFrame);
+
         // SetPanel can live under an inactive settings root, so its own Start
         // callback is not guaranteed to run during application startup.
         // Apply the desktop resolution from the always-active UI owner instead.
         SetPanel?.ApplyStartupResolution();
+        bool showFrameDisplay = SetPanel == null || SetPanel.isDisFrame;
+        SetFrameDisplayVisible(showFrameDisplay);
+        Debug.Log("[UIManager] FPS/CPU/RAM overlay startup visible=" + showFrameDisplay +
+            "; adapterResolved=" + (frameDisplayVisibilityOwner != null));
 
         openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
 

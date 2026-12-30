@@ -103,7 +103,7 @@ namespace PavoPvZ.Editor
 
         public static void BuildAndroidGLES2Armv7FrontendRefactor()
         {
-            BuildAndroidGLES2Armv7("Builds/Android/Validation/PAVOPVZ-FrontendMapSelection-ARMv7-GLES2-telemetry-validation.apk");
+            BuildAndroidGLES2Armv7("Builds/Android/Validation/PAVOPVZ-FrontendMapSelection-ARMv7-GLES2-telemetry-ui-startup-validation.apk");
         }
 
         private static void BuildAndroidGLES2Armv7(string outputPath)
