@@ -66,7 +66,9 @@ class FrameDisplayVisibilityContractTests(unittest.TestCase):
         self.assertNotIn("FrameDisObj", self.set_panel)
         self.assertNotIn("FrameDisObj", self.set_panel_view)
         self.assertNotIn("frameDisObj", self.set_panel_adapter)
-        self.assertEqual(2, self.set_panel.count("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)"))
+        self.assertEqual(3, self.set_panel.count("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)"))
+        self.assertIn("public bool isDisFrame = true;", self.set_panel)
+        self.assertIn("SetFrameDisplayVisible(SetPanel == null || SetPanel.isDisFrame)", self.ui_manager)
 
     def test_startup_loads_settings_through_the_resolved_uimanager_provider(self):
         self.assertIn("ResolveFrameDisplayVisibility();", self.ui_manager)

@@ -123,7 +123,7 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
 
         private void OnLogMessage(string condition, string stackTrace, LogType type)
         {
-            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)
+            if (type != LogType.Warning && type != LogType.Error && type != LogType.Exception && type != LogType.Assert)
                 return;
             WriteEvent("unity_" + type.ToString().ToLowerInvariant() + ": " + condition + "\n" + stackTrace);
         }
@@ -132,8 +132,7 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
         {
             try
             {
-                string directory = Path.Combine(Application.persistentDataPath, "RunLogs");
-                Directory.CreateDirectory(directory);
+                string directory = ResolveRunLogDirectory();
                 string fileName = "PAVOPVZ-run-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + ".csv";
                 string path = Path.Combine(directory, fileName);
                 writer = new StreamWriter(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read), new UTF8Encoding(false));
@@ -146,6 +145,34 @@ public sealed class PvzRunTelemetryRunner : MonoBehaviour
                 Debug.LogWarning("[PavoRunTelemetry] Run log could not be opened: " + exception.Message);
                 CloseRunLog("open_failed");
             }
+        }
+
+        private static string ResolveRunLogDirectory()
+        {
+            string privateDirectory = Path.Combine(Application.persistentDataPath, "RunLogs");
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (AndroidJavaClass environment = new AndroidJavaClass("android.os.Environment"))
+                using (AndroidJavaObject downloads = environment.CallStatic<AndroidJavaObject>("getExternalStoragePublicDirectory", "Download"))
+                {
+                    string downloadsPath = downloads.Call<string>("getAbsolutePath");
+                    string publicDirectory = Path.Combine(downloadsPath, "PAVOPVZ", "RunLogs");
+                    Directory.CreateDirectory(publicDirectory);
+                    string probePath = Path.Combine(publicDirectory, ".write-test-" + Guid.NewGuid().ToString("N"));
+                    using (FileStream probe = new FileStream(probePath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        probe.WriteByte(0);
+                    File.Delete(probePath);
+                    return publicDirectory;
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[PavoRunTelemetry] Downloads export unavailable; using private app storage: " + exception.Message);
+            }
+#endif
+            Directory.CreateDirectory(privateDirectory);
+            return privateDirectory;
         }
 
         private float ReadCpuPercent()

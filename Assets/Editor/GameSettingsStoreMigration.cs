@@ -23,7 +23,7 @@ public static class GameSettingsStoreMigration
             "- `GameSettingsStore` owns settings-file read/write, backup fallback, empty-file rejection, legacy defaults and value normalization.\n" +
             "- `GameManager` retains `LoadSetting`/`SaveSetting` and continues to apply settings to SetPanel, Screen, profile selection, audio and gameplay systems.\n" +
             "- The `SettingSave` serialized schema and `FixedInfo.SettingInfoName` file path are unchanged.\n" +
-            "- Real temporary-filesystem validation: canonical load/save, backup recovery, empty canonical fallback, legacy defaults, clamping and no-temp-file cleanup: PASS.\n" +
+            "- Real temporary-filesystem validation: canonical load/save, backup recovery, empty canonical fallback, legacy defaults, one-time visible FPS/CPU/RAM preference migration, explicit preference preservation, clamping and no-temp-file cleanup: PASS.\n" +
             "- No user settings file, screen state, audio state or scene object was changed.\n",
             new UTF8Encoding(false));
 
@@ -51,6 +51,7 @@ public static class GameSettingsStoreMigration
             setPanelSource.Contains("ResolutionDownBtn()"), "Desktop resolution changes must use supported monitor modes and synchronize native Alt+Enter changes.");
         string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs") + File.ReadAllText("Assets/Scripts/00_Core/UIManager.PresentationResolution.cs");
         Require(uiManagerSource.Contains("SetPanel?.ApplyStartupResolution()"), "The always-active UIManager must apply resolution when the Settings panel hierarchy is inactive at startup.");
+        Require(uiManagerSource.Contains("SetFrameDisplayVisible(SetPanel == null || SetPanel.isDisFrame)"), "The always-active UIManager must apply FPS/CPU/RAM overlay visibility when SetPanel is inactive at startup.");
         Require(uiManagerSource.Contains("SetPanel?.SyncFullScreenState()"), "The always-active UIManager must synchronize fullscreen state after native Alt+Enter changes.");
         Require(playerSettings.Contains("defaultScreenWidth: 1920") &&
             playerSettings.Contains("defaultScreenHeight: 1080") &&
@@ -66,6 +67,8 @@ public static class GameSettingsStoreMigration
         Require(!source.Contains("Screen.fullScreen = setting.isFullScreen"), "GameManager must not overwrite the explicit resolution/fullscreen mode applied by SetPanel.SaveInit.");
         Require(source.Contains("setting.isRainFog = SkyManager.Instance.isRainFog"), "GameManager no longer captures the current weather setting.");
         Require(source.Contains("setting.isCardSelector = seedBankPersistenceContext.CardSelector"), "GameManager no longer captures the card-selector setting through its persistence context.");
+        Require(setPanelSource.Contains("public bool isDisFrame = true;"), "New installs must show the FPS/CPU/RAM overlay by default.");
+        Require(setPanelSource.Contains("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)"), "SetPanel startup must apply the default FPS/CPU/RAM overlay visibility when no settings file exists.");
     }
 
     private static void ValidateSettingsRoundTrips()
@@ -86,7 +89,9 @@ public static class GameSettingsStoreMigration
                 resolutionWidth = 1920,
                 resolutionHeight = 1080,
                 resolutionPreferenceVersion = GameSettingsStore.CurrentResolutionPreferenceVersion,
+                frameDisplayPreferenceVersion = GameSettingsStore.CurrentFrameDisplayPreferenceVersion,
                 FrameType = 3,
+                isDisFrame = false,
                 isVsync = true,
                 isRainFog = true,
                 isCardSelector = false,
@@ -123,8 +128,17 @@ public static class GameSettingsStoreMigration
                 loaded.FrameType == 1 && loaded.isF1080P &&
                 loaded.resolutionWidth == 1920 && loaded.resolutionHeight == 1080 &&
                 loaded.resolutionPreferenceVersion == GameSettingsStore.CurrentResolutionPreferenceVersion &&
+                loaded.isDisFrame &&
+                loaded.frameDisplayPreferenceVersion == GameSettingsStore.CurrentFrameDisplayPreferenceVersion &&
                 loadedFrom == file,
                 "Legacy settings defaults were not applied.");
+
+            File.WriteAllText(file,
+                "{\"lastLoadSavePath\":\"explicit-frame-choice\",\"isDisFrame\":false,\"frameDisplayPreferenceVersion\":1}");
+            Require(GameSettingsStore.TryLoad(file, 2, 0, out loaded, out loadedFrom) &&
+                loaded != null && !loaded.isDisFrame &&
+                loaded.frameDisplayPreferenceVersion == GameSettingsStore.CurrentFrameDisplayPreferenceVersion,
+                "An explicit current-version FPS/CPU/RAM overlay preference was not preserved.");
 
             File.WriteAllText(file,
                 "{\"lastLoadSavePath\":\"current-profile\",\"isF1080P\":false,\"resolutionPreferenceVersion\":1}");

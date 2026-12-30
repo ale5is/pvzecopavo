@@ -9,6 +9,7 @@ using UnityEngine;
 public static class GameSettingsStore
 {
     public const int CurrentResolutionPreferenceVersion = 2;
+    public const int CurrentFrameDisplayPreferenceVersion = 1;
 
     public static bool TryLoad(
         string file,
@@ -59,6 +60,17 @@ public static class GameSettingsStore
                 parsed.bgmVolume = NormalizeVolume(json, "bgmVolume", parsed.bgmVolume);
                 parsed.soundVolume = NormalizeVolume(json, "soundVolume", parsed.soundVolume);
                 parsed.FrameType = Mathf.Clamp(parsed.FrameType, 0, 5);
+
+                bool hasFrameDisplayPreferenceVersion =
+                    json.IndexOf("\"frameDisplayPreferenceVersion\"", System.StringComparison.Ordinal) >= 0;
+                if (!hasFrameDisplayPreferenceVersion ||
+                    parsed.frameDisplayPreferenceVersion < CurrentFrameDisplayPreferenceVersion)
+                {
+                    // The old false default hid diagnostics on fresh installs.
+                    // Migrate once; later explicit user choices are preserved.
+                    parsed.isDisFrame = true;
+                }
+                parsed.frameDisplayPreferenceVersion = CurrentFrameDisplayPreferenceVersion;
 
                 if (json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) < 0)
                     parsed.isMaxPerformance = false;
@@ -113,6 +125,7 @@ public static class GameSettingsStore
             return false;
 
         setting.resolutionPreferenceVersion = CurrentResolutionPreferenceVersion;
+        setting.frameDisplayPreferenceVersion = CurrentFrameDisplayPreferenceVersion;
         return ProfileStorageService.TryWriteFile(file, JsonUtility.ToJson(setting), "Settings");
     }
 

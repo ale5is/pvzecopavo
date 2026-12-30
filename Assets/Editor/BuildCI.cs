@@ -98,18 +98,31 @@ namespace PavoPvZ.Editor
         /// </summary>
         public static void BuildAndroidGLES2Armv7()
         {
+            BuildAndroidGLES2Armv7("Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk");
+        }
+
+        public static void BuildAndroidGLES2Armv7FrontendRefactor()
+        {
+            BuildAndroidGLES2Armv7("Builds/Android/Validation/PAVOPVZ-FrontendMapSelection-ARMv7-GLES2-telemetry-validation.apk");
+        }
+
+        private static void BuildAndroidGLES2Armv7(string outputPath)
+        {
             AndroidArchitecture originalArchitectures = PlayerSettings.Android.targetArchitectures;
             AndroidPreferredInstallLocation originalInstallLocation = PlayerSettings.Android.preferredInstallLocation;
+            bool originalForceSDCardPermission = PlayerSettings.Android.forceSDCardPermission;
             try
             {
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7;
                 PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.ForceInternal;
-                BuildAndroidGLES2("Builds/Android/Validation/PAVOPVZ-PhilipsQM152E-ARMv7-GLES2-validation.apk");
+                PlayerSettings.Android.forceSDCardPermission = true;
+                BuildAndroidGLES2(outputPath);
             }
             finally
             {
                 PlayerSettings.Android.targetArchitectures = originalArchitectures;
                 PlayerSettings.Android.preferredInstallLocation = originalInstallLocation;
+                PlayerSettings.Android.forceSDCardPermission = originalForceSDCardPermission;
             }
         }
 

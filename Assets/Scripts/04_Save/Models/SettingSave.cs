@@ -22,7 +22,9 @@ namespace SaveClass
 
 		public int FrameType = 0;
 
-		public bool isDisFrame;
+		public int frameDisplayPreferenceVersion = 1;
+
+		public bool isDisFrame = true;
 
 		public bool isVsync;
 

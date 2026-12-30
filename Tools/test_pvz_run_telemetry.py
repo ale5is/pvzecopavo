@@ -10,8 +10,14 @@ class PvzRunTelemetryTests(unittest.TestCase):
         self.assertIn("RuntimeInitializeLoadType.BeforeSceneLoad", source)
         self.assertIn("DontDestroyOnLoad(host)", source)
         self.assertIn('Path.Combine(Application.persistentDataPath, "RunLogs")', source)
+        self.assertIn('getExternalStoragePublicDirectory', source)
+        self.assertIn('"Download"', source)
+        self.assertIn('Path.Combine(downloadsPath, "PAVOPVZ", "RunLogs")', source)
+        self.assertIn('Downloads export unavailable; using private app storage', source)
         self.assertIn('"PAVOPVZ-run-"', source)
         self.assertIn("writer.Flush()", source)
+        build_ci = (ROOT / "Assets/Editor/BuildCI.cs").read_text(encoding="utf-8")
+        self.assertIn("PlayerSettings.Android.forceSDCardPermission = true", build_ci)
 
     def test_samples_fps_cpu_and_memory_once_per_second(self):
         source = (ROOT / "Assets/Scripts/00_Core/PvzRunTelemetry.cs").read_text(encoding="utf-8")
@@ -30,6 +36,7 @@ class PvzRunTelemetryTests(unittest.TestCase):
             self.assertIn(event, source)
         self.assertIn("Application.logMessageReceived", source)
         self.assertIn('condition + "\\n" + stackTrace', source)
+        self.assertIn("type != LogType.Warning", source)
         self.assertIn("SceneManager.sceneLoaded += OnSceneLoaded", source)
         self.assertIn("SceneManager.sceneUnloaded += OnSceneUnloaded", source)
         self.assertIn('WriteEvent("scene_loaded:" + scene.name', source)

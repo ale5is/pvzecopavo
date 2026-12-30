@@ -69,13 +69,20 @@ class GameSettingsStoreTests(unittest.TestCase):
         load = method_body(STORE, "public static bool TryLoad(")
         save = method_body(STORE, "public static bool Save(")
         self.assertIn("CurrentResolutionPreferenceVersion = 2", STORE)
+        self.assertIn("CurrentFrameDisplayPreferenceVersion = 1", STORE)
         self.assertIn("parsed.resolutionPreferenceVersion < CurrentResolutionPreferenceVersion", load)
+        self.assertIn("parsed.frameDisplayPreferenceVersion < CurrentFrameDisplayPreferenceVersion", load)
+        self.assertIn("parsed.isDisFrame = true", load)
         self.assertIn("parsed.isF1080P = true", load)
         self.assertIn("setting.resolutionPreferenceVersion = CurrentResolutionPreferenceVersion", save)
+        self.assertIn("setting.frameDisplayPreferenceVersion = CurrentFrameDisplayPreferenceVersion", save)
         self.assertIn("public int resolutionPreferenceVersion = 1;", SETTINGS)
+        self.assertIn("public int frameDisplayPreferenceVersion = 1;", SETTINGS)
+        self.assertIn("public bool isDisFrame = true;", SETTINGS)
         self.assertIn("public int resolutionWidth = 1920;", SETTINGS)
         self.assertIn("public int resolutionHeight = 1080;", SETTINGS)
         self.assertIn("public bool is1080P = true;", SET_PANEL)
+        self.assertIn("public bool isDisFrame = true;", SET_PANEL)
         self.assertIn("is1080P: 1", GAMEPLAY_UI)
         self.assertIn("defaultScreenWidth: 1920", PLAYER_SETTINGS)
         self.assertIn("defaultScreenHeight: 1080", PLAYER_SETTINGS)
@@ -103,8 +110,11 @@ class GameSettingsStoreTests(unittest.TestCase):
 
     def test_no_settings_file_applies_the_scene_1080p_default(self):
         load = method_body(GAME_MANAGER, "private void LoadSetting(")
+        start = method_body(SET_PANEL, "private void Start(")
         self.assertIn("UIManager.Instance.SetPanel.ApplyStartupResolution()", load)
         self.assertIn("public void ApplyStartupResolution()", SET_PANEL)
+        self.assertIn("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)", start)
+        self.assertIn("SetFrameDisplayVisible(SetPanel == null || SetPanel.isDisFrame)", UI_MANAGER)
 
     def test_editor_runs_real_filesystem_settings_cases(self):
         for case in (

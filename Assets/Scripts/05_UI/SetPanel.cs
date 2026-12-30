@@ -33,7 +33,7 @@ public partial class SetPanel : MonoBehaviour
     public bool is2xSpeed;
     public bool isVsync;
     public bool isOpenMapFade;
-    public bool isDisFrame;
+    public bool isDisFrame = true;
     public bool OpenQuickChat;
 
     private bool isFullScreen;
@@ -168,6 +168,8 @@ private GameObject MOMainPage => moreOptionPresentation != null ? moreOptionPres
         Application.targetFrameRate = SetFrameType(FrameType);
 
         RefreshMaximumPerformanceUI();
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetFrameDisplayVisible(isDisFrame);
     }
 
 
